@@ -45,7 +45,7 @@ jobs:
       - pwsh: |
           $ErrorActionPreference = 'Stop'
           git config core.longpaths true
-          git config user.email "pipeline@users.noreply.github.com"
+          git config user.email "pipeline@localhost"
           git config user.name "Documents export pipeline"
           $branch = "export/dev-$(Build.BuildId)"
           git switch -c $branch

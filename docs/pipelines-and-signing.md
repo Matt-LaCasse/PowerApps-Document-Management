@@ -4,7 +4,7 @@
 
 The [contributor guide](../CONTRIBUTING.md) describes local builds and tests. Plug-in and web-resource builds can run independently. The complete build packs and verifies managed and unmanaged ZIPs from the unpacked solution. See the contributor guide for development and official builds.
 
-`build-plugins.ps1` and `build.ps1` default to `SigningMode=Development`. They create or reuse `.local/development.snk` when no key is supplied. No company key or environment credentials are required.
+`build-plugins.ps1` and `build.ps1` default to `SigningMode=Development`. They create or reuse `.local/development.snk` when no key is supplied. No official key or environment credentials are required.
 
 ## Official assembly identity
 
