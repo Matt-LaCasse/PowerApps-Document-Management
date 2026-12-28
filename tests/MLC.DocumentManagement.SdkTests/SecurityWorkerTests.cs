@@ -1241,6 +1241,38 @@ public sealed class SecurityWorkerTests
             )
         );
 
+    [Theory]
+    [InlineData(
+        403,
+        "{\"odata.error\":{\"code\":\"-2147024891\",\"message\":{\"lang\":\"en-US\",\"value\":\"Access denied.\"}}}",
+        new[] { "HTTP 403", "Access denied.", "granted Full Control on this site" }
+    )]
+    [InlineData(401, null, new[] { "HTTP 401", "granted Full Control on this site" })]
+    [InlineData(
+        404,
+        "{\"odata.error\":{\"code\":\"-1\",\"message\":{\"lang\":\"en-US\",\"value\":\"File Not Found.\"}}}",
+        new[] { "HTTP 404", "File Not Found." }
+    )]
+    [InlineData(200, null, new[] { "HTTP 200", "no body" })]
+    [InlineData(200, "", new[] { "HTTP 200", "no body" })]
+    [InlineData(200, " \r\n", new[] { "HTTP 200", "no body" })]
+    public void SharePointReadRefusalNamesTheStatusAndSharePointsMessage(
+        int status,
+        string? body,
+        string[] expected
+    )
+    {
+        var error = Assert.Throws<EvaluationBlockedException>(() =>
+            SharePointObservations.Body<FolderObservation>(
+                new WorkerRequest { HttpStatus = status, ResponseBody = body }
+            )
+        );
+        foreach (var part in expected)
+            Assert.Contains(part, error.Message);
+        if (status == 404)
+            Assert.DoesNotContain("granted Full Control on this site", error.Message);
+    }
+
     [Fact]
     public void LimitedAccessOnTheDocumentsGroupIsLeftAloneWithNoWriteOrBlock()
     {

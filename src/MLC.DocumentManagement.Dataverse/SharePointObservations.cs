@@ -194,12 +194,31 @@ public static class SharePointObservations
     {
         if (UrlTooLong(request))
             throw new EvaluationBlockedException(UrlTooLongNotice);
-        if (request.HttpStatus != 200 || request.ResponseBody == null)
-            throw new EvaluationBlockedException(
-                "Independent read requires a complete HTTP 200 response."
-            );
-        return JsonWire.Read<ODataEnvelope<T>>(request.ResponseBody).Data
+        if (request.HttpStatus != 200 || string.IsNullOrWhiteSpace(request.ResponseBody))
+            throw new EvaluationBlockedException(ReadRefused(request));
+        return JsonWire.Read<ODataEnvelope<T>>(request.ResponseBody!).Data
             ?? throw new EvaluationBlockedException("Missing OData body.");
+    }
+
+    /// <summary>
+    /// The admin notice for a read that did not come back as a complete HTTP 200: it names the
+    /// status and SharePoint's own message, and for 401/403 points at the site grant, since the
+    /// Documents app can read only the sites it has been granted.
+    /// </summary>
+    private static string ReadRefused(WorkerRequest request)
+    {
+        var status = "HTTP " + request.HttpStatus;
+        if (request.HttpStatus == 200)
+            return "SharePoint answered " + status + " with no body.";
+        var notice = "SharePoint did not return the read (" + status + ")";
+        var detail = ErrorMessage(request);
+        if (!detail.StartsWith("HTTP ", StringComparison.Ordinal))
+            notice += ": " + detail.TrimEnd('.');
+        notice += ".";
+        if (request.HttpStatus == 401 || request.HttpStatus == 403)
+            notice +=
+                " Check that the Documents app has been granted Full Control on this site and that its certificate is current, then retry.";
+        return notice;
     }
 
     /// <summary>
