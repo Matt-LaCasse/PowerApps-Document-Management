@@ -39,4 +39,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for independent component builds and form
 - [Worker setup](docs/worker-installation.md)
 - [Documentation index](docs/README.md)
 - [Signing and pipelines](docs/pipelines-and-signing.md)
-- [Source attribution and notices](NOTICE)
+- [Notices](NOTICE)
