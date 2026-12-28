@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{52435158-5D50-4C22-9E18-9D4018DF4BFF}</WebResourceId>
+  <Name>mlc_form/documents-tab.js</Name>
+  <DisplayName>mlc_form/documents-tab.js</DisplayName>
+  <Description>Power Apps Document Management form script: hides a record's Documents until it has a document location</Description>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_formdocuments-tabjs52435158-5D50-4C22-9E18-9D4018DF4BFF</FileName>
+</WebResource>

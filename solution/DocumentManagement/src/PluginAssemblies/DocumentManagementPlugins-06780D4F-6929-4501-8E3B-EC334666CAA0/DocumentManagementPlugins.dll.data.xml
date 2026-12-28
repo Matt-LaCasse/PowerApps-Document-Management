@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<PluginAssembly FullName="DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginAssemblyId="06780d4f-6929-4501-8e3b-ec334666caa0" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsolationMode>2</IsolationMode>
+  <SourceType>0</SourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <FileName>/PluginAssemblies/DocumentManagementPlugins-06780D4F-6929-4501-8E3B-EC334666CAA0/DocumentManagementPlugins.dll</FileName>
+  <PluginTypes>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.CatalogAdminApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="b04d7864-cc83-4076-b8e8-1ce98e6361c4" Name="DocumentManagement.Plugins.CatalogAdminApi">
+      <FriendlyName>DocumentManagement.Plugins.CatalogAdminApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.CatalogGuard, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="bea68b7b-fc6c-48c0-ad76-db90f8c9a8be" Name="DocumentManagement.Plugins.CatalogGuard">
+      <FriendlyName>DocumentManagement.Plugins.CatalogGuard</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.CreateDraftApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="6fe5d4c8-d7ee-409a-972b-20aaf68f880f" Name="DocumentManagement.Plugins.CreateDraftApi">
+      <FriendlyName>DocumentManagement.Plugins.CreateDraftApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.DocumentWorkerApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="a5f07ce3-8138-4372-87de-301473dc4665" Name="DocumentManagement.Plugins.DocumentWorkerApi">
+      <FriendlyName>DocumentManagement.Plugins.DocumentWorkerApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.LoadDraftApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="5b5cc2c7-2762-443a-a65a-aa0618139856" Name="DocumentManagement.Plugins.LoadDraftApi">
+      <FriendlyName>DocumentManagement.Plugins.LoadDraftApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.ManageWorkApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="94a8745a-0fd4-40ee-baf6-1b521286d199" Name="DocumentManagement.Plugins.ManageWorkApi">
+      <FriendlyName>DocumentManagement.Plugins.ManageWorkApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.PreviewTemplateApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="19a722d6-93ba-4611-8aac-27e496245f61" Name="DocumentManagement.Plugins.PreviewTemplateApi">
+      <FriendlyName>DocumentManagement.Plugins.PreviewTemplateApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.PublishTemplateApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="cbe04ad4-4207-4e79-8147-92ff69606f79" Name="DocumentManagement.Plugins.PublishTemplateApi">
+      <FriendlyName>DocumentManagement.Plugins.PublishTemplateApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.RecordInvalidationPlugin, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="c251383b-a116-45b4-b59e-e899ca14c2b6" Name="DocumentManagement.Plugins.RecordInvalidationPlugin">
+      <FriendlyName>DocumentManagement.Plugins.RecordInvalidationPlugin</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.RecoverWorkerApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="3555ad6d-2c9b-4eba-aad5-fe639d7ba57c" Name="DocumentManagement.Plugins.RecoverWorkerApi">
+      <FriendlyName>DocumentManagement.Plugins.RecoverWorkerApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.RevisionGuard, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="1b086e0f-818c-41e9-b5f7-2463ea3c1ecf" Name="DocumentManagement.Plugins.RevisionGuard">
+      <FriendlyName>DocumentManagement.Plugins.RevisionGuard</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.RuntimeAdminApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="5deba788-9938-4063-a370-a9aa3cfd4fe0" Name="DocumentManagement.Plugins.RuntimeAdminApi">
+      <FriendlyName>DocumentManagement.Plugins.RuntimeAdminApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.SecurityAdminApi, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="45bda13f-56da-4d08-ad01-1c88a60352cf" Name="DocumentManagement.Plugins.SecurityAdminApi">
+      <FriendlyName>DocumentManagement.Plugins.SecurityAdminApi</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.StateGuard, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="bc14c722-add1-4ef8-9ec1-050517e3b914" Name="DocumentManagement.Plugins.StateGuard">
+      <FriendlyName>DocumentManagement.Plugins.StateGuard</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.TeamMembershipInvalidationPlugin, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="9aae9c04-945b-4acb-823a-e755a4169082" Name="DocumentManagement.Plugins.TeamMembershipInvalidationPlugin">
+      <FriendlyName>DocumentManagement.Plugins.TeamMembershipInvalidationPlugin</FriendlyName>
+    </PluginType>
+    <PluginType AssemblyQualifiedName="DocumentManagement.Plugins.TeamRetirementPlugin, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="054712e6-22ca-45b3-9a78-09a27b73ed8b" Name="DocumentManagement.Plugins.TeamRetirementPlugin">
+      <FriendlyName>DocumentManagement.Plugins.TeamRetirementPlugin</FriendlyName>
+    </PluginType>
+  </PluginTypes>
+</PluginAssembly>

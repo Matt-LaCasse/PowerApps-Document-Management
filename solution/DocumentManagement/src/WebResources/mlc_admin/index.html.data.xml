@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{c2a10642-a84e-4fb2-abe2-bd362ae3b16f}</WebResourceId>
+  <Name>mlc_admin/index.html</Name>
+  <DisplayName>mlc_admin/index.html</DisplayName>
+  <Description>Power Apps Document Management</Description>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_adminindexhtmlC2A10642-A84E-4FB2-ABE2-BD362AE3B16F</FileName>
+</WebResource>

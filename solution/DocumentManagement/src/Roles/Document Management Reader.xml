@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{f7402a69-82c7-4270-b1a9-56768a8987f0}" name="Document Management Reader" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <Description>Power Apps Document Management</Description>
+  <RolePrivileges>
+    <RolePrivilege name="prvReadmlc_condition" level="Global" />
+    <RolePrivilege name="prvReadmlc_destination" level="Global" />
+    <RolePrivilege name="prvReadmlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_folder" level="Global" />
+    <RolePrivilege name="prvReadmlc_library" level="Global" />
+    <RolePrivilege name="prvReadmlc_policy" level="Global" />
+    <RolePrivilege name="prvReadmlc_policyentry" level="Global" />
+    <RolePrivilege name="prvReadmlc_revision" level="Global" />
+    <RolePrivilege name="prvReadmlc_runtime" level="Global" />
+    <RolePrivilege name="prvReadmlc_runtimetable" level="Global" />
+    <RolePrivilege name="prvReadmlc_site" level="Global" />
+    <RolePrivilege name="prvReadmlc_source" level="Global" />
+    <RolePrivilege name="prvReadmlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvReadmlc_template" level="Global" />
+  </RolePrivileges>
+</Role>

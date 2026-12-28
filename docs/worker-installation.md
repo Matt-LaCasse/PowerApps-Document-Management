@@ -1,6 +1,6 @@
 # Worker identity and connections
 
-The worker uses an application user in the target Dataverse environment. Assign **Documents Worker**, including Global **Read Attribute** (`prvReadAttribute`) for field metadata, plus Read and Append To for the configured business tables. System Administrator is not required.
+The worker uses an application user in the target Dataverse environment. Assign **Document Management Worker**, including Global **Read Attribute** (`prvReadAttribute`) for field metadata, plus Read and Append To for the configured business tables. System Administrator is not required.
 
 Application users, credentials, and connector connections are environment-specific. A managed solution does not supply ready-to-use identities. Follow the [managed installation procedure](customer-installation.md) before enabling processing.
 

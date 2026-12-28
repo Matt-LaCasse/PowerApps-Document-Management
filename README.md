@@ -1,6 +1,6 @@
-# Ascentix Documents
+# Power Apps Document Management
 
-Ascentix Documents provisions SharePoint folder structures from Dataverse records and manages library access through Dataverse teams. Define folder templates, publish them, and let the worker apply the resulting folder and access changes. It runs independently of Ascentix Rules Engine.
+Power Apps Document Management provisions SharePoint folder structures from Dataverse records and manages library access through Dataverse teams. Define folder templates, publish them, and let the worker apply the resulting folder and access changes. It runs independently of Ascentix Rules Engine.
 
 **Version 0.1.0.5 is a public beta.** Read the [release notes](docs/public-beta.md) for features and known limitations. The managed solution is the intended evaluation download. Source is licensed under [Apache 2.0](LICENSE).
 
@@ -53,7 +53,7 @@ Prerequisites: .NET SDK 10.0.302 or compatible, .NET Framework 4.6.2 reference/r
 
 The build runs the .NET tests, web-resource and solution-flow checks, source-boundary checks, and produces managed and unmanaged development solution ZIPs under `artifacts/solutions/development`. It does not deploy to an environment. Local builds use a generated development signing key; official packages use a separate signing identity. A development-signed DLL cannot replace an officially signed assembly in place.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for independent component builds and formatting. The complete unpacked solution is under `solution/AscentixDocuments/src`. Customer evaluation uses the managed release package.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for independent component builds and formatting. The complete unpacked solution is under `solution/DocumentManagement/src`. Customer evaluation uses the managed release package.
 
 ## Understand the system
 

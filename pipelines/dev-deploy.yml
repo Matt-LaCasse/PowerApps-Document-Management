@@ -38,7 +38,7 @@ jobs:
           targetPath: $(Pipeline.Workspace)/plugins
       - pwsh: |
           $ErrorActionPreference = 'Stop'
-          $dll = "$(Pipeline.Workspace)/plugins/Ascentix.Documents.Plugins.dll"
+          $dll = "$(Pipeline.Workspace)/plugins/DocumentManagement.Plugins.dll"
           $identity = Get-Content "$(Pipeline.Workspace)/plugins/build-identity.json" -Raw | ConvertFrom-Json
           if ($identity.signingMode -ne 'Official') { throw "Plug-in artifact signing mode is '$($identity.signingMode)', expected Official." }
           if ($identity.publicKeyToken -ne '50214c64469649b5') { throw "Plug-in public key token is '$($identity.publicKeyToken)', expected 50214c64469649b5." }
@@ -49,19 +49,19 @@ jobs:
         displayName: Confirm Documents DEV service connection
         inputs:
           authenticationType: PowerPlatformSPN
-          PowerPlatformSPN: Ascentix Documents DEV
+          PowerPlatformSPN: Document Management DEV
           Environment: $(DocumentsDevUrl)
       - pwsh: |
-          [xml]$m = Get-Content solution/AscentixDocuments/src/Other/Solution.xml -Raw
+          [xml]$m = Get-Content solution/DocumentManagement/src/Other/Solution.xml -Raw
           Write-Host "##vso[task.setvariable variable=solutionVersion]$($m.ImportExportXml.SolutionManifest.Version)"
         displayName: Read solution version
       - task: microsoft-IsvExpTools.PowerPlatform-BuildTools.import-solution.PowerPlatformImportSolution@2
         displayName: Import unmanaged solution into DEV
         inputs:
           authenticationType: PowerPlatformSPN
-          PowerPlatformSPN: Ascentix Documents DEV
+          PowerPlatformSPN: Document Management DEV
           Environment: $(DocumentsDevUrl)
-          SolutionInputFile: artifacts/solutions/official/AscentixDocuments_$(solutionVersion)_unmanaged.zip
+          SolutionInputFile: artifacts/solutions/official/DocumentManagement_$(solutionVersion)_unmanaged.zip
           AsyncOperation: true
           MaxAsyncWaitTime: 30
           PublishWorkflows: false
@@ -70,5 +70,5 @@ jobs:
         displayName: Publish customizations in DEV
         inputs:
           authenticationType: PowerPlatformSPN
-          PowerPlatformSPN: Ascentix Documents DEV
+          PowerPlatformSPN: Document Management DEV
           Environment: $(DocumentsDevUrl)

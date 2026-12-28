@@ -52,11 +52,11 @@ function checkFlow(flow) {
   const refs = flow.properties.connectionReferences;
   assert.equal(
     refs.shared_webcontents.connection.connectionReferenceLogicalName,
-    'asx_documentshttp',
+    'mlc_documentshttp',
   );
   assert.equal(
     refs.shared_commondataserviceforapps.connection.connectionReferenceLogicalName,
-    'asx_documentsdataverse',
+    'mlc_documentsdataverse',
   );
   assert(
     Object.values(refs).every((r) => !r.connection.name && !r.connection.id),
@@ -66,7 +66,7 @@ function checkFlow(flow) {
     flow.properties.definition.actions.Initialize_worker_action.inputs.variables.filter(
       (v) => v.name === 'WorkerAction',
     ),
-    [{ name: 'WorkerAction', type: 'string', value: 'asx_DocumentWorker' }],
+    [{ name: 'WorkerAction', type: 'string', value: 'mlc_DocumentWorker' }],
   );
   const names = new Set();
   // scope: the enclosing If (key, action, parent block) and whether this block is its else.
@@ -215,7 +215,7 @@ function checkFlow(flow) {
   ])
     assert(names.has(required));
   // Never grant recovery automatically from a recurrence or manual worker run.
-  assert(!serialized.includes('asx_RecoverWorker'));
+  assert(!serialized.includes('mlc_RecoverWorker'));
   return calls;
 }
 
@@ -324,7 +324,7 @@ function selfTest(flow) {
 module.exports = { checkFlow, selfTest, DATAVERSE_RETRY, MAX_CONCURRENCY };
 
 if (require.main === module) {
-  const directory = process.argv[2] || path.join(root, 'solution/AscentixDocuments/src/Workflows');
+  const directory = process.argv[2] || path.join(root, 'solution/DocumentManagement/src/Workflows');
   const files = fs.readdirSync(directory).filter((name) => name.endsWith('.json'));
   assert.equal(files.length, 2, 'Two solution worker flows');
   let calls = 0;

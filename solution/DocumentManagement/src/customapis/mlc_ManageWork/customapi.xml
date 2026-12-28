@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_ManageWork">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="ManageWork">
+    <label description="ManageWork" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_operatorcommand</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_ManageWork</name>
+  <plugintypeid>
+    <plugintypeexportkey>94a8745a-0fd4-40ee-baf6-1b521286d199</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

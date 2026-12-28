@@ -24,7 +24,7 @@ Prompts for the .pfx password and writes a 12-month certificate to .local/certif
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][SecureString]$Password,
-    [string]$Subject = 'CN=Ascentix Documents worker',
+    [string]$Subject = 'CN=Document Management worker',
     # Entra sets no limit on a self-signed certificate's lifetime; this is the rotation cadence.
     [ValidateRange(1, [int]::MaxValue)][int]$ValidityMonths = 12,
     [ValidateSet(2048, 3072, 4096)][int]$KeySize = 2048,

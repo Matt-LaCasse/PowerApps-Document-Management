@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_LoadDraft">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="LoadDraft">
+    <label description="LoadDraft" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvReadmlc_revision</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_LoadDraft</name>
+  <plugintypeid>
+    <plugintypeexportkey>5b5cc2c7-2762-443a-a65a-aa0618139856</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

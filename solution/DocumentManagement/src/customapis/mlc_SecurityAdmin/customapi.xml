@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_SecurityAdmin">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="SecurityAdmin">
+    <label description="SecurityAdmin" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_policy</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_SecurityAdmin</name>
+  <plugintypeid>
+    <plugintypeexportkey>45bda13f-56da-4d08-ad01-1c88a60352cf</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

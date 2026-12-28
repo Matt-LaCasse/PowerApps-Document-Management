@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_CreateDraft">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="CreateDraft">
+    <label description="CreateDraft" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_revision</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_CreateDraft</name>
+  <plugintypeid>
+    <plugintypeexportkey>6fe5d4c8-d7ee-409a-972b-20aaf68f880f</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

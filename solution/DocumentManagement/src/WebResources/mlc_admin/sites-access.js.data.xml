@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{995ac49a-b6e8-4bcb-89d5-45aa4c722910}</WebResourceId>
+  <Name>mlc_admin/sites-access.js</Name>
+  <DisplayName>mlc_admin/sites-access.js</DisplayName>
+  <Description>Power Apps Document Management</Description>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_adminsites-accessjs995AC49A-B6E8-4BCB-89D5-45AA4C722910</FileName>
+</WebResource>

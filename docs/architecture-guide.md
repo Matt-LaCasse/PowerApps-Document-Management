@@ -1,12 +1,12 @@
-# How Ascentix Documents fits together
+# How Power Apps Document Management fits together
 
 Source-based architecture guide · September 10, 2026
 
-Ascentix Documents translates business records and published folder templates into SharePoint folders, then connects those folders to the record's native Documents navigation. It also translates approved Dataverse team access into SharePoint library permissions.
+Power Apps Document Management translates business records and published folder templates into SharePoint folders, then connects those folders to the record's native Documents navigation. It also translates approved Dataverse team access into SharePoint library permissions.
 
 **Dataverse decides and remembers; Power Automate carries out SharePoint requests; SharePoint stores documents and enforces access.** The administration app is the interface for configuring and observing this process.
 
-This guide describes the current checkout, using its `asx_` names. It is not a fresh audit of an installed environment. Older documents describe earlier designs and deployments, including the former `asxd_` prefix. The diagrams below describe responsibilities and implemented paths, not deployment acceptance results.
+This guide describes the current checkout, using its `mlc_` names. It is not a fresh audit of an installed environment. Older documents describe earlier designs and deployments, including the former `mlcd_` prefix. The diagrams below describe responsibilities and implemented paths, not deployment acceptance results.
 
 ## 1. The overall system
 
@@ -211,7 +211,7 @@ Dataverse holds configuration and processing/access state; document bytes live i
 | Destination usable by a template | Product site/library approval and observed identity/policy checks |
 | Person opening a document | That person's actual SharePoint permissions |
 
-The flows use two solution connection references: `asx_documentsdataverse` and `asx_documentshttp`. The Dataverse worker user and SharePoint application connection have separate responsibilities even when installation setup relates them. Product catalog approval does not itself grant the application access to SharePoint.
+The flows use two solution connection references: `mlc_documentsdataverse` and `mlc_documentshttp`. The Dataverse worker user and SharePoint application connection have separate responsibilities even when installation setup relates them. Product catalog approval does not itself grant the application access to SharePoint.
 
 Keep solution flows disabled during installation. Installation must bind connections, configure the approved runtime identity and scope, register business events, and enable processing. Build/deployment pipelines deliver the solution and components; they do not process each business record.
 
@@ -222,15 +222,15 @@ These are the implementation entry points used for this guide. Source links are 
 | Area | Source |
 |---|---|
 | Template administration | [admin.js](../client/admin/admin.js), [sites-access.js](../client/admin/sites-access.js) |
-| Preview, publication and record events | [DocumentApis.cs](../src/Ascentix.Documents.Plugins/DocumentApis.cs), [WorkerOutboxAppend.cs](../src/Ascentix.Documents.Plugins/WorkerOutboxAppend.cs) |
-| Draft persistence | [CreateDraftApi.cs](../src/Ascentix.Documents.Plugins/CreateDraftApi.cs), [draft lifecycle explanation](draft-save-lifecycle.md) |
-| Conditions and folder planning | [Expressions.cs](../src/Ascentix.Documents.Conditions/Expressions.cs), [Planning.cs](../src/Ascentix.Documents.Domain/Planning.cs) |
-| Worker routing and identity validation | [WorkerApis.cs](../src/Ascentix.Documents.Plugins/WorkerApis.cs), [RuntimeProfile.cs](../src/Ascentix.Documents.Dataverse/RuntimeProfile.cs) |
-| Folder execution state machine | [WorkerCoordinator.cs](../src/Ascentix.Documents.Dataverse/WorkerCoordinator.cs) |
-| Flow schedule and transport | [solution flows](../solution/AscentixDocuments/src/Workflows) |
-| Site/library onboarding | [CatalogApproval.cs](../src/Ascentix.Documents.Dataverse/CatalogApproval.cs), [LibraryProvisioning.cs](../src/Ascentix.Documents.Dataverse/LibraryProvisioning.cs) |
-| Team policies and membership | [SecurityAdministration.cs](../src/Ascentix.Documents.Dataverse/SecurityAdministration.cs), [SecurityWorker.cs](../src/Ascentix.Documents.Dataverse/SecurityWorker.cs), [SecurityRefresh.cs](../src/Ascentix.Documents.Dataverse/SecurityRefresh.cs) |
-| Native navigation | [NativeLocations.cs](../src/Ascentix.Documents.Dataverse/NativeLocations.cs) |
-| Concurrency and retention | [WorkCoordination.cs](../src/Ascentix.Documents.Dataverse/WorkCoordination.cs), [WorkRetention.cs](../src/Ascentix.Documents.Dataverse/WorkRetention.cs) |
+| Preview, publication and record events | [DocumentApis.cs](../src/DocumentManagement.Plugins/DocumentApis.cs), [WorkerOutboxAppend.cs](../src/DocumentManagement.Plugins/WorkerOutboxAppend.cs) |
+| Draft persistence | [CreateDraftApi.cs](../src/DocumentManagement.Plugins/CreateDraftApi.cs), [draft lifecycle explanation](draft-save-lifecycle.md) |
+| Conditions and folder planning | [Expressions.cs](../src/DocumentManagement.Conditions/Expressions.cs), [Planning.cs](../src/DocumentManagement.Domain/Planning.cs) |
+| Worker routing and identity validation | [WorkerApis.cs](../src/DocumentManagement.Plugins/WorkerApis.cs), [RuntimeProfile.cs](../src/DocumentManagement.Dataverse/RuntimeProfile.cs) |
+| Folder execution state machine | [WorkerCoordinator.cs](../src/DocumentManagement.Dataverse/WorkerCoordinator.cs) |
+| Flow schedule and transport | [solution flows](../solution/DocumentManagement/src/Workflows) |
+| Site/library onboarding | [CatalogApproval.cs](../src/DocumentManagement.Dataverse/CatalogApproval.cs), [LibraryProvisioning.cs](../src/DocumentManagement.Dataverse/LibraryProvisioning.cs) |
+| Team policies and membership | [SecurityAdministration.cs](../src/DocumentManagement.Dataverse/SecurityAdministration.cs), [SecurityWorker.cs](../src/DocumentManagement.Dataverse/SecurityWorker.cs), [SecurityRefresh.cs](../src/DocumentManagement.Dataverse/SecurityRefresh.cs) |
+| Native navigation | [NativeLocations.cs](../src/DocumentManagement.Dataverse/NativeLocations.cs) |
+| Concurrency and retention | [WorkCoordination.cs](../src/DocumentManagement.Dataverse/WorkCoordination.cs), [WorkRetention.cs](../src/DocumentManagement.Dataverse/WorkRetention.cs) |
 
 For operational procedures see [operations](operations.md). See the [beta release notes](public-beta.md) for evaluation limits.

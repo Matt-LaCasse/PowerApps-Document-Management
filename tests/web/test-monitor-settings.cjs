@@ -131,30 +131,30 @@ async function boot({
             ? rows[table]
             : table === 'systemuser'
               ? workers || [{ systemuserid: 'worker-1', fullname: 'Documents worker' }]
-              : table === 'asx_runtimetable'
-                ? [{ asx_logicalname: 'account' }]
-                : table === 'asx_template'
+              : table === 'mlc_runtimetable'
+                ? [{ mlc_logicalname: 'account' }]
+                : table === 'mlc_template'
                   ? [
                       {
-                        asx_templateid: '11111111-2222-3333-4444-555555555555',
-                        asx_name: 'Account documents',
-                        asx_table: 'account',
-                        _asx_publishedrevisionid_value: 'rev-1',
+                        mlc_templateid: '11111111-2222-3333-4444-555555555555',
+                        mlc_name: 'Account documents',
+                        mlc_table: 'account',
+                        _mlc_publishedrevisionid_value: 'rev-1',
                       },
                     ]
                   : table === 'connectionreference'
                     ? [
                         {
-                          connectionreferencelogicalname: 'asx_documentshttp',
+                          connectionreferencelogicalname: 'mlc_documentshttp',
                           connectionid: 'c-1',
                         },
                         {
-                          connectionreferencelogicalname: 'asx_documentsdataverse',
+                          connectionreferencelogicalname: 'mlc_documentsdataverse',
                           connectionid: null,
                         },
                       ]
-                    : table === 'asx_library'
-                      ? [{ asx_libraryid: 'lib-1' }]
+                    : table === 'mlc_library'
+                      ? [{ mlc_libraryid: 'lib-1' }]
                       : [],
         };
       },
@@ -168,7 +168,7 @@ async function boot({
           if (custom instanceof Error)
             return { ok: false, json: async () => ({ error: { message: custom.message } }) };
           let result = custom;
-          if (!result && api === 'asx_RuntimeAdmin')
+          if (!result && api === 'mlc_RuntimeAdmin')
             result =
               body.Command === 'SetEnabled'
                 ? { ...profile, Enabled: body.Enabled, RowVersion: '8' }
@@ -187,8 +187,8 @@ async function boot({
       },
     },
   };
-  const session = new Map([['asxd.launched', '1']]);
-  if (stored) session.set('asxd.deeplink', JSON.stringify(stored));
+  const session = new Map([['mlcd.launched', '1']]);
+  if (stored) session.set('mlcd.deeplink', JSON.stringify(stored));
   const window = {
     parent: { Xrm: xrm },
     location: { search: '?data=' + tab + '-' + BUILD, hash },
@@ -575,7 +575,7 @@ async function boot({
     });
     assert.deepEqual(
       m.sent
-        .filter(([api]) => api === 'asx_ManageWork')
+        .filter(([api]) => api === 'mlc_ManageWork')
         .map(([, b]) => b.List || b.Command)
         .sort(),
       [
@@ -688,7 +688,7 @@ async function boot({
     // Retry sends the operation's Retry and leaves the row with its new status.
     const retry = primaryOf(tr);
     await m.press(retry);
-    assert.deepEqual(m.sent.at(-1), ['asx_ManageWork', { Command: 'Retry', Key: 'folderjob:abc' }]);
+    assert.deepEqual(m.sent.at(-1), ['mlc_ManageWork', { Command: 'Retry', Key: 'folderjob:abc' }]);
     assert.match(table(m).visibleText, /Queued again/);
     assert.equal(retry.disabled, true);
     assert.equal(named(m, tr, 'Cancel job').disabled, true, 'The row actions disable');
@@ -720,7 +720,7 @@ async function boot({
       ),
     );
     assert.deepEqual(fresh.sent.at(-1), [
-      'asx_ManageWork',
+      'mlc_ManageWork',
       { Command: 'Cancel', Key: 'folderjob:abc' },
     ]);
     assert.equal(table(fresh).querySelectorAll('.confirm').length, 0, 'The confirmation closes');
@@ -779,7 +779,7 @@ async function boot({
     assert.equal(now.getAttribute('aria-label'), 'Retry now for Contoso Ltd · Account documents');
     await m.press(now);
     assert.deepEqual(m.sent.at(-1), [
-      'asx_ManageWork',
+      'mlc_ManageWork',
       { Command: 'Retry', Key: 'folderjob:wait' },
     ]);
   }
@@ -1020,11 +1020,11 @@ async function boot({
     assert.equal(m.$('fb-monitor').textContent, '');
   }
   {
-    // A blocked library setup: Retry goes through asx_ManageWork and needs the Operator role;
-    // Cancel setup goes through the catalog API and needs Documents Security Administrator.
+    // A blocked library setup: Retry goes through mlc_ManageWork and needs the Operator role;
+    // Cancel setup goes through the catalog API and needs Document Management Security Administrator.
     const m = await boot({
       summary: { BlockedJobs: 1 },
-      missing: ['prvCreateasx_site'],
+      missing: ['prvCreatemlc_site'],
       lists: {
         BlockedJobs: [
           row({
@@ -1110,7 +1110,7 @@ async function boot({
     assert.equal(use.className, 'primary');
     await found.press(use);
     assert.deepEqual(found.sent.at(-1), [
-      'asx_CatalogAdmin',
+      'mlc_CatalogAdmin',
       {
         Command: 'ResolveSetup',
         Key: 'librarycreate:x',
@@ -1157,7 +1157,7 @@ async function boot({
     });
     await recheck.press(named(recheck, trs(recheck)[0], 'Check again'));
     assert.deepEqual(recheck.sent.at(-1), [
-      'asx_CatalogAdmin',
+      'mlc_CatalogAdmin',
       { Command: 'RecheckSetup', Key: 'librarycreate:x' },
     ]);
     const moved = { ...candidate, Url: '/sites/x/Project documents1', UrlMatches: false };
@@ -1213,12 +1213,12 @@ async function boot({
       lists: { BlockedJobs: [row()] },
       handle: (api, b) =>
         b.List === 'RetryingJobs' && refuse
-          ? new Error('Principal user is missing prvReadasx_operation.')
+          ? new Error('Principal user is missing prvReadmlc_operation.')
           : null,
     });
     assert.equal(
       m.$('monitor-errors').querySelector('[role=alert]').textContent,
-      "Couldn't load Retrying automatically: Principal user is missing prvReadasx_operation.",
+      "Couldn't load Retrying automatically: Principal user is missing prvReadmlc_operation.",
     );
     assert.equal(trs(m).length, 1, 'The other lists still show');
     refuse = false;
@@ -1386,7 +1386,7 @@ async function boot({
       r.buttons(r.$('operation-actions')).find((b) => b.textContent === 'Create it again'),
     );
     assert.deepEqual(r.sent.at(-1), [
-      'asx_CatalogAdmin',
+      'mlc_CatalogAdmin',
       {
         Command: 'ResolveSetup',
         Key: 'librarycreate:x',
@@ -1619,7 +1619,7 @@ async function boot({
     const s = await boot({ tab: 'settings' });
     await s.press(s.$('automation-switch-settings'));
     assert.deepEqual(s.sent.at(-1), [
-      'asx_RuntimeAdmin',
+      'mlc_RuntimeAdmin',
       { Command: 'SetEnabled', Enabled: false, RowVersion: '7' },
     ]);
     assert.equal(s.$('automation-switch-settings').getAttribute('aria-checked'), 'false');
@@ -1709,13 +1709,13 @@ async function boot({
     const refused = await boot({
       tab: 'settings',
       handle: (api, b) =>
-        b.Command === 'Get' ? new Error('Principal user is missing prvReadasx_runtime.') : null,
+        b.Command === 'Get' ? new Error('Principal user is missing prvReadmlc_runtime.') : null,
     });
     assert.equal(refused.$('settings-missing').hidden, false);
     // The server's own reason, not a guess at it.
     assert.equal(
       refused.$('settings-missing').textContent,
-      'Automation settings could not be loaded: Principal user is missing prvReadasx_runtime.',
+      'Automation settings could not be loaded: Principal user is missing prvReadmlc_runtime.',
     );
     assert.equal(refused.$('automation-settings').hasAttribute('aria-busy'), false);
   }
@@ -1729,7 +1729,7 @@ async function boot({
       "Turning it off pauses folder and access work. Changes keep queueing and run when it's back on.",
     );
     await s.press(s.$('automation-switch-settings'));
-    assert.deepEqual(s.sent.filter(([a]) => a === 'asx_RuntimeAdmin').at(-1)[1], {
+    assert.deepEqual(s.sent.filter(([a]) => a === 'mlc_RuntimeAdmin').at(-1)[1], {
       Command: 'SetEnabled',
       Enabled: false,
       RowVersion: '7',
@@ -1759,7 +1759,7 @@ async function boot({
     again.value = 'fabrikam.sharepoint.com';
     again.oninput();
     await s.press(s.$('save-settings'));
-    const saved = s.sent.filter(([a]) => a === 'asx_RuntimeAdmin').at(-1)[1];
+    const saved = s.sent.filter(([a]) => a === 'mlc_RuntimeAdmin').at(-1)[1];
     assert.equal(saved.Command, 'Save');
     assert.deepEqual([...saved.SharePointHosts], ['fabrikam.sharepoint.com']);
     assert.equal('ProcessRecordUpdates' in saved, false);
@@ -1784,10 +1784,10 @@ async function boot({
         },
       },
       rows: {
-        asx_template: [
-          { asx_table: 'account' },
-          { asx_table: 'account' },
-          { asx_table: 'contact' },
+        mlc_template: [
+          { mlc_table: 'account' },
+          { mlc_table: 'account' },
+          { mlc_table: 'contact' },
         ],
       },
     });
@@ -1812,7 +1812,7 @@ async function boot({
       /^Stop creating folders for .+\? Queued folder work for this table is cancelled\. Templates are kept, and nothing in SharePoint is deleted\.$/,
     );
     await s.press(s.document.querySelector('.confirm').querySelectorAll('button')[0]);
-    assert.deepEqual(s.sent.filter(([a]) => a === 'asx_RuntimeAdmin').at(-1)[1], {
+    assert.deepEqual(s.sent.filter(([a]) => a === 'mlc_RuntimeAdmin').at(-1)[1], {
       Command: 'RemoveTable',
       Table: 'account',
     });
@@ -1848,7 +1848,7 @@ async function boot({
     picker.value = 'lead';
     await picker.onchange();
     await s.press(s.$('add-chosen-table'));
-    assert.deepEqual(s.sent.filter(([a]) => a === 'asx_RuntimeAdmin').at(-1)[1], {
+    assert.deepEqual(s.sent.filter(([a]) => a === 'mlc_RuntimeAdmin').at(-1)[1], {
       Command: 'AddTable',
       Table: 'lead',
     });
@@ -1903,13 +1903,13 @@ async function boot({
     // as text; no inputs or switches; a refused connections read hides that card quietly.
     const s = await boot({
       tab: 'settings',
-      missing: ['prvWriteasx_runtime'],
+      missing: ['prvWritemlc_runtime'],
       rows: {
-        asx_runtime: [{ asx_enabled: true, asx_processrecordupdates: false }],
+        mlc_runtime: [{ mlc_enabled: true, mlc_processrecordupdates: false }],
         connectionreference: new Error('Principal user is missing prvReadconnectionreference.'),
       },
       handle: (api, b) =>
-        b.Command === 'Get' ? new Error('Principal user is missing prvWriteasx_runtime.') : null,
+        b.Command === 'Get' ? new Error('Principal user is missing prvWritemlc_runtime.') : null,
     });
     assert.equal(s.$('settings-missing').hidden, true, 'No missing-settings alert');
     assert.equal(s.$('automation-card').hidden, false);
@@ -1926,7 +1926,7 @@ async function boot({
     // No Default row to read: the automation card hides too.
     const none = await boot({
       tab: 'settings',
-      missing: ['prvWriteasx_runtime'],
+      missing: ['prvWritemlc_runtime'],
       handle: (api, b) => (b.Command === 'Get' ? new Error('Refused.') : null),
     });
     assert.equal(none.$('automation-card').hidden, true);
@@ -1987,7 +1987,7 @@ async function boot({
       (b) => b.textContent === 'Remove',
     );
     await s.press(remove);
-    s.window.AsxdUi.setRuntime({
+    s.window.MlcdUi.setRuntime({
       WorkerId: 'worker-1',
       Enabled: true,
       CanChange: true,

@@ -77,17 +77,17 @@ const build = /const BUILD = '([^']+)'/.exec(read('client/admin/shell.js'))[1];
 for (const match of html.matchAll(/\?v=([\w]+)/g))
   assert.equal(match[1], build, 'Cache-buster differs');
 for (const file of ['AppModuleSiteMap.xml', 'AppModuleSiteMap_managed.xml']) {
-  const map = read('solution/AscentixDocuments/src/AppModuleSiteMaps/asx_DocumentsAdmin/' + file);
+  const map = read('solution/DocumentManagement/src/AppModuleSiteMaps/mlc_DocumentsAdmin/' + file);
   const subs = [
     ...map.matchAll(/<SubArea Id="([^"]+)" Title="([^"]+)" Url="[^"]*data=([a-z]+)-([\w]+)"/g),
   ];
   assert.deepEqual(
     subs.map((s) => [s[1], s[2], s[3], s[4]]),
     [
-      ['asx_studio', 'Folder templates', 'templates', build],
-      ['asx_policyadmin', 'Sites &amp; access', 'access', build],
-      ['asx_operationsadmin', 'Monitor', 'monitor', build],
-      ['asx_runtimeadmin', 'Settings', 'settings', build],
+      ['mlc_studio', 'Folder templates', 'templates', build],
+      ['mlc_policyadmin', 'Sites &amp; access', 'access', build],
+      ['mlc_operationsadmin', 'Monitor', 'monitor', build],
+      ['mlc_runtimeadmin', 'Settings', 'settings', build],
     ],
     file,
   );
@@ -99,20 +99,20 @@ for (const removed of [
   'recoveryEvidence',
   'recoveryResponse',
   'recoverOperation',
-  'asx_RecoverWorker',
+  'mlc_RecoverWorker',
   'Open recovery',
 ])
   if (html.includes(removed) || js.includes(removed))
     throw new Error('Evidence recovery is removed: ' + removed);
-const planning = read('src/Ascentix.Documents.Domain/Planning.cs');
+const planning = read('src/DocumentManagement.Domain/Planning.cs');
 const bounds = /public static class Bounds\s*\{([\s\S]*?)\n\}/.exec(planning)[1];
 const shellBounds = /const BOUNDS = \{([\s\S]*?)\};/.exec(read('client/admin/shell.js'))?.[1];
-assert(shellBounds, 'AsxdUi.BOUNDS is missing from shell.js');
+assert(shellBounds, 'MlcdUi.BOUNDS is missing from shell.js');
 for (const [, name, value] of bounds.matchAll(/public const int (\w+) = (\d+);/g)) {
   const key = name[0].toLowerCase() + name.slice(1);
   const client = new RegExp('\\b' + key + ':\\s*(\\d+)').exec(shellBounds);
-  assert(client, 'AsxdUi.BOUNDS lacks ' + key);
-  assert.equal(client[1], value, 'AsxdUi.BOUNDS.' + key + ' differs from Bounds.' + name);
+  assert(client, 'MlcdUi.BOUNDS lacks ' + key);
+  assert.equal(client[1], value, 'MlcdUi.BOUNDS.' + key + ' differs from Bounds.' + name);
 }
 // Helper-text budget (spec 4.3, 4.4, decision D9): exactly these elements have class "help".
 const KEPT = [
@@ -154,7 +154,7 @@ for (const removed of [
   'recoveryToken',
   'recoveryEvidence',
   'recoveryResponse',
-  'asx_RecoverWorker',
+  'mlc_RecoverWorker',
 ])
   assert(!html.includes(removed) && !js.includes(removed), removed);
 console.log(

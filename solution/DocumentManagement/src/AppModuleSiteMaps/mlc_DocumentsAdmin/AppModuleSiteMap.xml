@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AppModuleSiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SiteMapUniqueName>mlc_DocumentsAdmin</SiteMapUniqueName>
+  <EnableCollapsibleGroups>False</EnableCollapsibleGroups>
+  <ShowHome>True</ShowHome>
+  <ShowPinned>True</ShowPinned>
+  <ShowRecents>True</ShowRecents>
+  <SiteMap>
+    <Area Id="mlc_documents" Title="Power Apps Document Management" ShowGroups="true">
+      <Group Id="mlc_security" Title="Documents">
+        <SubArea Id="mlc_studio" Title="Folder templates" Url="$webresource:mlc_admin/index.html?data=templates-ui20261008rc1" />
+        <SubArea Id="mlc_policyadmin" Title="Sites &amp; access" Url="$webresource:mlc_admin/index.html?data=access-ui20261008rc1" />
+        <SubArea Id="mlc_operationsadmin" Title="Monitor" Url="$webresource:mlc_admin/index.html?data=monitor-ui20261008rc1" />
+        <SubArea Id="mlc_runtimeadmin" Title="Settings" Url="$webresource:mlc_admin/index.html?data=settings-ui20261008rc1" />
+      </Group>
+    </Area>
+  </SiteMap>
+  <LocalizedNames>
+    <LocalizedName description="Power Apps Document Management" languagecode="1033" />
+  </LocalizedNames>
+</AppModuleSiteMap>

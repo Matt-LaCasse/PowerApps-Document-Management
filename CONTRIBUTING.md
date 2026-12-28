@@ -1,4 +1,4 @@
-# Contributing to Ascentix Documents
+# Contributing to Power Apps Document Management
 
 Local builds require no company signing key or live Dataverse/SharePoint environment.
 
@@ -20,11 +20,11 @@ For independent component checks:
 node scripts/verify-flows.cjs
 ```
 
-Plug-in and web-resource artifacts are written to `artifacts/plugins` and `artifacts/webresources`. Runtime tests live under `tests/Ascentix.Documents.*`; UI handler and optional browser tests live under `tests/web`.
+Plug-in and web-resource artifacts are written to `artifacts/plugins` and `artifacts/webresources`. Runtime tests live under `tests/DocumentManagement.*`; UI handler and optional browser tests live under `tests/web`.
 
 ## Solution source and release packages
 
-`solution/AscentixDocuments/src` is the complete unpacked solution: schema, roles, app, plug-in/API registrations, web resources, and Power Automate flows. Edit flow definitions there; there is no separate worker generator or bootstrap installer.
+`solution/DocumentManagement/src` is the complete unpacked solution: schema, roles, app, plug-in/API registrations, web resources, and Power Automate flows. Edit flow definitions there; there is no separate worker generator or bootstrap installer.
 
 The packer copies the solution to a temporary build directory, inserts the compiled plug-in and current `client/admin` and `client/form` resources, then creates and verifies both ZIPs. It does not modify tracked solution files. Compiled plug-in DLLs are build outputs and are not tracked.
 

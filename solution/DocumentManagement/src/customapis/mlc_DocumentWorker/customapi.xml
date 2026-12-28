@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_DocumentWorker">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="DocumentWorker">
+    <label description="DocumentWorker" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_workercommand</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_DocumentWorker</name>
+  <plugintypeid>
+    <plugintypeexportkey>a5f07ce3-8138-4372-87de-301473dc4665</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_PreviewTemplate">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="PreviewTemplate">
+    <label description="PreviewTemplate" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvReadmlc_revision</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_PreviewTemplate</name>
+  <plugintypeid>
+    <plugintypeexportkey>19a722d6-93ba-4611-8aac-27e496245f61</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.26093.139" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26093.139" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26093.00139">
+  <SolutionManifest>
+    <UniqueName>DocumentManagement</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Power Apps Document Management" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Power Apps Document Management" languagecode="1033" />
+    </Descriptions>
+    <Version>0.2.0.0</Version>
+    <Managed>2</Managed>
+    <Publisher>
+      <UniqueName>mattlacasse</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Matt LaCasse" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>mlc</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10000</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="mlc_attempt" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_claim" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_condition" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_destination" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_documentconditiongroup" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_folder" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_library" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_managedgrant" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_managedgroup" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_membership" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_operation" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_operatorcommand" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_outbox" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_policy" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_policyentry" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_publication" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_revision" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_runtime" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_runtimetable" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_site" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_source" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_teamregistration" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_template" behavior="0" />
+      <RootComponent type="1" schemaName="mlc_workercommand" behavior="0" />
+      <RootComponent type="1" schemaName="sharepointdocumentlocation" behavior="1" />
+      <RootComponent type="1" schemaName="sharepointsite" behavior="1" />
+      <RootComponent type="20" id="{689648ca-9e90-4ff7-873f-a4de0d19971d}" behavior="0" />
+      <RootComponent type="20" id="{d3bcf329-f3f6-4ab5-ace0-109a43b168fa}" behavior="0" />
+      <RootComponent type="20" id="{a790a604-a354-441c-9b29-e925adfbae0e}" behavior="0" />
+      <RootComponent type="20" id="{620a49ea-56b7-4692-a837-97d8044b66da}" behavior="0" />
+      <RootComponent type="20" id="{4df9266d-b384-4462-aafa-5262965bca09}" behavior="0" />
+      <RootComponent type="20" id="{f7402a69-82c7-4270-b1a9-56768a8987f0}" behavior="0" />
+      <RootComponent type="29" id="{7ff32774-dada-439e-987b-c74a14c4c11a}" behavior="0" />
+      <RootComponent type="29" id="{28c42358-5a39-4c20-9046-830510d7e345}" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/admin.css" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/admin.js" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/folder.svg" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/index.html" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/operations.js" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/shell.js" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_admin/sites-access.js" behavior="0" />
+      <RootComponent type="61" schemaName="mlc_form/documents-tab.js" behavior="0" />
+      <RootComponent type="62" schemaName="mlc_DocumentsAdmin" behavior="0" />
+      <RootComponent type="80" schemaName="mlc_DocumentsAdmin" behavior="0" />
+      <RootComponent type="91" id="{06780d4f-6929-4501-8e3b-ec334666caa0}" schemaName="DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" behavior="0" />
+      <RootComponent type="92" id="{53b72a61-fe6e-4e32-b782-a7415882ee5c}" behavior="0" />
+      <RootComponent type="92" id="{964fb17a-08db-497f-8237-15c2b00036a2}" behavior="0" />
+      <RootComponent type="92" id="{48ca9919-b1ed-40a7-9e47-85680d092c06}" behavior="0" />
+      <RootComponent type="92" id="{1f3c4d41-7ac7-400c-8db1-6fd862e38a4b}" behavior="0" />
+      <RootComponent type="92" id="{9fc6035b-39a7-446e-99d0-2fb9deb5db50}" behavior="0" />
+      <RootComponent type="92" id="{8881ed06-a817-44cd-b050-35a5228b9e5d}" behavior="0" />
+      <RootComponent type="92" id="{d1453ad0-f12f-4302-ab21-8dc3fb1d84d6}" behavior="0" />
+      <RootComponent type="92" id="{8645167f-5972-41ed-9f4e-e357deb6209c}" behavior="0" />
+      <RootComponent type="92" id="{aee055fd-f449-4ff6-9558-532768a07986}" behavior="0" />
+      <RootComponent type="92" id="{918aea00-0f6f-49dc-982e-7b7aa1b6f6dd}" behavior="0" />
+      <RootComponent type="92" id="{1520427f-e787-4c02-a043-ae5fe748f10a}" behavior="0" />
+      <RootComponent type="92" id="{5915af7c-0177-4b91-b7e1-30c0125a2ab4}" behavior="0" />
+      <RootComponent type="92" id="{8e659afe-6dab-4bac-82c8-3d6ad253d677}" behavior="0" />
+      <RootComponent type="92" id="{a81dcdc9-331d-4f1c-9a93-72a599f91f29}" behavior="0" />
+      <RootComponent type="92" id="{eb08440a-9857-49f9-a4c0-9d552c43d1a7}" behavior="0" />
+      <RootComponent type="92" id="{7ddaa013-fce4-46d3-98e1-bb04c400f9de}" behavior="0" />
+      <RootComponent type="92" id="{42008330-ff4c-4d60-a31c-9a9e3ed9665b}" behavior="0" />
+      <RootComponent type="92" id="{b0eca829-338f-4de8-a023-3ae5f4ba5690}" behavior="0" />
+      <RootComponent type="92" id="{94ea1257-3f68-48ba-a322-bbd4abce72e4}" behavior="0" />
+      <RootComponent type="92" id="{9a0ef809-cb2f-41f9-9b5a-d6880bc95dd7}" behavior="0" />
+      <RootComponent type="92" id="{7f7efce0-82c2-4629-99e8-7e46b4d8a2ab}" behavior="0" />
+      <RootComponent type="92" id="{a63f263f-bfb6-4a60-aed1-e1b806f9d198}" behavior="0" />
+      <RootComponent type="92" id="{b9ecb42b-067b-42c9-b52b-3b906f8aa75d}" behavior="0" />
+      <RootComponent type="92" id="{08642315-219c-43e9-9c72-558d62a3b1bc}" behavior="0" />
+      <RootComponent type="92" id="{e344928b-4aeb-4b74-b358-5a74f2004786}" behavior="0" />
+      <RootComponent type="92" id="{2015dbf3-a29b-448c-adc4-53ea4fbf6c0e}" behavior="0" />
+      <RootComponent type="92" id="{5cd34f29-9dba-40ac-a587-877c1247d329}" behavior="0" />
+      <RootComponent type="92" id="{23b47801-3c8b-4dcb-b4c2-12f0bc4afcb8}" behavior="0" />
+      <RootComponent type="92" id="{92811d2c-229e-40a9-8513-6ad97959759d}" behavior="0" />
+      <RootComponent type="92" id="{15bdb317-faec-4392-b846-a0a3182a470f}" behavior="0" />
+      <RootComponent type="92" id="{1979d9e4-b853-4add-92a5-9fd9f7af3085}" behavior="0" />
+      <RootComponent type="92" id="{d427417e-1a37-4eff-a9cd-5966cd4e754f}" behavior="0" />
+      <RootComponent type="92" id="{f3df5caf-d051-4de9-97a3-3e4869c24fe5}" behavior="0" />
+      <RootComponent type="92" id="{593f4ccd-ee18-4c1b-8365-20bb35ada190}" behavior="0" />
+      <RootComponent type="92" id="{07a27d73-d557-4486-8338-60f3bfcba18a}" behavior="0" />
+      <RootComponent type="92" id="{34117551-a389-467e-87ea-1d5b8d575947}" behavior="0" />
+      <RootComponent type="92" id="{27e6970d-81d0-4134-9b9a-e84d3a8993bc}" behavior="0" />
+      <RootComponent type="92" id="{ae829f2e-7e81-4d80-8d03-ceeaf82996a6}" behavior="0" />
+      <RootComponent type="92" id="{56fc6079-a035-4587-9157-0b839c037821}" behavior="0" />
+      <RootComponent type="92" id="{5e4692e9-049f-4ac4-b7e7-2ea0946221b7}" behavior="0" />
+      <RootComponent type="92" id="{813e233f-cf79-432b-8ff6-6c606aaee048}" behavior="0" />
+      <RootComponent type="92" id="{52039952-6dd9-4923-a56c-f1d96ff772d9}" behavior="0" />
+      <RootComponent type="92" id="{26722c87-a0b4-490b-824d-1ff225f47f20}" behavior="0" />
+      <RootComponent type="92" id="{a650bdfc-e9eb-42fa-9e83-1fe139f673d3}" behavior="0" />
+      <RootComponent type="92" id="{4561d10e-2448-4f60-8ea5-6b5eece40625}" behavior="0" />
+      <RootComponent type="92" id="{7d61aed3-b01c-44e4-b8d1-72de0c100673}" behavior="0" />
+      <RootComponent type="92" id="{62dc4acf-22f7-4e44-b024-81269fa8592b}" behavior="0" />
+      <RootComponent type="92" id="{1a19dbed-a1f5-4971-b098-bf6634218b02}" behavior="0" />
+      <RootComponent type="92" id="{d52f8f95-680f-4a56-ae87-344b0a44dd09}" behavior="0" />
+      <RootComponent type="92" id="{ea2a3445-d9d4-49c7-98f9-5c50b683c449}" behavior="0" />
+      <RootComponent type="92" id="{ffca9a13-cc2d-461a-829f-375f3ecc6159}" behavior="0" />
+      <RootComponent type="92" id="{02b92454-6ff7-4418-ae3a-eedbea32c72f}" behavior="0" />
+      <RootComponent type="92" id="{cd6d62a2-b99b-48c8-bd33-792ed331d587}" behavior="0" />
+      <RootComponent type="92" id="{17501c58-0ae6-4cde-ac8b-2b16a267a8a1}" behavior="0" />
+      <RootComponent type="92" id="{0f3f76fa-8896-42d6-816a-cf06119cede7}" behavior="0" />
+      <RootComponent type="92" id="{458634d4-2b04-4c15-b113-af3c6d5432f0}" behavior="0" />
+      <RootComponent type="92" id="{d31f53df-2259-4f32-ae43-453954fb7bf4}" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.20)" id.uniquename="AppChannel">
+          <package appName="PowerAppsAppFramework Package" version="1.0.0.26">PowerAppsAppFramework_Anchor (1.0.0.26)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=mlc_DocumentsAdmin,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="mlc_DocumentsAdmin" id.settingdefinitionid.uniquename="AppChannel" />
+      </MissingDependency>
+    </MissingDependencies>
+  </SolutionManifest>
+</ImportExportXml>

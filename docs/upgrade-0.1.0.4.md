@@ -18,11 +18,11 @@ Use stage-and-upgrade. A plain update leaves the removed components behind.
 
 ## Before you upgrade
 
-- The Documents Worker role now includes System Jobs read (`prvReadAsyncOperation`). Capture runs as a background job owned by the worker, so the worker needs this privilege.
-- The Documents Worker role now includes organization-level Write on Document Locations (`prvWriteSharePointDocumentLocation`). **Re-point** updates the library's Dataverse document location, which may belong to whoever created it.
-- The Documents Security Administrator role now includes:
-  - organization-level Delete on Sites and Libraries (`prvDeleteasx_site`, `prvDeleteasx_library`), so **Remove** can delete a site or library row nothing refers to;
-  - organization-level Write on Operations and Create on Attempts (`prvWriteasx_operation`, `prvCreateasx_attempt`), so **Remove** and **Apply access** can cancel an idle access run;
+- The Document Management Worker role now includes System Jobs read (`prvReadAsyncOperation`). Capture runs as a background job owned by the worker, so the worker needs this privilege.
+- The Document Management Worker role now includes organization-level Write on Document Locations (`prvWriteSharePointDocumentLocation`). **Re-point** updates the library's Dataverse document location, which may belong to whoever created it.
+- The Document Management Security Administrator role now includes:
+  - organization-level Delete on Sites and Libraries (`prvDeletemlc_site`, `prvDeletemlc_library`), so **Remove** can delete a site or library row nothing refers to;
+  - organization-level Write on Operations and Create on Attempts (`prvWritemlc_operation`, `prvCreatemlc_attempt`), so **Remove** and **Apply access** can cancel an idle access run;
   - user-level Create and Append on Document Locations (`prvCreateSharePointDocumentLocation`, `prvAppendSharePointDocumentLocation`), so approving an added library can create its document location.
 
   The guard plug-ins still allow writes to Documents tables only through the product APIs. If you copied these roles, add the same privileges to your copies.
@@ -49,11 +49,11 @@ These change what Documents does with existing data. Review them before you upgr
 
 ## What changes
 
-- **Breaking change:** the `asx_RecoverWorker` custom API is removed. Library creations whose outcome was lost are now resolved by a SharePoint check; the evidence form is gone. Remove any script that calls it.
-- **Breaking change:** the `asx_PublishTemplate` result is now JSON, `{Status, Notices}`, instead of the text "Published". Update any caller that compares the result to "Published".
-- The Documents Security Administrator role no longer has write access to the Automation settings row. Automation changes stay System Administrator only.
+- **Breaking change:** the `mlc_RecoverWorker` custom API is removed. Library creations whose outcome was lost are now resolved by a SharePoint check; the evidence form is gone. Remove any script that calls it.
+- **Breaking change:** the `mlc_PublishTemplate` result is now JSON, `{Status, Notices}`, instead of the text "Published". Update any caller that compares the result to "Published".
+- The Document Management Security Administrator role no longer has write access to the Automation settings row. Automation changes stay System Administrator only.
 - The runtime-row guard plug-in is removed. The solution has 57 guard steps.
-- The outbox has a new column, `asx_nextattempt`. It holds the time of the next automatic attempt.
+- The outbox has a new column, `mlc_nextattempt`. It holds the time of the next automatic attempt.
 - Update folders when records change is not in this release. An environment that had it on no longer captures record updates; Repair all removes the leftover Update steps. See [record changes](record-update-processing.md).
 - Tables are enabled in Settings › Tables (**＋ Add table**), not in a fixed list. There is no table-count limit.
 - The admin app's left navigation now lists Folder templates, Sites & access, Monitor and Settings. Runtime is now Settings; Operations is now Monitor. The admin page has no tab bar of its own: use the app's left menu to move between them.

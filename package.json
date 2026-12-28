@@ -1,5 +1,5 @@
 {
-  "name": "ascentix-documents",
+  "name": "document-management",
   "private": true,
   "scripts": {
     "format": "prettier --write \"client/**/*.{js,css,html}\" \"scripts/*.cjs\" \"tests/web/*.cjs\"",

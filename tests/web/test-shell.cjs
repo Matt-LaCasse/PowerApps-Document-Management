@@ -74,7 +74,7 @@ async function boot(options = {}) {
     register = () => {},
     // Rows a table read returns, by table; other tables return the landing counts.
     rows = {},
-    // The asx_ManageWork Summary counts, or null for none.
+    // The mlc_ManageWork Summary counts, or null for none.
     summary = null,
     // The Dynamics page around the web resource, when a test needs its document.
     top = null,
@@ -84,7 +84,7 @@ async function boot(options = {}) {
   const document = createDocument(html);
   const navigations = [];
   const calls = [];
-  const counts = { asx_runtimetable: 1, asx_library: 1, asx_template: 1, ...setup };
+  const counts = { mlc_runtimetable: 1, mlc_library: 1, mlc_template: 1, ...setup };
   let current = profile;
   const xrm = {
     // Copies: objects made inside the vm context have its Object prototype, which deepEqual refuses.
@@ -113,7 +113,7 @@ async function boot(options = {}) {
           const body = JSON.parse(request.Request);
           calls.push([name, body]);
           if (body.Command === 'Get' && getGate) await getGate;
-          if (name === 'asx_ManageWork' && body.Command === 'Summary')
+          if (name === 'mlc_ManageWork' && body.Command === 'Summary')
             return {
               ok: true,
               json: async () => ({
@@ -124,7 +124,7 @@ async function boot(options = {}) {
             return {
               ok: false,
               json: async () => ({
-                error: { message: 'Principal user is missing prvWriteasx_runtime.' },
+                error: { message: 'Principal user is missing prvWritemlc_runtime.' },
               }),
             };
           if (body.Command === 'SetEnabled')
@@ -172,9 +172,9 @@ async function boot(options = {}) {
     MutationObserver: FakeObserver,
   });
   vm.runInContext(shell, context);
-  register(window.AsxdUi, context);
+  register(window.MlcdUi, context);
   await document.fire('DOMContentLoaded');
-  return { window, document, navigations, calls, session, local, xrm, ui: window.AsxdUi };
+  return { window, document, navigations, calls, session, local, xrm, ui: window.MlcdUi };
 }
 const visible = (d) =>
   ['templates', 'access', 'monitor', 'settings'].filter((id) => !d.getElementById(id).hidden);
@@ -194,16 +194,16 @@ const shownH1s = (section) =>
     const element = document0();
     const top = {
       document: {
-        title: 'asx_admin/index.html?data=settings-' + BUILD,
+        title: 'mlc_admin/index.html?data=settings-' + BUILD,
         querySelector: () => element,
       },
     };
     const run = await boot({ search: '?data=settings-' + BUILD, top });
-    assert.equal(top.document.title, 'Settings · Ascentix Documents');
-    assert.equal(run.document.title, 'Settings · Ascentix Documents');
-    top.document.title = 'asx_admin/index.html?data=settings-' + BUILD;
+    assert.equal(top.document.title, 'Settings · Power Apps Document Management');
+    assert.equal(run.document.title, 'Settings · Power Apps Document Management');
+    top.document.title = 'mlc_admin/index.html?data=settings-' + BUILD;
     element.changed();
-    assert.equal(top.document.title, 'Settings · Ascentix Documents');
+    assert.equal(top.document.title, 'Settings · Power Apps Document Management');
     top.document.title = 'Accounts - Power Apps';
     element.changed();
     assert.equal(
@@ -218,7 +218,7 @@ const shownH1s = (section) =>
       },
     });
     const other = await boot({ search: '?data=monitor-' + BUILD, top: sealed });
-    assert.equal(other.document.title, 'Monitor · Ascentix Documents');
+    assert.equal(other.document.title, 'Monitor · Power Apps Document Management');
   }
   {
     // Appearance: one ◐ control at the right end of every page header opens a menu of Match
@@ -245,7 +245,7 @@ const shownH1s = (section) =>
     const listOf = (header) =>
       header.ownerDocument.getElementById(control(header).getAttribute('aria-controls'));
 
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     for (const header of headers(d)) {
       const trigger = control(header);
@@ -276,25 +276,25 @@ const shownH1s = (section) =>
     assert.equal(d.activeElement.textContent, 'Match browser', 'Focus is on the checked item');
     choose(first, 'Light');
     assert.equal(scheme(d), 'light');
-    assert.equal(run.local.data.get('asxd.appearance'), 'light');
+    assert.equal(run.local.data.get('mlcd.appearance'), 'light');
     assert.deepEqual(checked(d), ['Light', 'Light', 'Light', 'Light']);
     assert.equal(listOf(first).hidden, true, 'Choosing closes the menu');
     assert.ok(d.activeElement === control(first), 'Focus goes back to the control');
     choose(headers(d)[2], 'Dark');
     assert.equal(scheme(d), 'dark');
-    assert.equal(run.local.data.get('asxd.appearance'), 'dark');
+    assert.equal(run.local.data.get('mlcd.appearance'), 'dark');
     assert.deepEqual(checked(d), ['Dark', 'Dark', 'Dark', 'Dark']);
     // Match browser removes the inline scheme and the stored choice.
     choose(first, 'Match browser');
     assert.equal(scheme(d), '');
-    assert.equal(run.local.data.has('asxd.appearance'), false);
+    assert.equal(run.local.data.has('mlcd.appearance'), false);
     assert.deepEqual(checked(d), Array(4).fill('Match browser'));
 
     // A reload applies the stored choice when shell.js runs, before the page starts.
     let early = null;
     const reload = await boot({
-      session: storage({ 'asxd.launched': '1' }),
-      local: storage({ 'asxd.appearance': 'dark' }),
+      session: storage({ 'mlcd.launched': '1' }),
+      local: storage({ 'mlcd.appearance': 'dark' }),
       register: (ui, context) => (early = context.document.documentElement.style.colorScheme),
     });
     assert.equal(early, 'dark', 'Applied before DOMContentLoaded');
@@ -303,8 +303,8 @@ const shownH1s = (section) =>
     assert.deepEqual(checked(reload.document), ['Dark', 'Dark', 'Dark', 'Dark']);
     // A stored value it does not know reads as Match browser.
     const odd = await boot({
-      session: storage({ 'asxd.launched': '1' }),
-      local: storage({ 'asxd.appearance': 'sepia' }),
+      session: storage({ 'mlcd.launched': '1' }),
+      local: storage({ 'mlcd.appearance': 'sepia' }),
     });
     assert.equal(scheme(odd.document), '');
     assert.deepEqual(checked(odd.document), Array(4).fill('Match browser'));
@@ -312,7 +312,7 @@ const shownH1s = (section) =>
     // Storage that throws, or cannot be reached at all, still works: Match browser at load, and
     // a choice still applies for this page.
     const throwing = await boot({
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
       local: storage({}, true),
     });
     assert.equal(scheme(throwing.document), '');
@@ -322,9 +322,9 @@ const shownH1s = (section) =>
     assert.deepEqual(checked(throwing.document), ['Dark', 'Dark', 'Dark', 'Dark']);
     choose(headers(throwing.document)[1], 'Match browser');
     assert.equal(scheme(throwing.document), '');
-    const unreachable = storage({ 'asxd.appearance': 'dark' });
+    const unreachable = storage({ 'mlcd.appearance': 'dark' });
     unreachable.throwOnAccess = true;
-    const blocked = await boot({ session: storage({ 'asxd.launched': '1' }), local: unreachable });
+    const blocked = await boot({ session: storage({ 'mlcd.launched': '1' }), local: unreachable });
     assert.equal(scheme(blocked.document), '');
     choose(headers(blocked.document)[3], 'Light');
     assert.equal(scheme(blocked.document), 'light');
@@ -335,19 +335,19 @@ const shownH1s = (section) =>
     assert.deepEqual(run.navigations, [
       {
         pageType: 'webresource',
-        webresourceName: 'asx_admin/index.html?data=monitor-' + BUILD,
+        webresourceName: 'mlc_admin/index.html?data=monitor-' + BUILD,
         data: 'monitor-' + BUILD,
       },
     ]);
-    assert.equal(run.session.data.get('asxd.launched'), '1');
+    assert.equal(run.session.data.get('mlcd.launched'), '1');
   }
   {
     // First launch with setup incomplete lands on the tab of the first open step.
     const settings = await boot({ profile: runtime({ WorkerId: EMPTY }) });
     assert.equal(settings.navigations[0].data, 'settings-' + BUILD);
-    const access = await boot({ setup: { asx_library: 0 } });
+    const access = await boot({ setup: { mlc_library: 0 } });
     assert.equal(access.navigations[0].data, 'access-' + BUILD);
-    const templates = await boot({ setup: { asx_template: 0 } });
+    const templates = await boot({ setup: { mlc_template: 0 } });
     assert.deepEqual(templates.navigations, [], 'No published template stays on Folder templates');
     assert.equal(selected(templates.document), 'templates');
     assert.deepEqual(visible(templates.document), ['templates'], 'Only the active panel is shown');
@@ -357,7 +357,7 @@ const shownH1s = (section) =>
   }
   {
     // Later loads, and loads where storage fails, never redirect.
-    const later = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const later = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     assert.deepEqual(later.navigations, []);
     assert.equal(selected(later.document), 'templates');
     // Review Focus 4: storage that throws counts as "already launched".
@@ -374,16 +374,16 @@ const shownH1s = (section) =>
     const link = await boot({
       search: '?data=monitor-' + BUILD,
       hash: '#settings',
-      session: storage({ 'asxd.deeplink': JSON.stringify({ tab: 'access', library: 'lib-1' }) }),
+      session: storage({ 'mlcd.deeplink': JSON.stringify({ tab: 'access', library: 'lib-1' }) }),
     });
     assert.equal(selected(link.document), 'access');
     assert.deepEqual({ ...link.ui.deeplink() }, { tab: 'access', library: 'lib-1' });
-    assert.equal(link.session.data.has('asxd.deeplink'), false);
+    assert.equal(link.session.data.has('mlcd.deeplink'), false);
     const hash = await boot({ search: '?data=monitor-' + BUILD, hash: '#settings' });
     assert.equal(selected(hash.document), 'settings');
     const data = await boot({
       search: '?data=monitor-' + BUILD,
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
     });
     assert.equal(selected(data.document), 'monitor');
     for (const [legacy, tab] of [
@@ -407,19 +407,19 @@ const shownH1s = (section) =>
     // Review Focus 4: a malformed stored link and unknown tab names fall through to the next rule.
     const malformed = await boot({
       search: '?data=settings-' + BUILD,
-      session: storage({ 'asxd.launched': '1', 'asxd.deeplink': '{not json' }),
+      session: storage({ 'mlcd.launched': '1', 'mlcd.deeplink': '{not json' }),
     });
     assert.equal(selected(malformed.document), 'settings');
     const unknown = await boot({
       hash: '#bogus',
       search: '?data=bogus-x',
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
     });
     assert.equal(selected(unknown.document), 'templates');
   }
   {
     // No in-page header, tab bar, shell card or chip; each page is a plain section with one h1.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     for (const id of ['tabs', 'tabPrompt', 'automationChip', 'monitorBadge'])
       assert.equal(d.getElementById(id), null, id + ' is gone');
@@ -446,7 +446,7 @@ const shownH1s = (section) =>
       ['', '#settings', 'settings'],
       ['', '#runtime', 'settings'],
     ]) {
-      const run = await boot({ search, hash, session: storage({ 'asxd.launched': '1' }) });
+      const run = await boot({ search, hash, session: storage({ 'mlcd.launched': '1' }) });
       assert.deepEqual(visible(run.document), [page], search + hash);
     }
   }
@@ -454,7 +454,7 @@ const shownH1s = (section) =>
     // Unsaved template edits ask at the top of the page content before another page opens.
     const choices = [];
     const run = await boot({
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
       register: (ui) =>
         ui.setDirtyGuard(() => ({
           template: 'Account onboarding',
@@ -483,7 +483,7 @@ const shownH1s = (section) =>
     let saved = 0,
       discarded = 0;
     const run = await boot({
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
       register: (ui) =>
         ui.setDirtyGuard(() => ({
           template: 'Account onboarding',
@@ -529,7 +529,7 @@ const shownH1s = (section) =>
     choose('Stay');
     await d.settle();
     assert.equal(run.navigations.length, 2);
-    assert.equal(run.session.data.has('asxd.deeplink'), false, 'Stay stores no link');
+    assert.equal(run.session.data.has('mlcd.deeplink'), false, 'Stay stores no link');
     d.track(run.ui.navigate('access', { library: 'lib-1' }));
     await d.settle();
     choose('Discard changes');
@@ -537,12 +537,12 @@ const shownH1s = (section) =>
     assert.equal(discarded, 2);
     assert.equal(run.navigations.at(-1).data, 'access-' + BUILD);
     assert.equal(
-      run.session.data.get('asxd.deeplink'),
+      run.session.data.get('mlcd.deeplink'),
       JSON.stringify({ library: 'lib-1', tab: 'access' }),
     );
     // A failed save reports in the Folder templates feedback line and stays.
     const failing = await boot({
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
       register: (ui) =>
         ui.setDirtyGuard(() => ({
           template: 'Account onboarding',
@@ -563,7 +563,7 @@ const shownH1s = (section) =>
       'Draft changed; reload before publishing.',
     );
     // Without unsaved edits there is nothing to ask.
-    const clean = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const clean = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     assert.equal(await clean.ui.confirmLeave(), true);
     assert.equal(clean.document.getElementById('leavePrompt').children.length, 0);
   }
@@ -572,7 +572,7 @@ const shownH1s = (section) =>
     // or menu in it does not close it (the guard itself: nothing else handles that Escape);
     // Escape closes it and focus returns to the invoker. The confirmation case is proven in the
     // browser test: here the confirmation removes itself before the event bubbles.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const { document: d, ui } = run;
     const host = d.getElementById('monitor');
     const invoker = ui.button('Tools', () => {});
@@ -670,7 +670,7 @@ const shownH1s = (section) =>
   }
   {
     // tokens: field tokens render as chips; an unknown token stays as text; no markup is parsed.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const label = (alias, column) =>
       alias === 'root' && column === 'projectnumber' ? 'Project Number' : null;
     const name = run.ui.tokens('P-{root.projectnumber} <b>', label);
@@ -696,37 +696,37 @@ const shownH1s = (section) =>
   }
   {
     // automation(): the runtime Get when the caller may make it, else the Default runtime row.
-    const admin = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const admin = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     assert.deepEqual({ ...(await admin.ui.automation()) }, { Enabled: true });
     const operator = await boot({
       profile: null,
-      session: storage({ 'asxd.launched': '1' }),
-      rows: { asx_runtime: [{ asx_enabled: false, asx_processrecordupdates: true }] },
+      session: storage({ 'mlcd.launched': '1' }),
+      rows: { mlc_runtime: [{ mlc_enabled: false, mlc_processrecordupdates: true }] },
     });
     assert.deepEqual({ ...(await operator.ui.automation()) }, { Enabled: false });
-    const read = operator.calls.find(([table]) => table === 'asx_runtime');
-    assert.match(read[1], /\$filter=asx_name eq 'Default'/);
+    const read = operator.calls.find(([table]) => table === 'mlc_runtime');
+    assert.match(read[1], /\$filter=mlc_name eq 'Default'/);
     assert.match(read[1], /\$top=2/);
     assert.doesNotMatch(read[1], /processrecordupdates/);
     // A row that was read is kept: the next call reads nothing.
     await operator.ui.automation();
-    assert.equal(operator.calls.filter(([table]) => table === 'asx_runtime').length, 1);
+    assert.equal(operator.calls.filter(([table]) => table === 'mlc_runtime').length, 1);
     // A read that finds no single Default row gives null and is not kept: the next call reads again.
     const missing = await boot({
       profile: null,
-      session: storage({ 'asxd.launched': '1' }),
-      rows: { asx_runtime: [] },
+      session: storage({ 'mlcd.launched': '1' }),
+      rows: { mlc_runtime: [] },
     });
     assert.equal(await missing.ui.automation(), null);
     assert.equal(await missing.ui.automation(), null);
-    assert.equal(missing.calls.filter(([table]) => table === 'asx_runtime').length, 2);
+    assert.equal(missing.calls.filter(([table]) => table === 'mlc_runtime').length, 2);
   }
   {
     // problemPill: one Summary per page load, the five problem lists summed (re-runs are not
     // problems); hidden at 0 and without the Operator role; "1 problem", "{N} problems", and
     // "5,000+ problems" when a list is capped; a click opens Monitor.
     const pillFor = async (summary, privileges = {}) => {
-      const run = await boot({ session: storage({ 'asxd.launched': '1' }), summary, privileges });
+      const run = await boot({ session: storage({ 'mlcd.launched': '1' }), summary, privileges });
       const host = run.ui.el('span');
       run.document.getElementById('templates').append(host);
       const pill = run.ui.problemPill(host);
@@ -767,7 +767,7 @@ const shownH1s = (section) =>
     await many.run.document.settle();
     assert.equal(second.textContent, 'Monitor · 1,214 problems');
     assert.equal(summaries(many.run), 1, 'One Summary per page load');
-    const none = await pillFor({ BlockedJobs: 4 }, { prvCreateasx_operatorcommand: false });
+    const none = await pillFor({ BlockedJobs: 4 }, { prvCreatemlc_operatorcommand: false });
     assert.equal(none.pill.hidden, true, 'Hidden without the Operator role');
     assert.equal(summaries(none.run), 0, 'No Summary without the Operator role');
     many.pill.click();
@@ -776,7 +776,7 @@ const shownH1s = (section) =>
   }
   {
     // Feedback lines replace the banner: success is a status, an error an alert.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     assert.equal(d.getElementById('status'), null, 'No global banner');
     assert.equal(d.querySelectorAll('footer').length, 0);
@@ -795,7 +795,7 @@ const shownH1s = (section) =>
   {
     // The shared confirmation renders after the invoker's button row, takes focus on its text,
     // and Escape keeps, returning focus to the invoker.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     const row = run.ui.el('div', null, 'row');
     row.setAttribute('data-actions', '');
@@ -840,7 +840,10 @@ const shownH1s = (section) =>
     });
     await document.fire('DOMContentLoaded');
     const alert = document.querySelector('[role=alert]');
-    assert.equal(alert.textContent, 'Open this page from the Ascentix Documents app to connect.');
+    assert.equal(
+      alert.textContent,
+      'Open this page from the Power Apps Document Management app to connect.',
+    );
   }
   {
     // Fix round 1, item 1: a slow runtime Get does not hold back the page's start. onRuntime
@@ -850,7 +853,7 @@ const shownH1s = (section) =>
     let started = 0;
     const heard = [];
     const run = await boot({
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
       getGate: gate,
       register: (ui) => {
         ui.onTab('templates', () => started++);
@@ -869,14 +872,14 @@ const shownH1s = (section) =>
     const none = [];
     await boot({
       profile: null,
-      session: storage({ 'asxd.launched': '1' }),
+      session: storage({ 'mlcd.launched': '1' }),
       register: (ui) => ui.onRuntime((result) => none.push(result)),
     });
     assert.deepEqual(none, [null]);
   }
   {
     // Fix round 1, item 2: withFocus.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     const { ui } = run;
     const list = ui.el('section');
@@ -982,27 +985,27 @@ const shownH1s = (section) =>
       ok: false,
       json: async () => ({ error: { message: 'Select a library.' } }),
     });
-    await assert.rejects(ui.api('asx_SitesAccess', {}), /Select a library\./);
+    await assert.rejects(ui.api('mlc_SitesAccess', {}), /Select a library\./);
     run.xrm.WebApi.online.execute = async () => ({
       ok: false,
       json: async () => {
         throw new SyntaxError('Unexpected token <');
       },
     });
-    await assert.rejects(ui.api('asx_SitesAccess', {}), /The server refused the request\./);
+    await assert.rejects(ui.api('mlc_SitesAccess', {}), /The server refused the request\./);
     let sent;
     run.xrm.WebApi.online.execute = async (request) => {
       sent = request;
       return { ok: true, json: async () => ({ Result: JSON.stringify({ Status: 'Ready' }) }) };
     };
-    assert.equal((await ui.api('asx_SitesAccess', { Command: 'Get' })).Status, 'Ready');
-    assert.equal(sent.getMetadata().operationName, 'asx_SitesAccess');
+    assert.equal((await ui.api('mlc_SitesAccess', { Command: 'Get' })).Status, 'Ready');
+    assert.equal(sent.getMetadata().operationName, 'mlc_SitesAccess');
     assert.equal(sent.Request, '{"Command":"Get"}');
   }
   {
     // Fix round 1, item 3: a new confirmation in the same place answers the open one with its
     // keep value, so the action waiting on it ends; static .confirm elements stay.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     const area = d.getElementById('settings');
     // Static .confirm markup in the same place, which ask() must leave alone.
@@ -1060,7 +1063,7 @@ const shownH1s = (section) =>
   {
     // Task 9 fix round 1: a ⋯ menu closes when focus leaves both its button and its list (Tab
     // out of it), and stays open while focus moves between them.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     const trigger = d.getElementById('overview-menu'),
       list = d.getElementById('overview-menu-list'),
@@ -1099,7 +1102,7 @@ const shownH1s = (section) =>
   {
     // A ⋯ menu whose button has left the page stops listening for document clicks at the next
     // click, so menus drawn on every table redraw do not pile up.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const d = run.document;
     const clicks = () => (d.listeners.get('click') || []).length;
     const before = clicks();
@@ -1118,7 +1121,7 @@ const shownH1s = (section) =>
   }
   {
     // Rule sentences: one condition, more than one, any-of, and a lone nested group.
-    const run = await boot({ session: storage({ 'asxd.launched': '1' }) });
+    const run = await boot({ session: storage({ 'mlcd.launched': '1' }) });
     const c = (text) => ({ text });
     const say = (condition) => condition.text;
     const sentence = (group) => run.ui.ruleSentence(group, say);

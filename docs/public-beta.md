@@ -1,6 +1,6 @@
 # Public beta: 0.1.0.5
 
-Ascentix Documents provisions SharePoint folders from Dataverse records and manages library access through Dataverse teams. Source is available under Apache 2.0.
+Power Apps Document Management provisions SharePoint folders from Dataverse records and manages library access through Dataverse teams. Source is available under Apache 2.0.
 
 ## Included in this beta
 
@@ -38,16 +38,16 @@ Upgrading from 0.1.0.4 needs no extra steps.
 - A template's on/off switch and its **Active from** and **Active until** dates are its **Status**.
 - A record's document location is named after its root folder. Documents repairs locations that the Documents tab could not list because Dynamics left their site collection empty, when the record's folders are planned again.
 - Sites & access waits for Dynamics to validate a SharePoint site before you add or create its libraries, and says so.
-- A form script, `asx_form/documents-tab.js`, hides a record's Documents tab until its folders exist, so Dynamics does not create its own folder first.
+- A form script, `mlc_form/documents-tab.js`, hides a record's Documents tab until its folders exist, so Dynamics does not create its own folder first.
 - A library creation whose answer was lost is resolved by looking the library up in SharePoint; the paste-in recovery is gone.
 - The ◐ **Appearance** button in each page header chooses Match browser, Light or Dark.
 - Update folders when records change is not in this release. An environment that had it on no longer captures record updates; Repair all removes the leftover Update steps.
 
-To upgrade from 0.1.0.3, follow the [upgrade notes](upgrade-0.1.0.4.md). The upgrade has a breaking change: the `asx_PublishTemplate` result is now JSON.
+To upgrade from 0.1.0.3, follow the [upgrade notes](upgrade-0.1.0.4.md). The upgrade has a breaking change: the `mlc_PublishTemplate` result is now JSON.
 
 ## Installation
 
-Use `AscentixDocuments_0.1.0.5_managed.zip` for evaluation. The unmanaged solution and source archive are provided for development. Follow the [installation guide](customer-installation.md) to configure application identities, connections, worker roles, runtime, and tables.
+Use `DocumentManagement_0.1.0.5_managed.zip` for evaluation. The unmanaged solution and source archive are provided for development. Follow the [installation guide](customer-installation.md) to configure application identities, connections, worker roles, runtime, and tables.
 
 Official packages use a stable assembly signing identity. Local builds use a development key and cannot replace an officially signed assembly in place. The release manifest and SHA-256 checksums identify the supplied artifacts; checksums are not a signed release attestation.
 

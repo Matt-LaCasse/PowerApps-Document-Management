@@ -5,10 +5,10 @@ trigger:
   branches:
     include: ['main']
   paths:
-    include: ['src/*', 'tests/*', 'Directory.Build.props', 'NuGet.Config', 'Ascentix.Documents.sln', 'scripts/build-plugins.ps1', 'scripts/verify-source-boundary.ps1', 'pipelines/plugins-ci.yml']
+    include: ['src/*', 'tests/*', 'Directory.Build.props', 'NuGet.Config', 'DocumentManagement.sln', 'scripts/build-plugins.ps1', 'scripts/verify-source-boundary.ps1', 'pipelines/plugins-ci.yml']
 pr:
   paths:
-    include: ['src/*', 'tests/*', 'Directory.Build.props', 'NuGet.Config', 'Ascentix.Documents.sln', 'scripts/build-plugins.ps1', 'scripts/verify-source-boundary.ps1', 'pipelines/plugins-ci.yml']
+    include: ['src/*', 'tests/*', 'Directory.Build.props', 'NuGet.Config', 'DocumentManagement.sln', 'scripts/build-plugins.ps1', 'scripts/verify-source-boundary.ps1', 'pipelines/plugins-ci.yml']
 pool:
   vmImage: windows-latest
 steps:
