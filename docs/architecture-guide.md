@@ -6,7 +6,7 @@ Power Apps Document Management translates business records and published folder 
 
 **Dataverse decides and remembers; Power Automate carries out SharePoint requests; SharePoint stores documents and enforces access.** The administration app is the interface for configuring and observing this process.
 
-This guide describes the current checkout, using its `mlc_` names. It is not a fresh audit of an installed environment. Older documents describe earlier designs and deployments, including the former `mlcd_` prefix. The diagrams below describe responsibilities and implemented paths, not deployment acceptance results.
+This guide describes the current checkout, using its `mlc_` names. It is not a fresh audit of an installed environment. The diagrams below describe responsibilities and implemented paths, not deployment acceptance results.
 
 ## 1. The overall system
 

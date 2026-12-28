@@ -23,7 +23,8 @@ Official packages use a stable assembly signing identity. Local builds use a dev
 ## Beta limitations
 
 - Sustained high-volume capacity has not been established. Start with a small template and disposable records in an evaluation environment.
-- Managed import and upgrade have been exercised; a fresh installation of this version in an isolated empty environment remains unverified.
+- Managed import and upgrade of this version are not verified.
+- A team whose access is managed by a 0.1.0.x installation on the same SharePoint site cannot be given access by this version. Apply access stops because the SharePoint group name is already in use.
 - Uninstall, including removal of the application-created event steps, is not verified.
 - Support for B2B guests, Entra and Microsoft 365 group teams, and government clouds (GCC High, DoD and 21Vianet) is built in. Further testing is ongoing, as these are more complex areas.
 - Recovery from lost acknowledgements and ambiguous external writes, certificate rotation, and disaster recovery have not been rehearsed live.
@@ -36,7 +37,6 @@ Official packages use a stable assembly signing identity. Local builds use a dev
 - Monitor refuses a whole list when you cannot read the table of one of its records, and **Not captured** shows 0 unless you can read System Jobs at organization level.
 - Operators see approximate record counts for template re-runs, from Dataverse's daily row count, even without read access to that table.
 - The re-run option when publishing is not blocked for a template that is off or past its Active until date; the re-run then stops at once and Monitor says why.
-- Bookmarks to the old `#access`, `#runtime` and `#operations` addresses open the default page.
 - Records whose folders were made before their SharePoint site was validated don't appear in the Documents tab (and stay hidden with the form script) until their folders are planned again: use **Re-run for existing records…** on their template.
 - Opening a record's Documents tab before its folders exist makes Dynamics create its own folder, unless the form has the Documents form script. See [Hide the Documents tab until folders exist](customer-installation.md#hide-the-documents-tab-until-folders-exist).
 
