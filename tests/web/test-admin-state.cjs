@@ -67,11 +67,11 @@ async function boot({
   enabled = ['account'],
   templates = [
     {
-      asx_templateid: TEMPLATE,
-      asx_name: 'Account onboarding',
-      asx_table: 'account',
-      _asx_publishedrevisionid_value: 'rev-1',
-      asx_disabled: false,
+      mlc_templateid: TEMPLATE,
+      mlc_name: 'Account onboarding',
+      mlc_table: 'account',
+      _mlc_publishedrevisionid_value: 'rev-1',
+      mlc_disabled: false,
     },
   ],
   loaded = {
@@ -92,7 +92,7 @@ async function boot({
   extraLookups = [],
   delay = async () => {},
   failFetch = () => false,
-  // The asx_ManageWork Summary counts, and a table read's rows (a non-null answer wins).
+  // The mlc_ManageWork Summary counts, and a table read's rows (a non-null answer wins).
   summary = {},
   rows = () => null,
   // The page address's #hash: a deep link.
@@ -147,7 +147,7 @@ async function boot({
         looked.push(options);
         if (pick && !options.allowMultiSelect) return pick(options);
         if (options.allowMultiSelect && pickMany)
-          return Array.from({ length: window.AsxdUi.BOUNDS.previewRecords + 1 }, (_, i) => ({
+          return Array.from({ length: window.MlcdUi.BOUNDS.previewRecords + 1 }, (_, i) => ({
             id: '{' + String(i).padStart(8, '0') + '-0000-0000-0000-000000000000}',
             name: 'Account ' + i,
             entityType: 'account',
@@ -162,47 +162,47 @@ async function boot({
         const custom = reads(table, id);
         if (custom instanceof Error) throw custom;
         if (custom) return custom;
-        if (table === 'asx_revision') return { asx_revisionid: id, asx_version: versions[id] };
+        if (table === 'mlc_revision') return { mlc_revisionid: id, mlc_version: versions[id] };
         return {
-          asx_templateid: id,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          asx_disabled: false,
-          _asx_publishedrevisionid_value: 'rev-1',
-          ...templates.find((t) => t.asx_templateid === id),
+          mlc_templateid: id,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          mlc_disabled: false,
+          _mlc_publishedrevisionid_value: 'rev-1',
+          ...templates.find((t) => t.mlc_templateid === id),
         };
       },
       retrieveMultipleRecords: async (table, options) => ({
         entities:
           rows(table, options) ||
-          (table === 'asx_runtimetable'
-            ? enabled.map((asx_logicalname) => ({ asx_logicalname }))
-            : table === 'asx_template'
+          (table === 'mlc_runtimetable'
+            ? enabled.map((mlc_logicalname) => ({ mlc_logicalname }))
+            : table === 'mlc_template'
               ? templates
-              : table === 'asx_revision'
+              : table === 'mlc_revision'
                 ? [
                     {
-                      asx_revisionid: 'rev-1',
-                      asx_version: 1,
-                      asx_status: 'Published',
-                      _asx_templateid_value: TEMPLATE,
+                      mlc_revisionid: 'rev-1',
+                      mlc_version: 1,
+                      mlc_status: 'Published',
+                      _mlc_templateid_value: TEMPLATE,
                       modifiedon: '2026-10-03T09:00:00Z',
                       '_modifiedby_value@OData.Community.Display.V1.FormattedValue': 'Dana Reyes',
                     },
                   ]
-                : table === 'asx_library'
+                : table === 'mlc_library'
                   ? libraries || [
-                      { asx_libraryid: 'lib-a', asx_name: 'General', _asx_siteid_value: 'site-a' },
+                      { mlc_libraryid: 'lib-a', mlc_name: 'General', _mlc_siteid_value: 'site-a' },
                       {
-                        asx_libraryid: 'lib-b',
-                        asx_name: 'Sensitive',
-                        _asx_siteid_value: 'site-b',
+                        mlc_libraryid: 'lib-b',
+                        mlc_name: 'Sensitive',
+                        _mlc_siteid_value: 'site-b',
                       },
                     ]
-                  : table === 'asx_site'
+                  : table === 'mlc_site'
                     ? [
-                        { asx_siteid: 'site-a', asx_name: 'Delivery' },
-                        { asx_siteid: 'site-b', asx_name: 'Commercial' },
+                        { mlc_siteid: 'site-a', mlc_name: 'Example' },
+                        { mlc_siteid: 'site-b', mlc_name: 'Commercial' },
                       ]
                     : []),
       }),
@@ -224,13 +224,13 @@ async function boot({
             return { ok: false, json: async () => ({ error: { message: custom.message } }) };
           const result =
             custom ||
-            (api === 'asx_RuntimeAdmin'
+            (api === 'mlc_RuntimeAdmin'
               ? profile
-              : api === 'asx_LoadDraft'
+              : api === 'mlc_LoadDraft'
                 ? loaded
-                : api === 'asx_CreateDraft'
+                : api === 'mlc_CreateDraft'
                   ? { TemplateId: TEMPLATE, RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft' }
-                  : api === 'asx_PreviewTemplate'
+                  : api === 'mlc_PreviewTemplate'
                     ? {
                         Folders: [
                           {
@@ -248,7 +248,7 @@ async function boot({
                         ],
                         Notices: [],
                       }
-                    : api === 'asx_PublishTemplate'
+                    : api === 'mlc_PublishTemplate'
                       ? { Status: 'Published', Notices: [] }
                       : body.Command === 'Summary'
                         ? { Status: 'Summary', Summary: summary }
@@ -350,7 +350,7 @@ async function boot({
                   ];
     return { ok: true, json: async () => ({ value }) };
   };
-  const session = new Map([['asxd.launched', '1']]);
+  const session = new Map([['mlcd.launched', '1']]);
   const window = {
     parent: { Xrm: xrm },
     location: { search: '?data=templates-' + BUILD, hash },
@@ -385,7 +385,7 @@ async function boot({
   });
   for (const name of ['shell.js', 'admin.js']) vm.runInContext(read(name), context);
   await document.fire('DOMContentLoaded');
-  document.defaultBounds = window.AsxdUi.BOUNDS;
+  document.defaultBounds = window.MlcdUi.BOUNDS;
   const $ = (id) => document.getElementById(id);
   const press = async (node) => {
     node.click();
@@ -452,7 +452,7 @@ async function boot({
     },
     step: (n) => press($('step-tab-' + n)),
     // admin.js state, for checks the page does not show.
-    state: () => window.AsxdAdmin.state(),
+    state: () => window.MlcdAdmin.state(),
     node,
     select,
     // Renames a folder in step 2.
@@ -523,47 +523,47 @@ async function boot({
       enabled: ['account', 'contact'],
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-1',
-          asx_disabled: false,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-1',
+          mlc_disabled: false,
         },
         {
-          asx_templateid: OTHER,
-          asx_name: 'Key accounts',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: null,
-          asx_disabled: false,
+          mlc_templateid: OTHER,
+          mlc_name: 'Key accounts',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: null,
+          mlc_disabled: false,
         },
         {
-          asx_templateid: 'tpl-c',
-          asx_name: 'Contact files',
-          asx_table: 'contact',
-          _asx_publishedrevisionid_value: 'rev-c',
-          asx_disabled: true,
+          mlc_templateid: 'tpl-c',
+          mlc_name: 'Contact files',
+          mlc_table: 'contact',
+          _mlc_publishedrevisionid_value: 'rev-c',
+          mlc_disabled: true,
         },
       ],
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-1',
-                asx_version: 1,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-1',
+                mlc_version: 1,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-k',
-                asx_version: 1,
-                asx_status: 'Draft',
-                _asx_templateid_value: OTHER,
+                mlc_revisionid: 'rev-k',
+                mlc_version: 1,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: OTHER,
               },
               {
-                asx_revisionid: 'rev-c',
-                asx_version: 2,
-                asx_status: 'Published',
-                _asx_templateid_value: 'tpl-c',
+                mlc_revisionid: 'rev-c',
+                mlc_version: 2,
+                mlc_status: 'Published',
+                _mlc_templateid_value: 'tpl-c',
               },
             ]
           : null,
@@ -641,7 +641,7 @@ async function boot({
     assert.equal(cards[0].querySelector('.card-head .muted').textContent, '1 library');
     const dest = cards[0].querySelector('.dest-row');
     assert.equal(dest.querySelector('strong').textContent, 'Business documents');
-    assert.equal(dest.querySelector('.muted').textContent, 'Delivery › General');
+    assert.equal(dest.querySelector('.muted').textContent, 'Example › General');
     assert.equal(dest.querySelector('.teams').textContent, '0 teams');
     assert.equal(
       cards[1].querySelector('.card-head .muted').textContent,
@@ -671,33 +671,33 @@ async function boot({
     const t = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-3',
-          asx_disabled: false,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-3',
+          mlc_disabled: false,
         },
       ],
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-4',
-                asx_version: 4,
-                asx_status: 'Draft',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-4',
+                mlc_version: 4,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-3',
-                asx_version: 3,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-3',
+                mlc_version: 3,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-2',
-                asx_version: 2,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-2',
+                mlc_version: 2,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
             ]
           : null,
@@ -745,7 +745,7 @@ async function boot({
       'settings',
     );
     // It lands on the Tables card.
-    assert.deepEqual(JSON.parse(t.window.sessionStorage.getItem('asxd.deeplink')), {
+    assert.deepEqual(JSON.parse(t.window.sessionStorage.getItem('mlcd.deeplink')), {
       table: '',
       tab: 'settings',
     });
@@ -774,18 +774,18 @@ async function boot({
     assert.equal(t.$('template-editor').hidden, false, 'Nothing closes before the answer');
     await t.press(t.find(t.$('leavePrompt'), 'Discard changes'));
     assert.equal(t.$('template-overview').hidden, false);
-    assert.equal(t.last('asx_CreateDraft'), undefined, 'Discard saves nothing');
+    assert.equal(t.last('mlc_CreateDraft'), undefined, 'Discard saves nothing');
     await t.press(t.$('overview-edit'));
     assert.doesNotMatch(t.$('folder-tree').visibleText, /Dropped/);
     assert.equal(t.$('editor-pill').textContent, 'Draft v2');
     await t.flush();
-    assert.equal(t.last('asx_CreateDraft'), undefined, 'The discarded edit is never saved');
+    assert.equal(t.last('mlc_CreateDraft'), undefined, 'The discarded edit is never saved');
   }
   {
     // Without the Operator role the Last re-run row is left out; without the Security
     // Administrator role so are team counts, and GetPolicy is never called.
     const t = await boot({
-      privileges: { prvCreateasx_operatorcommand: false, prvCreateasx_policy: false },
+      privileges: { prvCreatemlc_operatorcommand: false, prvCreatemlc_policy: false },
       summary: { BlockedJobs: 3 },
     });
     await t.overview();
@@ -875,7 +875,7 @@ async function boot({
     // View opens that version read-only, not the latest revision over it.
     const t = await boot({
       handle: (api, body) =>
-        api === 'asx_LoadDraft'
+        api === 'mlc_LoadDraft'
           ? {
               RevisionId: body.RevisionId,
               RowVersion: '3',
@@ -886,40 +886,40 @@ async function boot({
           : null,
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-3',
-          asx_disabled: false,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-3',
+          mlc_disabled: false,
         },
       ],
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-4',
-                asx_version: 4,
-                asx_status: 'Draft',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-4',
+                mlc_version: 4,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-3',
-                asx_version: 3,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-3',
+                mlc_version: 3,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-2',
-                asx_version: 2,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-2',
+                mlc_version: 2,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
             ]
           : null,
     });
     await t.overview();
     await t.press(t.find(t.$('overview-cards'), 'View', 'View v2'));
-    const loads = t.sent.filter(([a]) => a === 'asx_LoadDraft').map(([, b]) => b.RevisionId);
+    const loads = t.sent.filter(([a]) => a === 'mlc_LoadDraft').map(([, b]) => b.RevisionId);
     assert.equal(loads.at(-1), 'rev-2', 'The viewed version is loaded last');
     assert.equal(t.$('template-editor').hidden, false);
     // Read-only: the pill names the version and its state; nothing can be edited or published.
@@ -992,8 +992,8 @@ async function boot({
     const t = await boot({
       hash: '#templates?template=' + OTHER,
       templates: [
-        { asx_templateid: TEMPLATE, asx_name: 'Account onboarding', asx_table: 'account' },
-        { asx_templateid: OTHER, asx_name: 'Contract documents', asx_table: 'account' },
+        { mlc_templateid: TEMPLATE, mlc_name: 'Account onboarding', mlc_table: 'account' },
+        { mlc_templateid: OTHER, mlc_name: 'Contract documents', mlc_table: 'account' },
       ],
     });
     assert.equal(t.$('overview-title').textContent, 'Contract documents');
@@ -1006,8 +1006,8 @@ async function boot({
     // Fix round 1: a row chosen with the keyboard keeps focus once the list redraws.
     const t = await boot({
       templates: [
-        { asx_templateid: TEMPLATE, asx_name: 'Account onboarding', asx_table: 'account' },
-        { asx_templateid: OTHER, asx_name: 'Contract documents', asx_table: 'account' },
+        { mlc_templateid: TEMPLATE, mlc_name: 'Account onboarding', mlc_table: 'account' },
+        { mlc_templateid: OTHER, mlc_name: 'Contract documents', mlc_table: 'account' },
       ],
     });
     const before = t.row('Contract documents');
@@ -1058,10 +1058,10 @@ async function boot({
     const draftOnly = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: null,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: null,
         },
       ],
     });
@@ -1123,7 +1123,7 @@ async function boot({
     assert.equal(t.$('editor-pill').textContent, 'Draft v1');
     assert.equal(t.$('editor-note').hidden, true, 'A new template has no live version');
     await t.flush();
-    assert.equal(t.last('asx_CreateDraft'), undefined, 'Nothing was saved');
+    assert.equal(t.last('mlc_CreateDraft'), undefined, 'Nothing was saved');
   }
   {
     // Rename: the header's Rename opens the name box; Enter saves the name alone, no draft.
@@ -1143,7 +1143,7 @@ async function boot({
     await t.document.settle();
     assert.equal(
       JSON.stringify(t.sent.filter(([k]) => k === 'update').at(-1)),
-      JSON.stringify(['update', 'asx_template', { asx_name: 'Client onboarding (EU)' }]),
+      JSON.stringify(['update', 'mlc_template', { mlc_name: 'Client onboarding (EU)' }]),
     );
     assert.equal(t.$('editor-name').textContent, 'Client onboarding (EU)');
     assert.equal(t.$('editor-name').hidden, false);
@@ -1153,7 +1153,7 @@ async function boot({
     assert.equal(t.$('fb-editor').textContent, 'Template renamed to Client onboarding (EU).');
     assert.ok(t.row('Client onboarding (EU)'), 'The list shows the new name');
     await t.flush();
-    assert.equal(t.last('asx_CreateDraft'), undefined, 'A rename makes no draft');
+    assert.equal(t.last('mlc_CreateDraft'), undefined, 'A rename makes no draft');
   }
   {
     // Escape, or the same name, keeps the name and writes nothing.
@@ -1209,7 +1209,7 @@ async function boot({
     assert.equal(t.$('editor-pill').textContent, 'Draft v2');
     assert.equal(t.$('publish').hasAttribute('aria-disabled'), false);
     // Leaving the page with unsaved edits asks first (the shell owns the prompt).
-    t.document.track(t.window.AsxdUi.navigate('monitor'));
+    t.document.track(t.window.MlcdUi.navigate('monitor'));
     await t.document.settle();
     assert.match(
       t.$('leavePrompt').visibleText,
@@ -1218,11 +1218,11 @@ async function boot({
     // The autosave, then Publish on step 3, without another confirmation.
     await t.press(t.find(t.$('leavePrompt'), 'Stay'));
     await t.flush();
-    assert.equal(t.last('asx_CreateDraft').Destinations[0].Folders[1].Name, 'General documents');
+    assert.equal(t.last('mlc_CreateDraft').Destinations[0].Folders[1].Name, 'General documents');
     assert.equal(t.$('editor-pill').textContent, 'Draft v2');
     await t.step(3);
     await t.press(t.$('publish'));
-    assert.deepEqual(t.last('asx_PublishTemplate'), { RevisionId: 'rev-2', RowVersion: '4' });
+    assert.deepEqual(t.last('mlc_PublishTemplate'), { RevisionId: 'rev-2', RowVersion: '4' });
     assert.match(t.$('fb-templates').textContent, /^Published v2\./);
     // Publishing ends the editing session on the overview.
     assert.equal(t.$('template-overview').hidden, false);
@@ -1235,11 +1235,11 @@ async function boot({
     await t.rename('General', 'Unsaved');
     await t.step(3);
     await t.press(t.$('publish'));
-    assert.equal(t.last('asx_CreateDraft').Destinations[0].Folders[1].Name, 'Unsaved');
-    assert.deepEqual(t.last('asx_PublishTemplate'), { RevisionId: 'rev-2', RowVersion: '4' });
+    assert.equal(t.last('mlc_CreateDraft').Destinations[0].Folders[1].Name, 'Unsaved');
+    assert.deepEqual(t.last('mlc_PublishTemplate'), { RevisionId: 'rev-2', RowVersion: '4' });
     assert.deepEqual(
       t.sent.map(([a]) => a).filter((a) => /CreateDraft|PublishTemplate/.test(a)),
-      ['asx_CreateDraft', 'asx_PublishTemplate'],
+      ['mlc_CreateDraft', 'mlc_PublishTemplate'],
     );
   }
   {
@@ -1251,7 +1251,7 @@ async function boot({
     await t.rename('General', 'Renamed');
     await t.press(t.find(t.$('step-1'), 'Change in Sites & access'));
     assert.equal(t.$('leavePrompt').textContent, '', 'Saved, so nothing to ask');
-    assert.equal(t.last('asx_CreateDraft').Destinations[0].Folders[1].Name, 'Renamed');
+    assert.equal(t.last('mlc_CreateDraft').Destinations[0].Folders[1].Name, 'Renamed');
     assert.equal(t.sent.filter(([k]) => k === 'navigate').at(-1)[1].data, 'access-' + BUILD);
     // The Library list's setup option saves first too.
     const l = await boot();
@@ -1259,7 +1259,7 @@ async function boot({
     await l.rename('General', 'Set up');
     await l.change(l.labelled(l.$('step-1'), 'Library'), '__setup');
     assert.equal(l.$('leavePrompt').textContent, '');
-    assert.equal(l.last('asx_CreateDraft').Destinations[0].Folders[1].Name, 'Set up');
+    assert.equal(l.last('mlc_CreateDraft').Destinations[0].Folders[1].Name, 'Set up');
     assert.equal(l.sent.filter(([k]) => k === 'navigate').at(-1)[1].data, 'access-' + BUILD);
     // An edit that cannot be saved asks first.
     const u = await boot();
@@ -1271,16 +1271,16 @@ async function boot({
       /You have unsaved changes to Account onboarding\./,
     );
     assert.equal(u.sent.filter(([k]) => k === 'navigate').length, 0, 'Nothing leaves yet');
-    assert.equal(u.last('asx_CreateDraft'), undefined);
+    assert.equal(u.last('mlc_CreateDraft'), undefined);
     await u.press(u.find(u.$('leavePrompt'), 'Discard changes'));
     assert.equal(u.sent.filter(([k]) => k === 'navigate').at(-1)[1].data, 'access-' + BUILD);
     const d = await boot();
     await d.open();
     await d.rename('General', 'Dropped');
-    d.document.track(d.window.AsxdUi.navigate('settings'));
+    d.document.track(d.window.MlcdUi.navigate('settings'));
     await d.document.settle();
     await d.press(d.find(d.$('leavePrompt'), 'Discard changes'));
-    assert.equal(d.last('asx_CreateDraft'), undefined, 'Discard saves nothing');
+    assert.equal(d.last('mlc_CreateDraft'), undefined, 'Discard saves nothing');
     assert.equal(d.sent.filter(([k]) => k === 'navigate').at(-1)[1].data, 'settings-' + BUILD);
   }
   {
@@ -1296,12 +1296,15 @@ async function boot({
       "Automation is paused, so no folders are created until it's on.",
     );
     const role = await boot({
-      privileges: { prvCreateasx_publication: false },
+      privileges: { prvCreatemlc_publication: false },
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
     });
     await role.open();
     await role.step(3);
-    assert.equal(role.$('publish-reason').textContent, 'Needs the Documents Publisher role.');
+    assert.equal(
+      role.$('publish-reason').textContent,
+      'Needs the Document Management Publisher role.',
+    );
   }
   {
     // The overview's ⋯ menu names its template; Delete template confirms in the page.
@@ -1330,19 +1333,19 @@ async function boot({
       'Delete Account onboarding and all its versions? No new folder work starts for it. Folders, documents and access in SharePoint stay as they are. Work already sent to SharePoint may still finish.',
     );
     await t.press(t.find(t.$('overview-header').querySelector('.confirm'), 'Delete template'));
-    assert.deepEqual(t.deleted, [['asx_template', TEMPLATE]]);
+    assert.deepEqual(t.deleted, [['mlc_template', TEMPLATE]]);
     // Status: Save status writes the template row, says so, and the card follows it. The panel
     // says Status, Active from and Active until, and its switch names the state it shows.
     let saved = false;
     const s = await boot({
       reads: (table, id) =>
-        table === 'asx_template' && saved
+        table === 'mlc_template' && saved
           ? {
-              asx_templateid: id,
-              asx_name: 'Account onboarding',
-              asx_table: 'account',
-              asx_disabled: true,
-              _asx_publishedrevisionid_value: 'rev-1',
+              mlc_templateid: id,
+              mlc_name: 'Account onboarding',
+              mlc_table: 'account',
+              mlc_disabled: true,
+              _mlc_publishedrevisionid_value: 'rev-1',
             }
           : null,
     });
@@ -1370,7 +1373,7 @@ async function boot({
     await s.press(s.$('saveAvailability'));
     const updates = s.sent.filter(([k]) => k === 'update');
     assert.equal(updates.length, 1);
-    assert.equal(updates[0][2].asx_disabled, true);
+    assert.equal(updates[0][2].mlc_disabled, true);
     assert.equal(s.$('fb-schedule').textContent, 'Status saved.');
     assert.equal(
       s.$('overview-cards').querySelectorAll('.section-card')[2].querySelector('.card-head .muted')
@@ -1391,9 +1394,9 @@ async function boot({
     assert.equal(h.$('history-panel').getAttribute('role'), 'dialog');
     assert.equal(h.document.activeElement, h.$('history-title'));
     assert.match(h.$('history-list').visibleText, /^v1Live/);
-    const loads = h.sent.filter(([k]) => k === 'asx_LoadDraft').length;
+    const loads = h.sent.filter(([k]) => k === 'mlc_LoadDraft').length;
     await h.press(h.find(h.$('history-list'), 'View', 'View v1'));
-    const after = h.sent.filter(([k]) => k === 'asx_LoadDraft');
+    const after = h.sent.filter(([k]) => k === 'mlc_LoadDraft');
     assert.ok(after.length > loads);
     assert.equal(after.at(-1)[1].RevisionId, 'rev-1');
     assert.equal(h.$('history-panel').hidden, true);
@@ -1403,8 +1406,8 @@ async function boot({
     // After Delete template, focus goes to the next template in the list, else the search box,
     // and the result stays visible.
     const list = [
-      { asx_templateid: TEMPLATE, asx_name: 'Account onboarding', asx_table: 'account' },
-      { asx_templateid: OTHER, asx_name: 'Contract documents', asx_table: 'account' },
+      { mlc_templateid: TEMPLATE, mlc_name: 'Account onboarding', mlc_table: 'account' },
+      { mlc_templateid: OTHER, mlc_name: 'Contract documents', mlc_table: 'account' },
     ];
     const t = await boot({ templates: list });
     await t.overview();
@@ -1422,7 +1425,7 @@ async function boot({
     );
     assert.match(t.$('overview-cards').visibleText, /No template selected/);
     const only = [
-      { asx_templateid: TEMPLATE, asx_name: 'Account onboarding', asx_table: 'account' },
+      { mlc_templateid: TEMPLATE, mlc_name: 'Account onboarding', mlc_table: 'account' },
     ];
     const last = await boot({ templates: only });
     await last.overview();
@@ -1438,20 +1441,20 @@ async function boot({
     // Another template with edits that cannot be saved asks before it discards them.
     const t = await boot({
       templates: [
-        { asx_templateid: TEMPLATE, asx_name: 'Account onboarding', asx_table: 'account' },
-        { asx_templateid: OTHER, asx_name: 'Contract documents', asx_table: 'account' },
+        { mlc_templateid: TEMPLATE, mlc_name: 'Account onboarding', mlc_table: 'account' },
+        { mlc_templateid: OTHER, mlc_name: 'Contract documents', mlc_table: 'account' },
       ],
     });
     await t.open();
     await t.unsaveable();
-    const loads = t.sent.filter(([k]) => k === 'asx_LoadDraft').length;
+    const loads = t.sent.filter(([k]) => k === 'mlc_LoadDraft').length;
     await t.press(t.row('Contract documents'));
     assert.equal(
       t.document.activeElement.textContent,
       'Open Contract documents? Your unsaved changes to Account onboarding are discarded.',
     );
     await t.press(t.find(t.$('template-groups'), 'Keep editing'));
-    assert.equal(t.sent.filter(([k]) => k === 'asx_LoadDraft').length, loads);
+    assert.equal(t.sent.filter(([k]) => k === 'mlc_LoadDraft').length, loads);
     assert.equal(t.$('editor-pill').textContent, 'Draft v2');
     assert.equal(t.$('template-editor').hidden, false);
     assert.equal(t.document.activeElement, t.row('Contract documents'));
@@ -1651,7 +1654,7 @@ async function boot({
       ),
     );
     await t.flush();
-    assert.equal(t.sent.filter(([k]) => k === 'asx_CreateDraft').length, 0);
+    assert.equal(t.sent.filter(([k]) => k === 'mlc_CreateDraft').length, 0);
     const alert = editor.querySelector('[role=alert]');
     assert.equal(alert.textContent, 'Add a condition or remove this group');
     assert.equal(
@@ -1665,7 +1668,7 @@ async function boot({
       ),
     );
     await t.flush();
-    const saved = t.last('asx_CreateDraft').Destinations[0].Folders[1].Condition.Conditions[0];
+    const saved = t.last('mlc_CreateDraft').Destinations[0].Folders[1].Condition.Conditions[0];
     assert.deepEqual(
       [saved.Column, saved.LiteralKind, saved.Literal],
       ['primarycontactid', 'Lookup', CONTACT],
@@ -1750,7 +1753,7 @@ async function boot({
     // Result for: an edit previews the draft again after the pause, and the result follows it.
     const t = await boot({
       handle: (api, body) =>
-        api === 'asx_PreviewTemplate'
+        api === 'mlc_PreviewTemplate'
           ? {
               Folders: [
                 {
@@ -1782,14 +1785,14 @@ async function boot({
     );
     await t.rename('General', 'Edited');
     await t.flush();
-    const request = t.last('asx_PreviewTemplate');
+    const request = t.last('mlc_PreviewTemplate');
     assert.equal(request.RevisionId, '');
     assert.equal(request.Draft.Destinations[0].Folders[1].Name, 'Edited');
     await t.step(3);
     assert.match(t.$('previewTrees').visibleText, /Edited/);
     // A failed preview says so in place of the tree.
     const f = await boot({
-      handle: (api) => (api === 'asx_PreviewTemplate' ? new Error('Record not found.') : null),
+      handle: (api) => (api === 'mlc_PreviewTemplate' ? new Error('Record not found.') : null),
     });
     await f.open();
     await f.step(3);
@@ -1809,7 +1812,7 @@ async function boot({
       'Re-run v1 for all 1,240 Account records? Documents works through them in the background, after other work, so this can take a while. You can close this page and follow it in Monitor.',
     );
     await t.press(t.find(t.$('rerun-panel'), 'Re-run all records'));
-    const start = t.last('asx_ManageWork');
+    const start = t.last('mlc_ManageWork');
     assert.equal(start.Command, 'StartTemplateRun');
     assert.equal(start.TemplateId, TEMPLATE);
     assert.match(start.RequestId, GUID);
@@ -1889,11 +1892,11 @@ async function boot({
     const t = await boot({
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
       handle: (api) => {
-        if (api === 'asx_PublishTemplate') {
+        if (api === 'mlc_PublishTemplate') {
           published = true;
           return { Status: 'Published', Notices: [] };
         }
-        if (api === 'asx_LoadDraft' && published)
+        if (api === 'mlc_LoadDraft' && published)
           return {
             RevisionId: 'rev-2',
             RowVersion: '5',
@@ -1913,7 +1916,7 @@ async function boot({
     assert.equal(t.$('editor-note').textContent, 'v2 stays live until you publish');
     await t.rename('General', 'After publish');
     await t.flush();
-    const after = t.last('asx_CreateDraft');
+    const after = t.last('mlc_CreateDraft');
     assert.deepEqual([after.RevisionId, after.RowVersion], ['rev-2', '5']);
   }
   {
@@ -2058,7 +2061,7 @@ async function boot({
     const t = await boot({
       templates: [],
       versions: { 'rev-2': 1 },
-      reads: (table) => (failing && table === 'asx_template' ? new Error('Network down.') : null),
+      reads: (table) => (failing && table === 'mlc_template' ? new Error('Network down.') : null),
     });
     await t.press(t.$('new-template'));
     await t.change(t.$('templateName'), 'Client onboarding');
@@ -2074,7 +2077,7 @@ async function boot({
     failing = false;
     await t.change(t.$('folder-name'), 'Second save');
     await t.flush();
-    const second = t.last('asx_CreateDraft');
+    const second = t.last('mlc_CreateDraft');
     assert.deepEqual(
       [second.TemplateId, second.RevisionId, second.RowVersion],
       [TEMPLATE, 'rev-2', '4'],
@@ -2106,16 +2109,16 @@ async function boot({
     await t.change(t.labelled(editor, 'Field, condition 1'), 'root.revenue');
     await t.change(t.labelled(editor, 'Value, condition 1'), '1e5');
     await t.flush();
-    assert.equal(t.sent.filter(([k]) => k === 'asx_CreateDraft').length, 0);
+    assert.equal(t.sent.filter(([k]) => k === 'mlc_CreateDraft').length, 0);
     assert.equal(editor.querySelector('[role=alert]').textContent, 'Enter a number');
     await t.change(t.labelled(editor, 'Value, condition 1'), ' 12345678901234567890.5 ');
     await t.flush();
-    const saved = t.last('asx_CreateDraft').Destinations[0].Folders[1].Condition.Conditions[0];
+    const saved = t.last('mlc_CreateDraft').Destinations[0].Folders[1].Condition.Conditions[0];
     assert.equal(saved.Literal, '12345678901234567890.5');
   }
   {
     // Fix 8: without the Operator role every re-run action is disabled with the reason.
-    const t = await boot({ privileges: { prvCreateasx_operatorcommand: false } });
+    const t = await boot({ privileges: { prvCreatemlc_operatorcommand: false } });
     await t.overview();
     await t.press(t.$('overview-menu'));
     await t.press(t.$('menu-rerun'));
@@ -2126,7 +2129,7 @@ async function boot({
         .getAttribute('aria-describedby')
         .split(' ')
         .map((r) => t.document.getElementById(r).textContent);
-      assert.ok(reasons.includes('Needs the Documents Operator role.'), id);
+      assert.ok(reasons.includes('Needs the Document Management Operator role.'), id);
     }
     const picks = t.looked.length;
     await t.press(t.$('rerun-preview'));
@@ -2168,7 +2171,7 @@ async function boot({
     let saves = 0;
     const t = await boot({
       handle: async (api) => {
-        if (api !== 'asx_CreateDraft') return null;
+        if (api !== 'mlc_CreateDraft') return null;
         saves++;
         if (saves === 1) await gate;
         return {
@@ -2182,7 +2185,7 @@ async function boot({
     await t.open();
     await t.step(2);
     await t.rename('General', 'One');
-    const drafts = () => t.sent.filter(([a]) => a === 'asx_CreateDraft').map(([, b]) => b);
+    const drafts = () => t.sent.filter(([a]) => a === 'mlc_CreateDraft').map(([, b]) => b);
     assert.equal(drafts().length, 0, 'Nothing saves before the pause');
     await t.flush();
     assert.equal(t.$('save-status').textContent, 'Saving…');
@@ -2207,11 +2210,11 @@ async function boot({
     const t = await boot({
       templates: [],
       reads: (table, id) =>
-        table === 'asx_template' && id === OTHER
-          ? { asx_templateid: OTHER, asx_name: 'Client onboarding', asx_table: 'account' }
+        table === 'mlc_template' && id === OTHER
+          ? { mlc_templateid: OTHER, mlc_name: 'Client onboarding', mlc_table: 'account' }
           : null,
       handle: async (api) => {
-        if (api !== 'asx_CreateDraft') return null;
+        if (api !== 'mlc_CreateDraft') return null;
         saves++;
         if (saves === 1) await gate;
         return {
@@ -2227,7 +2230,7 @@ async function boot({
     assert.equal(t.$('templateName').hidden, false);
     await t.change(t.$('templateName'), 'Client onboarding');
     await t.press(t.$('add-destination'));
-    const drafts = () => t.sent.filter(([a]) => a === 'asx_CreateDraft').map(([, b]) => b);
+    const drafts = () => t.sent.filter(([a]) => a === 'mlc_CreateDraft').map(([, b]) => b);
     await t.flush(); // save 1 starts and waits at the gate
     assert.equal(drafts().length, 1);
     assert.equal(drafts()[0].Name, 'Client onboarding');
@@ -2256,7 +2259,7 @@ async function boot({
     let fail = true;
     const t = await boot({
       handle: (api) =>
-        api === 'asx_CreateDraft' && fail ? new Error('The server refused the request.') : null,
+        api === 'mlc_CreateDraft' && fail ? new Error('The server refused the request.') : null,
     });
     await t.open();
     await t.change(t.labelled(t.$('step-1'), 'Name'), 'Client files');
@@ -2283,7 +2286,7 @@ async function boot({
     value.focus();
     await t.change(value, '1e5');
     await t.flush();
-    assert.equal(t.sent.filter(([a]) => a === 'asx_CreateDraft').length, 0);
+    assert.equal(t.sent.filter(([a]) => a === 'mlc_CreateDraft').length, 0);
     assert.ok(t.$('step-tab-2').classList.contains('has-error'));
     assert.equal(t.$('step-tab-2').getAttribute('aria-label'), 'Folders, has errors');
     assert.equal(t.$('step-tab-2').querySelector('.step-dot').hidden, true, 'No dot with an error');
@@ -2299,7 +2302,7 @@ async function boot({
     // Fixed, the next autosave saves and the error state clears.
     await t.change(value, '100000');
     await t.flush();
-    assert.equal(t.sent.filter(([a]) => a === 'asx_CreateDraft').length, 1);
+    assert.equal(t.sent.filter(([a]) => a === 'mlc_CreateDraft').length, 1);
     assert.equal(t.$('step-tab-2').classList.contains('has-error'), false);
   }
   {
@@ -2315,7 +2318,7 @@ async function boot({
     await t.change(t.labelled(t.$('conditions'), 'Field, condition 1'), 'root.revenue');
     await t.change(t.labelled(t.$('conditions'), 'Value, condition 1'), '1e5');
     await t.flush();
-    assert.equal(t.sent.filter(([a]) => a === 'asx_CreateDraft').length, 1);
+    assert.equal(t.sent.filter(([a]) => a === 'mlc_CreateDraft').length, 1);
     assert.equal(t.$('save-status').textContent, '');
   }
   {
@@ -2323,11 +2326,11 @@ async function boot({
     const t = await boot();
     await t.open();
     await t.change(t.labelled(t.$('step-1'), 'Name'), 'Client files');
-    const going = t.window.AsxdUi.navigate('monitor');
+    const going = t.window.MlcdUi.navigate('monitor');
     await t.document.settle();
     await t.press(t.find(t.$('leavePrompt'), 'Save draft'));
     await going;
-    assert.equal(t.last('asx_CreateDraft').Destinations[0].Name, 'Client files');
+    assert.equal(t.last('mlc_CreateDraft').Destinations[0].Name, 'Client files');
     assert.equal(
       t.sent
         .filter(([k]) => k === 'navigate')
@@ -2341,13 +2344,13 @@ async function boot({
     let release;
     const gate = new Promise((resolve) => (release = resolve));
     const t = await boot({
-      handle: async (api) => (api === 'asx_CreateDraft' ? gate.then(() => null) : null),
+      handle: async (api) => (api === 'mlc_CreateDraft' ? gate.then(() => null) : null),
     });
     await t.open();
     await t.change(t.labelled(t.$('step-1'), 'Name'), 'Client files');
     await t.flush();
     assert.equal(t.$('save-status').textContent, 'Saving…');
-    const going = t.window.AsxdUi.navigate('monitor');
+    const going = t.window.MlcdUi.navigate('monitor');
     await t.document.settle();
     assert.match(
       t.$('leavePrompt').visibleText,
@@ -2357,14 +2360,14 @@ async function boot({
     assert.equal(t.sent.filter(([k]) => k === 'navigate').length, 0, 'Nothing leaves mid-save');
     release();
     await going;
-    assert.equal(t.sent.filter(([a]) => a === 'asx_CreateDraft').length, 1);
+    assert.equal(t.sent.filter(([a]) => a === 'mlc_CreateDraft').length, 1);
     assert.equal(t.sent.filter(([k]) => k === 'navigate').length, 1);
   }
   {
     // changesSince: alias renumbering and date formats are not changes; added, removed and
     // condition changes are listed in order and drive marks and step counts (Review Focus 2).
     const t = await boot();
-    const { changesSince, nextKey } = t.window.AsxdAdmin;
+    const { changesSince, nextKey } = t.window.MlcdAdmin;
     const sources = (alias) => [
       { Alias: 'root', Table: 'account', Lookup: null, columns: [] },
       { Alias: alias, Table: 'contact', Lookup: 'primarycontactid', columns: [] },
@@ -2513,7 +2516,7 @@ async function boot({
     await published.press(published.$('add-subfolder'));
     await published.flush();
     assert.deepEqual(
-      published.last('asx_CreateDraft').Destinations[0].Folders.map((x) => x.Key),
+      published.last('mlc_CreateDraft').Destinations[0].Folders.map((x) => x.Key),
       ['root', 'folder_2'],
     );
   }
@@ -2568,23 +2571,23 @@ async function boot({
       'access',
     );
     await s.flush();
-    assert.equal(s.last('asx_CreateDraft'), undefined, 'Not an edit');
+    assert.equal(s.last('mlc_CreateDraft'), undefined, 'Not an edit');
   }
   {
     // Add destination: the new one expands and the other collapses to one row; at the bound the
     // button is disabled with its reason; without the Security Administrator role the team panel
     // says what is needed.
-    const t = await boot({ privileges: { prvCreateasx_policy: false } });
+    const t = await boot({ privileges: { prvCreatemlc_policy: false } });
     await t.open();
     await t.press(t.$('add-destination'));
     assert.equal(t.$('step-1').querySelectorAll('.destination-card').length, 1);
     const row = t.$('step-1').querySelector('.destination-row');
     assert.equal(row.querySelector('.eyebrow').textContent, 'Destination 1');
     assert.equal(row.querySelector('strong').textContent, 'Business documents');
-    assert.equal(row.querySelector('.where').textContent, 'Delivery › General');
+    assert.equal(row.querySelector('.where').textContent, 'Example › General');
     assert.equal(
       t.$('step-1').querySelector('.who-can-open .reason').textContent,
-      'Needs the Documents Security Administrator role.',
+      'Needs the Document Management Security Administrator role.',
     );
     assert.equal(t.sent.filter(([, b]) => b?.Command === 'GetPolicy').length, 0);
     assert.equal(t.$('step-tab-1').getAttribute('aria-label'), 'Destinations, has changes');
@@ -2595,7 +2598,7 @@ async function boot({
       'Business documents',
     );
     // At the bound the button says why it is off.
-    for (let i = 2; i < t.window.AsxdUi.BOUNDS.destinations; i++)
+    for (let i = 2; i < t.window.MlcdUi.BOUNDS.destinations; i++)
       await t.press(t.$('add-destination'));
     assert.equal(t.$('add-destination').getAttribute('aria-disabled'), 'true');
     assert.equal(
@@ -2644,24 +2647,24 @@ async function boot({
     assert.equal(t.$('templateName').value, '');
     await t.press(t.$('add-destination'));
     await t.flush();
-    assert.equal(t.last('asx_CreateDraft'), undefined, 'No name, no template');
+    assert.equal(t.last('mlc_CreateDraft'), undefined, 'No name, no template');
     const name = t.$('templateName');
     name.focus();
     await t.change(name, 'Client on');
     await t.flush();
-    assert.equal(t.last('asx_CreateDraft'), undefined, 'Not while the name is typed');
+    assert.equal(t.last('mlc_CreateDraft'), undefined, 'Not while the name is typed');
     await t.change(name, 'Client onboarding');
     t.document.activeElement = t.document.body;
     name.dispatchEvent(new FakeEvent('blur'));
     await t.flush();
-    assert.equal(t.sent.filter(([a]) => a === 'asx_CreateDraft').length, 1);
-    assert.equal(t.last('asx_CreateDraft').Name, 'Client onboarding');
+    assert.equal(t.sent.filter(([a]) => a === 'mlc_CreateDraft').length, 1);
+    assert.equal(t.last('mlc_CreateDraft').Name, 'Client onboarding');
     // Save draft in the unsaved-changes prompt for a nameless new template stays, and the name
     // box takes focus.
     const n = await boot({ templates: [] });
     await n.press(n.$('new-template'));
     await n.press(n.$('add-destination'));
-    const going = n.window.AsxdUi.navigate('monitor');
+    const going = n.window.MlcdUi.navigate('monitor');
     await n.document.settle();
     await n.press(n.find(n.$('leavePrompt'), 'Save draft'));
     assert.equal(await going, undefined);
@@ -2677,14 +2680,14 @@ async function boot({
     // asking.
     const t = await boot({
       templates: [
-        { asx_templateid: TEMPLATE, asx_name: 'Account onboarding', asx_table: 'account' },
-        { asx_templateid: OTHER, asx_name: 'Contract documents', asx_table: 'account' },
+        { mlc_templateid: TEMPLATE, mlc_name: 'Account onboarding', mlc_table: 'account' },
+        { mlc_templateid: OTHER, mlc_name: 'Contract documents', mlc_table: 'account' },
       ],
     });
     await t.open();
     await t.change(t.labelled(t.$('step-1'), 'Name'), 'Client files');
     await t.press(t.row('Contract documents'));
-    assert.equal(t.last('asx_CreateDraft').Destinations[0].Name, 'Client files');
+    assert.equal(t.last('mlc_CreateDraft').Destinations[0].Name, 'Client files');
     assert.equal(t.$('template-groups').querySelector('.confirm'), null, 'No question');
     assert.equal(t.$('template-editor').hidden, true);
     assert.equal(t.$('overview-title').textContent, 'Contract documents');
@@ -2692,7 +2695,7 @@ async function boot({
     await c.open();
     await c.change(c.labelled(c.$('step-1'), 'Name'), 'Client files');
     await c.press(c.$('editor-close'));
-    assert.equal(c.last('asx_CreateDraft').Destinations[0].Name, 'Client files');
+    assert.equal(c.last('mlc_CreateDraft').Destinations[0].Name, 'Client files');
     assert.equal(c.$('leavePrompt').textContent, '');
     assert.equal(c.$('template-overview').hidden, false);
     // ＋ New saves the edit too, and the new template starts clean.
@@ -2700,7 +2703,7 @@ async function boot({
     await n.open();
     await n.change(n.labelled(n.$('step-1'), 'Name'), 'Client files');
     await n.press(n.$('new-template'));
-    assert.equal(n.last('asx_CreateDraft').Destinations[0].Name, 'Client files');
+    assert.equal(n.last('mlc_CreateDraft').Destinations[0].Name, 'Client files');
     assert.equal(n.$('templateName').hidden, false);
     assert.equal(n.$('editor-pill').textContent, 'Draft v1');
   }
@@ -2712,7 +2715,7 @@ async function boot({
     let saves = 0;
     const t = await boot({
       handle: async (api) => {
-        if (api !== 'asx_CreateDraft') return null;
+        if (api !== 'mlc_CreateDraft') return null;
         saves++;
         if (saves === 1) await gate;
         return null;
@@ -2722,7 +2725,7 @@ async function boot({
     await t.change(t.labelled(t.$('step-1'), 'Name'), 'Client files');
     await t.flush();
     assert.equal(t.$('save-status').textContent, 'Saving…');
-    const leaving = t.window.AsxdUi.navigate('monitor');
+    const leaving = t.window.MlcdUi.navigate('monitor');
     await t.document.settle();
     await t.press(t.find(t.$('leavePrompt'), 'Discard changes'));
     await leaving;
@@ -2735,7 +2738,7 @@ async function boot({
     await t.change(t.$('templateName'), 'Client onboarding');
     await t.press(t.$('add-destination'));
     await t.flush();
-    const last = t.last('asx_CreateDraft');
+    const last = t.last('mlc_CreateDraft');
     assert.deepEqual(
       [last.TemplateId, last.RevisionId, last.RowVersion, last.Name],
       [null, null, null, 'Client onboarding'],
@@ -2751,12 +2754,12 @@ async function boot({
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
       versions: { 'rev-3': 3 },
       handle: async (api) => {
-        if (api === 'asx_PublishTemplate') {
+        if (api === 'mlc_PublishTemplate') {
           await gate;
           published = true;
           return { Status: 'Published', Notices: [] };
         }
-        if (api === 'asx_LoadDraft' && published)
+        if (api === 'mlc_LoadDraft' && published)
           return {
             RevisionId: 'rev-2',
             RowVersion: '5',
@@ -2764,7 +2767,7 @@ async function boot({
             Version: 2,
             Draft: draft(),
           };
-        if (api === 'asx_CreateDraft')
+        if (api === 'mlc_CreateDraft')
           return { TemplateId: TEMPLATE, RevisionId: 'rev-3', RowVersion: '1', Status: 'Draft' };
         return null;
       },
@@ -2775,11 +2778,11 @@ async function boot({
     await t.step(2);
     await t.rename('General', 'During');
     await t.flush();
-    assert.equal(t.sent.filter(([a]) => a === 'asx_CreateDraft').length, 0, 'Waits for Publish');
+    assert.equal(t.sent.filter(([a]) => a === 'mlc_CreateDraft').length, 0, 'Waits for Publish');
     release();
     await t.document.settle();
     // Saved as the next version before the editor closes, so nothing is lost.
-    const saved = t.last('asx_CreateDraft');
+    const saved = t.last('mlc_CreateDraft');
     assert.deepEqual([saved.RevisionId, saved.RowVersion], ['rev-2', '5']);
     assert.equal(saved.Destinations[0].Folders[1].Name, 'During');
     assert.equal(t.$('template-overview').hidden, false);
@@ -2791,12 +2794,12 @@ async function boot({
     const k = await boot({
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
       handle: async (api) => {
-        if (api === 'asx_PublishTemplate') {
+        if (api === 'mlc_PublishTemplate') {
           await hold;
           done = true;
           return { Status: 'Published', Notices: [] };
         }
-        if (api === 'asx_CreateDraft' && done) return new Error('The server is busy.');
+        if (api === 'mlc_CreateDraft' && done) return new Error('The server is busy.');
         return null;
       },
     });
@@ -2818,12 +2821,12 @@ async function boot({
     const r = await boot({
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
       handle: async (api) => {
-        if (api === 'asx_PublishTemplate') {
+        if (api === 'mlc_PublishTemplate') {
           await shut;
           after = true;
           return { Status: 'Published', Notices: [] };
         }
-        if (api === 'asx_LoadDraft' && after) return new Error('The published version is busy.');
+        if (api === 'mlc_LoadDraft' && after) return new Error('The published version is busy.');
         return null;
       },
     });
@@ -2848,12 +2851,12 @@ async function boot({
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
       versions: { 'rev-3': 3 },
       handle: async (api) => {
-        if (api === 'asx_PublishTemplate') {
+        if (api === 'mlc_PublishTemplate') {
           await publishing;
           through = true;
           return { Status: 'Published', Notices: [] };
         }
-        if (api === 'asx_LoadDraft' && through)
+        if (api === 'mlc_LoadDraft' && through)
           return {
             RevisionId: 'rev-2',
             RowVersion: '5',
@@ -2861,7 +2864,7 @@ async function boot({
             Version: 2,
             Draft: draft(),
           };
-        if (api === 'asx_CreateDraft') {
+        if (api === 'mlc_CreateDraft') {
           await landing;
           return { TemplateId: TEMPLATE, RevisionId: 'rev-3', RowVersion: '1', Status: 'Draft' };
         }
@@ -2874,14 +2877,14 @@ async function boot({
     await w.rename('General', 'First');
     pass();
     await w.document.settle();
-    assert.equal(w.last('asx_CreateDraft').Destinations[0].Folders[1].Name, 'First');
+    assert.equal(w.last('mlc_CreateDraft').Destinations[0].Folders[1].Name, 'First');
     await w.rename('First', 'Second');
     land();
     await w.document.settle();
     assert.equal(w.$('template-editor').hidden, false, 'The editor stays open');
     assert.equal(w.$('folder-name').value, 'Second');
     await w.flush();
-    assert.equal(w.last('asx_CreateDraft').Destinations[0].Folders[1].Name, 'Second');
+    assert.equal(w.last('mlc_CreateDraft').Destinations[0].Folders[1].Name, 'Second');
     // Close while Publish runs waits for it: an edit made meanwhile is saved as the next
     // version, the re-run starts, and Publish ends on the overview.
     let let_go;
@@ -2891,12 +2894,12 @@ async function boot({
       loaded: { RevisionId: 'rev-2', RowVersion: '4', Status: 'Draft', Version: 2, Draft: draft() },
       versions: { 'rev-3': 3 },
       handle: async (api) => {
-        if (api === 'asx_PublishTemplate') {
+        if (api === 'mlc_PublishTemplate') {
           await wait;
           out = true;
           return { Status: 'Published', Notices: [] };
         }
-        if (api === 'asx_LoadDraft' && out)
+        if (api === 'mlc_LoadDraft' && out)
           return {
             RevisionId: 'rev-2',
             RowVersion: '5',
@@ -2904,7 +2907,7 @@ async function boot({
             Version: 2,
             Draft: draft(),
           };
-        if (api === 'asx_CreateDraft')
+        if (api === 'mlc_CreateDraft')
           return { TemplateId: TEMPLATE, RevisionId: 'rev-3', RowVersion: '1', Status: 'Draft' };
         return null;
       },
@@ -2921,7 +2924,7 @@ async function boot({
     await c.document.settle();
     assert.equal(c.$('template-editor').hidden, true);
     assert.equal(c.$('leavePrompt').visibleText, '', 'Nothing left to ask about');
-    const next = c.last('asx_CreateDraft');
+    const next = c.last('mlc_CreateDraft');
     assert.deepEqual([next.RevisionId, next.RowVersion], ['rev-2', '5']);
     assert.equal(next.Destinations[0].Folders[1].Name, 'During');
     assert.equal(c.sent.filter(([, b]) => b?.Command === 'StartTemplateRun').length, 1);
@@ -2932,7 +2935,7 @@ async function boot({
     const held = new Promise((resolve) => (free_link = resolve));
     const l = await boot({
       handle: async (api) =>
-        api === 'asx_PublishTemplate'
+        api === 'mlc_PublishTemplate'
           ? held.then(() => ({ Status: 'Published', Notices: [] }))
           : null,
     });
@@ -2941,7 +2944,7 @@ async function boot({
     await l.flush();
     await l.step(3);
     await l.press(l.$('publish'));
-    const going = l.window.AsxdUi.navigate('monitor');
+    const going = l.window.MlcdUi.navigate('monitor');
     await l.document.settle();
     assert.match(l.$('leavePrompt').visibleText, /You have unsaved changes to /);
     await l.press(l.find(l.$('leavePrompt'), 'Save draft'));
@@ -2951,8 +2954,8 @@ async function boot({
     assert.deepEqual(
       l.sent
         .map(([a, b]) => b?.Command || a)
-        .filter((x) => ['asx_PublishTemplate', 'StartTemplateRun', 'navigate'].includes(x)),
-      ['asx_PublishTemplate', 'StartTemplateRun', 'navigate'],
+        .filter((x) => ['mlc_PublishTemplate', 'StartTemplateRun', 'navigate'].includes(x)),
+      ['mlc_PublishTemplate', 'StartTemplateRun', 'navigate'],
     );
   }
   {
@@ -2963,31 +2966,31 @@ async function boot({
     const t = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-1',
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-1',
         },
       ],
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-2',
-                asx_version: 2,
-                asx_status: 'Draft',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-2',
+                mlc_version: 2,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-1',
-                asx_version: 1,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-1',
+                mlc_version: 1,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
             ]
           : null,
       handle: (api, body) => {
-        if (api !== 'asx_LoadDraft') return null;
+        if (api !== 'mlc_LoadDraft') return null;
         if (body.RevisionId === 'rev-2')
           return {
             RevisionId: 'rev-2',
@@ -3010,7 +3013,7 @@ async function boot({
     await t.press(t.$('add-subfolder'));
     await t.press(t.$('add-destination'));
     await t.flush();
-    const sent = t.last('asx_CreateDraft').Destinations;
+    const sent = t.last('mlc_CreateDraft').Destinations;
     const folder = sent[0].Folders.at(-1).Key;
     assert.match(folder, /^folder_[a-z0-9]+$/);
     assert.doesNotMatch(
@@ -3033,7 +3036,7 @@ async function boot({
   {
     // Fix round 1: a destination name changed only by spaces around it is not a change.
     const t = await boot();
-    const { changesSince } = t.window.AsxdAdmin;
+    const { changesSince } = t.window.MlcdAdmin;
     const sections = (Name) => [{ Key: 'general', Name, LibraryId: 'lib-a', Folders: [] }];
     const changes = changesSince(
       { sources: [], sections: sections('Client files') },
@@ -3053,7 +3056,7 @@ async function boot({
     });
     const t = await boot({
       handle: (api, body) =>
-        api === 'asx_LoadDraft'
+        api === 'mlc_LoadDraft'
           ? body.RevisionId === 'rev-1'
             ? {
                 RevisionId: 'rev-1',
@@ -3107,7 +3110,7 @@ async function boot({
     assert.equal(t.state().sections[0].Folders.at(-1).Key, 'folder_2');
     // At the folder bound both are off, with one reason.
     const d = draft();
-    const bound = t.window.AsxdUi.BOUNDS.foldersPerDestination;
+    const bound = t.window.MlcdUi.BOUNDS.foldersPerDestination;
     for (let i = 2; i < bound; i++)
       d.Destinations[0].Folders.push({
         Key: 'f' + i,
@@ -3279,7 +3282,7 @@ async function boot({
       'The conditions return as they were',
     );
     await t.flush();
-    const saved = t.last('asx_CreateDraft').Destinations[0].Folders[1].Condition;
+    const saved = t.last('mlc_CreateDraft').Destinations[0].Folders[1].Condition;
     assert.deepEqual(
       saved.Conditions.map((c) => c.Literal),
       ['Contoso', ''],
@@ -3307,7 +3310,7 @@ async function boot({
     const t = await boot({
       loaded: { RevisionId: 'rev-1', RowVersion: '3', Status: 'Published', Version: 1, Draft: d },
     });
-    assert.equal(t.window.AsxdUi.BOUNDS.folderDepth, depth);
+    assert.equal(t.window.MlcdUi.BOUNDS.folderDepth, depth);
     await t.open();
     await t.step(2);
     await t.select('Level ' + depth);
@@ -3336,7 +3339,7 @@ async function boot({
     const answers = [];
     const t = await boot({
       handle: (api, body) => {
-        if (api !== 'asx_PreviewTemplate') return null;
+        if (api !== 'mlc_PreviewTemplate') return null;
         let resolve;
         const answer = new Promise((r) => (resolve = r));
         answers.push({ body, resolve });
@@ -3420,7 +3423,7 @@ async function boot({
         },
       ],
       handle: (api) =>
-        api === 'asx_PreviewTemplate' && fail ? new Error('The record could not be read.') : null,
+        api === 'mlc_PreviewTemplate' && fail ? new Error('The record could not be read.') : null,
     });
     await t.open();
     await t.step(2);
@@ -3447,7 +3450,7 @@ async function boot({
     await t.press(t.find(rows()[4], '✕', 'Remove Account 5 from test records'));
     assert.equal(rows().length, 4);
     assert.equal(add.hasAttribute('aria-disabled'), false);
-    const previews = () => t.sent.filter(([a]) => a === 'asx_PreviewTemplate').length;
+    const previews = () => t.sent.filter(([a]) => a === 'mlc_PreviewTemplate').length;
     const before = previews();
     await t.mode(1);
     await t.change(t.labelled(t.$('conditions'), 'Field, condition 1'), 'root.revenue');
@@ -3492,24 +3495,24 @@ async function boot({
     );
     const t = await boot({
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-2',
-                asx_version: 2,
-                asx_status: 'Draft',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-2',
+                mlc_version: 2,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-1',
-                asx_version: 1,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-1',
+                mlc_version: 1,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
             ]
           : null,
       handle: (api, body) =>
-        api !== 'asx_LoadDraft'
+        api !== 'mlc_LoadDraft'
           ? null
           : body.RevisionId === 'rev-1'
             ? {
@@ -3545,7 +3548,7 @@ async function boot({
     assert.equal(t.document.activeElement.getAttribute('data-focus-key'), 'node:general:archive');
     await t.flush();
     assert.deepEqual(
-      t.last('asx_CreateDraft').Sources.map((s) => s.Alias),
+      t.last('mlc_CreateDraft').Sources.map((s) => s.Alias),
       ['root', 'lookup_1'],
     );
     await t.rename('General', 'General files');
@@ -3569,24 +3572,24 @@ async function boot({
       });
     const t = await boot({
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-2',
-                asx_version: 2,
-                asx_status: 'Draft',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-2',
+                mlc_version: 2,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-1',
-                asx_version: 1,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-1',
+                mlc_version: 1,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
             ]
           : null,
       handle: (api, body) =>
-        api !== 'asx_LoadDraft'
+        api !== 'mlc_LoadDraft'
           ? null
           : body.RevisionId === 'rev-1'
             ? {
@@ -3604,7 +3607,7 @@ async function boot({
                 Draft: current,
               },
     });
-    assert.equal(t.window.AsxdUi.BOUNDS.foldersPerDestination, bound);
+    assert.equal(t.window.MlcdUi.BOUNDS.foldersPerDestination, bound);
     await t.open();
     await t.step(2);
     assert.equal(t.state().sections[0].Folders.length, bound - 1);
@@ -3736,9 +3739,9 @@ async function boot({
     );
     const order = t.sent
       .map(([a, b]) => b?.Command || a)
-      .filter((x) => ['asx_PublishTemplate', 'StartTemplateRun'].includes(x));
-    assert.deepEqual(order, ['asx_PublishTemplate', 'StartTemplateRun']);
-    assert.deepEqual(t.last('asx_PublishTemplate'), { RevisionId: 'rev-2', RowVersion: '4' });
+      .filter((x) => ['mlc_PublishTemplate', 'StartTemplateRun'].includes(x));
+    assert.deepEqual(order, ['mlc_PublishTemplate', 'StartTemplateRun']);
+    assert.deepEqual(t.last('mlc_PublishTemplate'), { RevisionId: 'rev-2', RowVersion: '4' });
     assert.equal(t.$('template-overview').hidden, false);
     assert.equal(t.$('template-editor').hidden, true);
     assert.equal(t.$('fb-templates').visibleText.startsWith('Published v2. Re-run started.'), true);
@@ -3795,9 +3798,9 @@ async function boot({
     assert.match(t.$('publish-start-label').textContent, /^Start/);
     await t.press(t.$('publish'));
     const update = t.sent.filter(([k]) => k === 'update').at(-1);
-    assert.equal(update[1], 'asx_template');
-    assert.deepEqual(Object.keys(update[2]), ['asx_startsutc']);
-    assert.equal(update[2].asx_startsutc, new Date('2026-12-01T09:00').toISOString());
+    assert.equal(update[1], 'mlc_template');
+    assert.deepEqual(Object.keys(update[2]), ['mlc_startsutc']);
+    assert.equal(update[2].mlc_startsutc, new Date('2026-12-01T09:00').toISOString());
     assert.equal(t.sent.filter(([, b]) => b?.Command === 'StartTemplateRun').length, 0);
     assert.match(t.$('fb-templates').visibleText, /^Published v2\.$/);
     // A stored start ahead opens on Later with its time; Now clears it, before the re-run.
@@ -3805,12 +3808,12 @@ async function boot({
     const s = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-1',
-          asx_disabled: false,
-          asx_startsutc: later,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-1',
+          mlc_disabled: false,
+          mlc_startsutc: later,
         },
       ],
     });
@@ -3825,9 +3828,9 @@ async function boot({
     assert.equal(s.$('publish-rerun').hasAttribute('aria-disabled'), false);
     await s.press(s.$('publish'));
     const steps = s.sent
-      .map(([a, b, c]) => (a === 'update' ? 'update:' + c.asx_startsutc : b?.Command || a))
-      .filter((x) => /^(asx_PublishTemplate|StartTemplateRun|update:)/.test(x));
-    assert.deepEqual(steps, ['asx_PublishTemplate', 'update:null', 'StartTemplateRun']);
+      .map(([a, b, c]) => (a === 'update' ? 'update:' + c.mlc_startsutc : b?.Command || a))
+      .filter((x) => /^(mlc_PublishTemplate|StartTemplateRun|update:)/.test(x));
+    assert.deepEqual(steps, ['mlc_PublishTemplate', 'update:null', 'StartTemplateRun']);
     // Later without a date publishes nothing and says what is missing.
     const u = await boot();
     await u.open();
@@ -3835,7 +3838,7 @@ async function boot({
     await u.step(3);
     await u.change(u.$('publish-starts'), 'later');
     await u.press(u.$('publish'));
-    assert.equal(u.last('asx_PublishTemplate'), undefined);
+    assert.equal(u.last('mlc_PublishTemplate'), undefined);
     assert.equal(u.$('fb-editor').textContent, 'Pick a date');
     assert.equal(u.$('step-3').hidden, false);
   }
@@ -3866,7 +3869,7 @@ async function boot({
     // A refused publish stays on the step with the server's reason, and starts nothing.
     const p = await boot({
       handle: (api) =>
-        api === 'asx_PublishTemplate'
+        api === 'mlc_PublishTemplate'
           ? new Error('Draft changed; reload before publishing.')
           : null,
     });
@@ -3881,7 +3884,7 @@ async function boot({
   }
   {
     // Without the Operator role: no count in the existing-records line and the re-run box is disabled.
-    const t = await boot({ privileges: { prvCreateasx_operatorcommand: false } });
+    const t = await boot({ privileges: { prvCreatemlc_operatorcommand: false } });
     await t.open();
     await t.change(t.labelled(t.$('step-1'), 'Name'), 'Client files');
     await t.flush();
@@ -3892,7 +3895,10 @@ async function boot({
     );
     assert.equal(t.$('publish-rerun').checked, false);
     assert.equal(t.$('publish-rerun').getAttribute('aria-disabled'), 'true');
-    assert.equal(t.$('publish-rerun-reason').textContent, 'Needs the Documents Operator role.');
+    assert.equal(
+      t.$('publish-rerun-reason').textContent,
+      'Needs the Document Management Operator role.',
+    );
     assert.equal(t.$('publish').textContent, 'Publish v2');
     assert.equal(t.sent.filter(([, b]) => b?.Command === 'CountRecords').length, 0);
     // A refused count reads as no count.
@@ -3916,18 +3922,18 @@ async function boot({
     const t = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-1',
-          asx_disabled: false,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-1',
+          mlc_disabled: false,
         },
         {
-          asx_templateid: OTHER,
-          asx_name: 'Contracts',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: null,
-          asx_disabled: false,
+          mlc_templateid: OTHER,
+          mlc_name: 'Contracts',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: null,
+          mlc_disabled: false,
         },
       ],
     });
@@ -3949,7 +3955,7 @@ async function boot({
     // (destination "Business documents", key "general").
     const t = await boot();
     await t.open();
-    const { changeText, state } = t.window.AsxdAdmin;
+    const { changeText, state } = t.window.MlcdAdmin;
     const library = state().sections[0].LibraryId;
     const text = (entry) => changeText(entry).visibleText;
     const folder = { destination: 'general', key: 'general_docs', name: 'General' };
@@ -3994,7 +4000,7 @@ async function boot({
           before: 'lib-old',
           after: library,
         },
-        'Destination Business documents now uses Delivery › General',
+        'Destination Business documents now uses Example › General',
       ],
     ];
     for (const [entry, expected] of cases) assert.equal(text(entry), expected, entry.kind);
@@ -4020,11 +4026,11 @@ async function boot({
     const t = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: null,
-          asx_disabled: false,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: null,
+          mlc_disabled: false,
         },
       ],
       loaded: { RevisionId: 'rev-1', RowVersion: '3', Status: 'Draft', Version: 1, Draft: draft() },
@@ -4046,24 +4052,24 @@ async function boot({
     let failing = false;
     const t = await boot({
       rows: (table) =>
-        table === 'asx_revision'
+        table === 'mlc_revision'
           ? [
               {
-                asx_revisionid: 'rev-2',
-                asx_version: 2,
-                asx_status: 'Draft',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-2',
+                mlc_version: 2,
+                mlc_status: 'Draft',
+                _mlc_templateid_value: TEMPLATE,
               },
               {
-                asx_revisionid: 'rev-1',
-                asx_version: 1,
-                asx_status: 'Published',
-                _asx_templateid_value: TEMPLATE,
+                mlc_revisionid: 'rev-1',
+                mlc_version: 1,
+                mlc_status: 'Published',
+                _mlc_templateid_value: TEMPLATE,
               },
             ]
           : null,
       handle: (api, body) => {
-        if (api !== 'asx_LoadDraft') return null;
+        if (api !== 'mlc_LoadDraft') return null;
         if (body.RevisionId === 'rev-2')
           return {
             RevisionId: 'rev-2',
@@ -4104,12 +4110,12 @@ async function boot({
       [...t.$('result-record').querySelectorAll('option')].map((o) => o.textContent),
       ['Contoso Ltd'],
     );
-    const request = t.last('asx_PreviewTemplate');
+    const request = t.last('mlc_PreviewTemplate');
     assert.equal(request.RevisionId, '');
     assert.equal(request.RecordId, RECORD);
     assert.equal(t.$('preview-status').textContent, 'Preview updated: 1 destination, 2 folders.');
     const card = t.$('previewTrees').querySelector('.preview-card');
-    assert.equal(card.querySelector('.eyebrow').textContent, 'Business documents · Delivery');
+    assert.equal(card.querySelector('.eyebrow').textContent, 'Business documents · Example');
     const nodes = [...card.querySelectorAll('.preview-node')];
     assert.deepEqual(
       nodes.map((n) => [n.visibleText, n.style.paddingLeft]),
@@ -4130,12 +4136,12 @@ async function boot({
     const t = await boot({
       templates: [
         {
-          asx_templateid: TEMPLATE,
-          asx_name: 'Account onboarding',
-          asx_table: 'account',
-          _asx_publishedrevisionid_value: 'rev-1',
-          asx_disabled: false,
-          asx_startsutc: later,
+          mlc_templateid: TEMPLATE,
+          mlc_name: 'Account onboarding',
+          mlc_table: 'account',
+          _mlc_publishedrevisionid_value: 'rev-1',
+          mlc_disabled: false,
+          mlc_startsutc: later,
         },
       ],
       update: () => new Error('The template could not be updated.'),
@@ -4146,7 +4152,7 @@ async function boot({
     await t.change(t.$('publish-starts'), 'now');
     assert.equal(t.$('publish-rerun').checked, true);
     await t.press(t.$('publish'));
-    assert.equal(t.last('asx_PublishTemplate')?.RevisionId, 'rev-2');
+    assert.equal(t.last('mlc_PublishTemplate')?.RevisionId, 'rev-2');
     assert.equal(t.$('template-overview').hidden, false);
     assert.equal(t.$('fb-templates').getAttribute('role'), 'alert');
     assert.match(

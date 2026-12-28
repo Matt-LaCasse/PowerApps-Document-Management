@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_PublishTemplate">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="PublishTemplate">
+    <label description="PublishTemplate" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_publication</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_PublishTemplate</name>
+  <plugintypeid>
+    <plugintypeexportkey>cbe04ad4-4207-4e79-8147-92ff69606f79</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

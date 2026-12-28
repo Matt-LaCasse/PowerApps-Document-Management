@@ -4,9 +4,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.ASXD_PLAYWRIGHT_MODULE || 'playwright');
+const { chromium } = require(process.env.MLCD_PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '../../client/admin');
-const axe = require.resolve(process.env.ASXD_AXE_MODULE || 'axe-core');
+const axe = require.resolve(process.env.MLCD_AXE_MODULE || 'axe-core');
 const shots = path.resolve(__dirname, '../artifacts/browser');
 const BUILD = /const BUILD = '([^']+)'/.exec(
   fs.readFileSync(path.join(root, 'shell.js'), 'utf8'),
@@ -32,7 +32,7 @@ async function open(context, tab, extra = '') {
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
-  await page.route('https://asxd.test/**', (route) => {
+  await page.route('https://mlcd.test/**', (route) => {
     const file = path.join(root, new URL(route.request().url()).pathname.replace(/^\//, ''));
     route.fulfill({
       status: 200,
@@ -41,9 +41,9 @@ async function open(context, tab, extra = '') {
     });
   });
   await page.addInitScript({ path: path.join(__dirname, 'mock-xrm.js') });
-  await page.addInitScript(() => sessionStorage.setItem('asxd.launched', '1'));
+  await page.addInitScript(() => sessionStorage.setItem('mlcd.launched', '1'));
   if (extra) await page.addInitScript(extra);
-  await page.goto('https://asxd.test/index.html?data=' + tab + '-' + BUILD);
+  await page.goto('https://mlcd.test/index.html?data=' + tab + '-' + BUILD);
   await settle(page);
   return page;
 }

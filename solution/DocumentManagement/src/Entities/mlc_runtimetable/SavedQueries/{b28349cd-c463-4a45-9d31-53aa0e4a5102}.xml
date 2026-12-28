@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>1</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{b28349cd-c463-4a45-9d31-53aa0e4a5102}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="mlc_name" select="1" icon="1" preview="1">
+        <row name="result" id="mlc_runtimetableid">
+          <cell name="mlc_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>4</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="mlc_runtimetable">
+          <attribute name="mlc_runtimetableid" />
+          <attribute name="mlc_name" />
+          <attribute name="createdon" />
+          <order attribute="mlc_name" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+          <filter type="or" isquickfindfields="1">
+            <condition attribute="mlc_name" operator="like" value="{0}" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>0.1.0.3</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Quick Find Active Documents Runtime Tables" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

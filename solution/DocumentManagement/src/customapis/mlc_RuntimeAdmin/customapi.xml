@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_RuntimeAdmin">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="RuntimeAdmin">
+    <label description="RuntimeAdmin" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvWritemlc_runtime</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_RuntimeAdmin</name>
+  <plugintypeid>
+    <plugintypeexportkey>5deba788-9938-4063-a370-a9aa3cfd4fe0</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

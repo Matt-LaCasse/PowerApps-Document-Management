@@ -4,17 +4,17 @@
 // location, and there is no setting to stop it. Documents creates the location once the SharePoint
 // folder exists, so this hides Documents until then.
 //
-// Register AscentixDocuments.Form.onLoad as an On Load handler with "Pass execution context as
+// Register DocumentManagement.Form.onLoad as an On Load handler with "Pass execution context as
 // first parameter" checked. Optional parameters name more tabs or sections that show documents
 // ("tab" or "tab.section"); the Related › Documents item (navSPDocuments) is always handled.
 // Only formContext APIs are used: no browser dialogs.
 (() => {
   const NAV = 'navSPDocuments';
-  const NOTICE = 'asx-documents-pending';
+  const NOTICE = 'mlc-documents-pending';
   const PENDING =
     'Folders are being created in SharePoint. The Documents tab will be visible when complete.';
   const LATE =
-    "Folders aren't ready yet. Reopen this record later, or ask an administrator to check Monitor in Ascentix Documents.";
+    "Folders aren't ready yet. Reopen this record later, or ask an administrator to check Monitor in Power Apps Document Management.";
   // Re-check every 5 seconds for up to 2 minutes.
   const INTERVAL = 5000;
   const CHECKS = 24;
@@ -196,6 +196,6 @@
     window.addEventListener('pagehide', () => [...polling].forEach(stop));
   }
 
-  const root = window.AscentixDocuments || (window.AscentixDocuments = {});
+  const root = window.DocumentManagement || (window.DocumentManagement = {});
   root.Form = { ...root.Form, onLoad };
 })();

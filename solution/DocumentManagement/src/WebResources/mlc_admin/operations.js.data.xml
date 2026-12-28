@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{c0ea5bc4-7976-4237-ac48-51564191f1ef}</WebResourceId>
+  <Name>mlc_admin/operations.js</Name>
+  <DisplayName>mlc_admin/operations.js</DisplayName>
+  <Description>Power Apps Document Management</Description>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_adminoperationsjsC0EA5BC4-7976-4237-AC48-51564191F1EF</FileName>
+</WebResource>

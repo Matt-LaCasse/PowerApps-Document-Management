@@ -387,9 +387,9 @@ button.link {
   border-right-color: transparent;
   border-radius: 50%;
   vertical-align: -2px;
-  animation: asxd-spin 0.8s linear infinite;
+  animation: mlcd-spin 0.8s linear infinite;
 }
-@keyframes asxd-spin {
+@keyframes mlcd-spin {
   to {
     transform: rotate(360deg);
   }

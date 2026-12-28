@@ -25,30 +25,30 @@
     other: id(12),
   };
   const site = {
-    asx_siteid: IDS.site,
-    asx_name: 'Delivery',
-    asx_approved: true,
-    asx_url: 'https://contoso.sharepoint.com/sites/delivery',
-    _asx_nativeid_value: IDS.native,
+    mlc_siteid: IDS.site,
+    mlc_name: 'Example',
+    mlc_approved: true,
+    mlc_url: 'https://contoso.sharepoint.com/sites/projects',
+    _mlc_nativeid_value: IDS.native,
     statecode: 0,
   };
   const library = {
-    asx_libraryid: IDS.library,
-    asx_name: 'General',
-    _asx_siteid_value: IDS.site,
-    asx_approved: true,
-    asx_policyapplied: true,
-    asx_entryurl: 'https://contoso.sharepoint.com/sites/delivery/General',
+    mlc_libraryid: IDS.library,
+    mlc_name: 'General',
+    _mlc_siteid_value: IDS.site,
+    mlc_approved: true,
+    mlc_policyapplied: true,
+    mlc_entryurl: 'https://contoso.sharepoint.com/sites/projects/General',
     statecode: 0,
   };
   const template = {
-    asx_templateid: IDS.template,
-    asx_name: 'Account onboarding',
-    asx_table: 'account',
-    asx_disabled: false,
-    asx_startsutc: null,
-    asx_endsutc: null,
-    _asx_publishedrevisionid_value: IDS.revision,
+    mlc_templateid: IDS.template,
+    mlc_name: 'Account onboarding',
+    mlc_table: 'account',
+    mlc_disabled: false,
+    mlc_startsutc: null,
+    mlc_endsutc: null,
+    _mlc_publishedrevisionid_value: IDS.revision,
   };
   const teams = [
     { teamid: IDS.operations, name: 'Operations', teamtype: 0 },
@@ -128,7 +128,7 @@
     const candidate = {
       ListId: IDS.candidate,
       Title: 'Project documents',
-      Url: '/sites/delivery/Project documents',
+      Url: '/sites/projects/Project documents',
       CreatedUtc: ago(30),
       IsLibrary: true,
       TitleMatches: true,
@@ -157,7 +157,7 @@
             ...candidate,
             ListId: IDS.other,
             Title: 'Project documents 2',
-            Url: '/sites/delivery/Project documents 2',
+            Url: '/sites/projects/Project documents 2',
             TitleMatches: false,
             UrlMatches: false,
           },
@@ -337,29 +337,29 @@
 
   function rows(table, options = '') {
     switch (table) {
-      case 'asx_runtimetable':
-        return [{ asx_runtimetableid: id(30), asx_logicalname: 'account' }];
-      case 'asx_template':
+      case 'mlc_runtimetable':
+        return [{ mlc_runtimetableid: id(30), mlc_logicalname: 'account' }];
+      case 'mlc_template':
         return mock.empty ? [] : [template];
-      case 'asx_revision':
+      case 'mlc_revision':
         return mock.empty
           ? []
           : [
               {
-                asx_revisionid: IDS.revision,
-                asx_version: 1,
-                asx_status: 'Published',
-                _asx_templateid_value: IDS.template,
+                mlc_revisionid: IDS.revision,
+                mlc_version: 1,
+                mlc_status: 'Published',
+                _mlc_templateid_value: IDS.template,
                 modifiedon: ago(60 * 24 * 4),
                 '_modifiedby_value@OData.Community.Display.V1.FormattedValue': 'Dana Reyes',
               },
             ];
       // The published revision's destination is on General, so one template uses it.
-      case 'asx_destination':
-        return [{ _asx_libraryid_value: IDS.library, _asx_revisionid_value: IDS.revision }];
-      case 'asx_library':
-        return /asx_listid eq/.test(options) ? [] : [library];
-      case 'asx_site':
+      case 'mlc_destination':
+        return [{ _mlc_libraryid_value: IDS.library, _mlc_revisionid_value: IDS.revision }];
+      case 'mlc_library':
+        return /mlc_listid eq/.test(options) ? [] : [library];
+      case 'mlc_site':
         return [site];
       case 'team':
         return teams;
@@ -369,15 +369,15 @@
         return [
           {
             sharepointsiteid: IDS.native,
-            name: 'Delivery',
-            absoluteurl: 'https://contoso.sharepoint.com/sites/delivery',
+            name: 'Example',
+            absoluteurl: 'https://contoso.sharepoint.com/sites/projects',
             ...validation(),
           },
         ];
       case 'connectionreference':
         return [
-          { connectionreferencelogicalname: 'asx_documentsdataverse', connectionid: 'connected' },
-          { connectionreferencelogicalname: 'asx_documentshttp', connectionid: 'connected' },
+          { connectionreferencelogicalname: 'mlc_documentsdataverse', connectionid: 'connected' },
+          { connectionreferencelogicalname: 'mlc_documentshttp', connectionid: 'connected' },
         ];
       default:
         return [];
@@ -394,14 +394,14 @@
     switch (table) {
       case 'sharepointsite':
         return { sharepointsiteid: key, ...validation() };
-      case 'asx_template':
+      case 'mlc_template':
         return template;
-      case 'asx_revision':
+      case 'mlc_revision':
         // A saved draft is the next version after the published v1.
-        return { asx_revisionid: key, asx_version: key === IDS.revision ? 1 : 2 };
-      case 'asx_library':
+        return { mlc_revisionid: key, mlc_version: key === IDS.revision ? 1 : 2 };
+      case 'mlc_library':
         return library;
-      case 'asx_site':
+      case 'mlc_site':
         return site;
       case 'team':
         return teams.find((t) => t.teamid === key) || teams[0];
@@ -424,7 +424,7 @@
           RowVersion: '3',
           Observation: {
             SiteId: IDS.site,
-            WebUrl: site.asx_url,
+            WebUrl: site.mlc_url,
             Libraries: [{ Id: id(40), Title: 'Archive' }],
           },
         };
@@ -464,17 +464,17 @@
     delete command.getMetadata;
     mock.requests.push({ api: name, ...command });
     switch (name) {
-      case 'asx_RuntimeAdmin':
+      case 'mlc_RuntimeAdmin':
         if (command.Command === 'SetEnabled') runtime.Enabled = command.Enabled;
         return answer(runtime);
-      case 'asx_ManageWork':
+      case 'mlc_ManageWork':
         if (command.Command === 'Summary') return answer({ Status: 'Counted', Summary: summary() });
         if (command.Command === 'ListProblems')
           return answer({ Status: 'Page', Problems: problems(command.List), Next: null });
         if (command.Command === 'CountRecords')
           return answer({ Status: 'Counted', Run: { Total: 1240, TotalEstimated: false } });
         return answer({ Status: 'Pending' });
-      case 'asx_LoadDraft':
+      case 'mlc_LoadDraft':
         return answer({
           RevisionId: IDS.revision,
           RowVersion: '3',
@@ -482,14 +482,14 @@
           Version: 1,
           Draft: draft,
         });
-      case 'asx_CreateDraft':
+      case 'mlc_CreateDraft':
         return answer({
           TemplateId: IDS.template,
           RevisionId: id(50),
           RowVersion: '4',
           Status: 'Draft',
         });
-      case 'asx_PreviewTemplate':
+      case 'mlc_PreviewTemplate':
         return answer({
           Folders: [
             { Section: 'general', Node: 'root', Name: 'Contoso Ltd', RelativePath: 'Contoso Ltd' },
@@ -502,11 +502,11 @@
           ],
           Notices: [],
         });
-      case 'asx_PublishTemplate':
+      case 'mlc_PublishTemplate':
         return answer({ Status: 'Published', Notices: [] });
-      case 'asx_CatalogAdmin':
+      case 'mlc_CatalogAdmin':
         return answer(catalog(command));
-      case 'asx_SecurityAdmin':
+      case 'mlc_SecurityAdmin':
         return answer(securityAdmin(command));
       default:
         return answer({ Status: 'Pending' });
@@ -527,7 +527,7 @@
     },
     Navigation: {
       navigateTo: async (page) => {
-        location.href = '/' + page.webresourceName.replace(/^asx_admin\//, '');
+        location.href = '/' + page.webresourceName.replace(/^mlc_admin\//, '');
       },
       openForm: async () => {},
       openUrl: () => {},

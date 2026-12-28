@@ -1,7 +1,7 @@
 const fs = require('fs'),
   path = require('path'),
   assert = require('assert/strict');
-const { chromium } = require(process.env.ASXD_PLAYWRIGHT_MODULE || 'playwright');
+const { chromium } = require(process.env.MLCD_PLAYWRIGHT_MODULE || 'playwright');
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
@@ -18,8 +18,8 @@ const { chromium } = require(process.env.ASXD_PLAYWRIGHT_MODULE || 'playwright')
     await page.addStyleTag({ content: fs.readFileSync(path.join(root, 'admin.css'), 'utf8') });
     await page.evaluate(() => {
       const templates = [
-        { asx_templateid: 'template-1', asx_table: 'account', asx_name: 'Account onboarding' },
-        { asx_templateid: 'template-2', asx_table: 'account', asx_name: 'Contract documents' },
+        { mlc_templateid: 'template-1', mlc_table: 'account', mlc_name: 'Account onboarding' },
+        { mlc_templateid: 'template-2', mlc_table: 'account', mlc_name: 'Contract documents' },
       ];
       const meta = {
         LogicalName: 'account',
@@ -31,32 +31,32 @@ const { chromium } = require(process.env.ASXD_PLAYWRIGHT_MODULE || 'playwright')
       window.Xrm = {
         Utility: { getGlobalContext: () => ({ getClientUrl: () => 'https://example.test' }) },
         WebApi: {
-          retrieveRecord: async (t, id) => templates.find((v) => v.asx_templateid === id),
+          retrieveRecord: async (t, id) => templates.find((v) => v.mlc_templateid === id),
           retrieveMultipleRecords: async (t) => ({
             entities:
-              t === 'asx_template'
+              t === 'mlc_template'
                 ? templates
-                : t === 'asx_revision'
+                : t === 'mlc_revision'
                   ? templates.map((v, i) => ({
-                      asx_revisionid: 'revision-' + (i + 1),
-                      asx_version: 1,
-                      asx_status: 'Draft',
-                      _asx_templateid_value: v.asx_templateid,
+                      mlc_revisionid: 'revision-' + (i + 1),
+                      mlc_version: 1,
+                      mlc_status: 'Draft',
+                      _mlc_templateid_value: v.mlc_templateid,
                       modifiedon: '2026-10-03T09:00:00Z',
                       '_modifiedby_value@OData.Community.Display.V1.FormattedValue': 'Dana Reyes',
                     }))
-                  : t === 'asx_library'
+                  : t === 'mlc_library'
                     ? [
                         {
-                          asx_libraryid: 'library-1',
-                          asx_name: 'General',
-                          _asx_siteid_value: 'site-1',
+                          mlc_libraryid: 'library-1',
+                          mlc_name: 'General',
+                          _mlc_siteid_value: 'site-1',
                         },
                       ]
-                    : t === 'asx_site'
-                      ? [{ asx_siteid: 'site-1', asx_name: 'Delivery' }]
-                      : t === 'asx_runtimetable'
-                        ? [{ asx_logicalname: 'account' }]
+                    : t === 'mlc_site'
+                      ? [{ mlc_siteid: 'site-1', mlc_name: 'Example' }]
+                      : t === 'mlc_runtimetable'
+                        ? [{ mlc_logicalname: 'account' }]
                         : [],
           }),
           online: {
@@ -112,7 +112,7 @@ const { chromium } = require(process.env.ASXD_PLAYWRIGHT_MODULE || 'playwright')
       await page.addScriptTag({ content: fs.readFileSync(path.join(root, name), 'utf8') });
     await page.evaluate(() => {
       try {
-        sessionStorage.setItem('asxd.launched', '1');
+        sessionStorage.setItem('mlcd.launched', '1');
       } catch {
         // about:blank may refuse storage; the shell then treats the load as already launched.
       }

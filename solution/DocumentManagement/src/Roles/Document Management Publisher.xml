@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{689648ca-9e90-4ff7-873f-a4de0d19971d}" name="Document Management Publisher" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <Description>Power Apps Document Management</Description>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendmlc_condition" level="Global" />
+    <RolePrivilege name="prvAppendmlc_destination" level="Global" />
+    <RolePrivilege name="prvAppendmlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvAppendmlc_folder" level="Global" />
+    <RolePrivilege name="prvAppendmlc_revision" level="Global" />
+    <RolePrivilege name="prvAppendmlc_source" level="Global" />
+    <RolePrivilege name="prvAppendmlc_template" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_condition" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_destination" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_folder" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_library" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_revision" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_source" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_template" level="Global" />
+    <RolePrivilege name="prvCreatemlc_condition" level="Global" />
+    <RolePrivilege name="prvCreatemlc_destination" level="Global" />
+    <RolePrivilege name="prvCreatemlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvCreatemlc_folder" level="Global" />
+    <RolePrivilege name="prvCreatemlc_publication" level="Global" />
+    <RolePrivilege name="prvCreatemlc_revision" level="Global" />
+    <RolePrivilege name="prvCreatemlc_source" level="Global" />
+    <RolePrivilege name="prvCreatemlc_template" level="Global" />
+    <RolePrivilege name="prvDeletemlc_condition" level="Global" />
+    <RolePrivilege name="prvDeletemlc_destination" level="Global" />
+    <RolePrivilege name="prvDeletemlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvDeletemlc_folder" level="Global" />
+    <RolePrivilege name="prvDeletemlc_revision" level="Global" />
+    <RolePrivilege name="prvDeletemlc_source" level="Global" />
+    <RolePrivilege name="prvDeletemlc_template" level="Global" />
+    <RolePrivilege name="prvReadmlc_condition" level="Global" />
+    <RolePrivilege name="prvReadmlc_destination" level="Global" />
+    <RolePrivilege name="prvReadmlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_folder" level="Global" />
+    <RolePrivilege name="prvReadmlc_library" level="Global" />
+    <RolePrivilege name="prvReadmlc_policy" level="Global" />
+    <RolePrivilege name="prvReadmlc_policyentry" level="Global" />
+    <RolePrivilege name="prvReadmlc_revision" level="Global" />
+    <RolePrivilege name="prvReadmlc_runtime" level="Global" />
+    <RolePrivilege name="prvReadmlc_runtimetable" level="Global" />
+    <RolePrivilege name="prvReadmlc_site" level="Global" />
+    <RolePrivilege name="prvReadmlc_source" level="Global" />
+    <RolePrivilege name="prvReadmlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvReadmlc_template" level="Global" />
+    <RolePrivilege name="prvWritemlc_condition" level="Global" />
+    <RolePrivilege name="prvWritemlc_destination" level="Global" />
+    <RolePrivilege name="prvWritemlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvWritemlc_folder" level="Global" />
+    <RolePrivilege name="prvWritemlc_revision" level="Global" />
+    <RolePrivilege name="prvWritemlc_source" level="Global" />
+    <RolePrivilege name="prvWritemlc_template" level="Global" />
+  </RolePrivileges>
+</Role>

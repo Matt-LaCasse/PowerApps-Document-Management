@@ -1,8 +1,8 @@
-# Ascentix Documents
+# Power Apps Document Management
 
-Ascentix Documents provisions SharePoint folder structures from Dataverse records and manages library access through Dataverse teams. Define folder templates, publish them, and let the worker apply the resulting folder and access changes. It runs independently of Ascentix Rules Engine.
+Power Apps Document Management provisions SharePoint folder structures from Dataverse records and manages library access through Dataverse teams. Define folder templates, publish them, and let the worker apply the resulting folder and access changes.
 
-**Version 0.1.0.5 is a public beta.** Read the [release notes](docs/public-beta.md) for features and known limitations. The managed solution is the intended evaluation download. Source is licensed under [Apache 2.0](LICENSE).
+**Version 0.2.0 is a public beta.** Read the [release notes](docs/public-beta.md) for features and known limitations. The managed solution is the intended evaluation download. Source is licensed under [Apache 2.0](LICENSE).
 
 ## What it does
 
@@ -12,28 +12,6 @@ Ascentix Documents provisions SharePoint folder structures from Dataverse record
 - Applies library Read and Contribute policies for registered Dataverse teams and reconciles membership changes.
 - Provides work inspection in Monitor, with retry, cancellation, and re-runs.
 - Retains document folders when their business record is deleted and marks the record for decommission review.
-
-## New in 0.1.0.5
-
-- Settings works on a new installation, and shows the reason when it can't load.
-- Monitor lists blocked jobs while setup is incomplete.
-- Templates can be renamed from the editor header.
-
-## New in 0.1.0.4
-
-- No customer save can be blocked by Documents. Capture is asynchronous.
-- No table-count limit. Event registration is managed in the application.
-- Temporary failures retry automatically.
-- Admin stops always work.
-- A redesigned admin page: a Folder templates overview with a three-step editor and autosave, one Monitor list, a team access panel in Sites & access, and Settings in one place.
-- Support for B2B guests, Entra and Microsoft 365 group teams, and government clouds is built in. Further testing is ongoing, as these are more complex areas.
-- Re-point and Remove for destinations.
-- Monitor lists blocked jobs and library setups, records waiting for data, and jobs retrying automatically, with **Retry**, **Cancel job** or **Re-run**; a stuck access run has **Retry access run** and **Cancel access run** in Sites & access.
-- Team access can be edited while it is being applied, and customized Read and Contribute permission levels are accepted.
-- SharePoint hosts in every Microsoft cloud, including GCC High, DoD and 21Vianet.
-- Update folders when records change is not in this release. An environment that had it on no longer captures record updates; Repair all removes the leftover Update steps.
-
-Upgrading from 0.1.0.4 needs no extra steps. Upgrading from 0.1.0.3? Read the [0.1.0.4 upgrade notes](docs/upgrade-0.1.0.4.md) first.
 
 ## Evaluate
 
@@ -53,7 +31,7 @@ Prerequisites: .NET SDK 10.0.302 or compatible, .NET Framework 4.6.2 reference/r
 
 The build runs the .NET tests, web-resource and solution-flow checks, source-boundary checks, and produces managed and unmanaged development solution ZIPs under `artifacts/solutions/development`. It does not deploy to an environment. Local builds use a generated development signing key; official packages use a separate signing identity. A development-signed DLL cannot replace an officially signed assembly in place.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for independent component builds and formatting. The complete unpacked solution is under `solution/AscentixDocuments/src`. Customer evaluation uses the managed release package.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for independent component builds and formatting. The complete unpacked solution is under `solution/DocumentManagement/src`. Customer evaluation uses the managed release package.
 
 ## Understand the system
 
@@ -61,4 +39,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for independent component builds and form
 - [Worker setup](docs/worker-installation.md)
 - [Documentation index](docs/README.md)
 - [Signing and pipelines](docs/pipelines-and-signing.md)
-- [Source attribution and notices](NOTICE)
+- [Notices](NOTICE)

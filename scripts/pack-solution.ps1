@@ -5,18 +5,18 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $productRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$source = Join-Path $productRoot 'solution/AscentixDocuments/src'
+$source = Join-Path $productRoot 'solution/DocumentManagement/src'
 $PluginAssemblyPath = (Resolve-Path -LiteralPath $PluginAssemblyPath).Path
 $identity = [Reflection.AssemblyName]::GetAssemblyName($PluginAssemblyPath)
 $metadata = @(Get-ChildItem -LiteralPath (Join-Path $source 'PluginAssemblies') -Filter '*.dll.data.xml' -Recurse)
 if ($metadata.Count -ne 1) { throw 'Expected one solution plugin assembly.' }
 [xml]$plugin = Get-Content -LiteralPath $metadata[0].FullName -Raw
 $originalIdentity = $plugin.PluginAssembly.FullName
-if ($identity.Name -ne 'Ascentix.Documents.Plugins' -or $identity.GetPublicKeyToken().Length -eq 0) { throw 'Expected the signed Documents plugin assembly.' }
+if ($identity.Name -ne 'MLC.DocumentManagement.Plugins' -or $identity.GetPublicKeyToken().Length -eq 0) { throw 'Expected the signed Documents plugin assembly.' }
 if ($SigningMode -eq 'Official' -and $identity.FullName -ne $originalIdentity) { throw 'Official assembly identity differs from the solution. A development build cannot replace an official assembly.' }
 [xml]$manifest = Get-Content -LiteralPath (Join-Path $source 'Other/Solution.xml') -Raw
 $solution = $manifest.ImportExportXml.SolutionManifest
-if ($solution.UniqueName -ne 'AscentixDocuments' -or $solution.Publisher.UniqueName -ne 'ascentix' -or $solution.Publisher.CustomizationPrefix -ne 'asx') { throw 'Unexpected solution or publisher identity.' }
+if ($solution.UniqueName -ne 'DocumentManagement' -or $solution.Publisher.UniqueName -ne 'mattlacasse' -or $solution.Publisher.CustomizationPrefix -ne 'mlc') { throw 'Unexpected solution or publisher identity.' }
 $version = [string]$solution.Version
 if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid solution version.' }
 $output = Join-Path $productRoot ('artifacts/solutions/' + $SigningMode.ToLowerInvariant())
@@ -33,51 +33,51 @@ if ($SigningMode -eq 'Development') {
     $text = [IO.File]::ReadAllText($stagedMetadata).Replace($originalIdentity, $identity.FullName)
     [IO.File]::WriteAllText($stagedMetadata, $text, [Text.UTF8Encoding]::new($false))
 }
-# client/<folder>/<file> ships as the web resource asx_<folder>/<file>.
+# client/<folder>/<file> ships as the web resource mlc_<folder>/<file>.
 $assets = @('admin/index.html','admin/admin.css','admin/shell.js','admin/admin.js','admin/sites-access.js','admin/operations.js','form/documents-tab.js')
 foreach ($name in $assets) {
-    Copy-Item -LiteralPath (Join-Path $productRoot "client/$name") -Destination (Join-Path $stage "WebResources/asx_$name") -Force
+    Copy-Item -LiteralPath (Join-Path $productRoot "client/$name") -Destination (Join-Path $stage "WebResources/mlc_$name") -Force
 }
 & node (Join-Path $PSScriptRoot 'verify-flows.cjs') (Join-Path $stage 'Workflows')
 if ($LASTEXITCODE -ne 0) { throw 'Solution flow validation failed.' }
 foreach ($stepFile in Get-ChildItem -LiteralPath (Join-Path $stage 'SdkMessageProcessingSteps') -Filter '*.xml') {
     [xml]$step = Get-Content -LiteralPath $stepFile.FullName -Raw
     $node = $step.SdkMessageProcessingStep
-    if ($node.Name -notlike 'Ascentix Documents: guard *' -or $node.ImpersonatingUserIdName) {
+    if ($node.Name -notlike 'Document Management: guard *' -or $node.ImpersonatingUserIdName) {
         throw "Package contract: only guard steps without impersonation may ship ($($node.Name))."
     }
-    if ($node.PrimaryEntity -eq 'asx_runtime') {
-        throw "Package contract: asx_runtime is protected by role privileges, not guard steps ($($node.Name))."
+    if ($node.PrimaryEntity -eq 'mlc_runtime') {
+        throw "Package contract: mlc_runtime is protected by role privileges, not guard steps ($($node.Name))."
     }
 }
 foreach ($roleFile in Get-ChildItem -LiteralPath (Join-Path $stage 'Roles') -Filter '*.xml') {
     [xml]$role = Get-Content -LiteralPath $roleFile.FullName -Raw
-    $runtimeWrites = @($role.Role.RolePrivileges.RolePrivilege | Where-Object { $_.name -match '^prv(Create|Write|Delete|Append|AppendTo)asx_runtime$' })
+    $runtimeWrites = @($role.Role.RolePrivileges.RolePrivilege | Where-Object { $_.name -match '^prv(Create|Write|Delete|Append|AppendTo)mlc_runtime$' })
     if ($runtimeWrites.Count -ne 0) {
-        throw "Package contract: only System Administrator may change asx_runtime ($($roleFile.Name): $($runtimeWrites.name -join ', '))."
+        throw "Package contract: only System Administrator may change mlc_runtime ($($roleFile.Name): $($runtimeWrites.name -join ', '))."
     }
 }
 # The catalog and security APIs run as their caller, and the worker writes as itself, so each
 # role must hold what its commands write. Depth: Basic < Local < Deep < Global.
 $depths = @{ Basic = 1; Local = 2; Deep = 3; Global = 4 }
 $needs = @(
-    @('Documents Security Administrator', 'prvDeleteasx_library', 'Global', 'Remove deletes a library nothing refers to'),
-    @('Documents Security Administrator', 'prvDeleteasx_site', 'Global', 'Remove deletes a site nothing refers to'),
-    @('Documents Security Administrator', 'prvWriteasx_operation', 'Global', 'Remove and Apply access with the inheritance acknowledgement cancel an idle access run; Approve, Next libraries and site identity upgrade save their probe'),
-    @('Documents Security Administrator', 'prvCreateasx_attempt', 'Global', 'Cancel releases an expired run claim and records it'),
-    @('Documents Security Administrator', 'prvWriteasx_claim', 'Global', 'Suspend, Remove, Approve and Apply access save the site writer row'),
-    @('Documents Security Administrator', 'prvCreateasx_claim', 'Global', 'Suspend, Remove, Approve and Apply access create the site writer row'),
-    @('Documents Security Administrator', 'prvCreateasx_operation', 'Global', 'Add, Re-point and Create library queue their work'),
-    @('Documents Security Administrator', 'prvWriteasx_library', 'Global', 'Suspend, Remove, Approve and Apply access update the library'),
-    @('Documents Security Administrator', 'prvWriteasx_site', 'Global', 'Suspend, Remove and Approve update the site'),
-    @('Documents Security Administrator', 'prvWriteasx_policy', 'Global', 'Save, Apply and Remove update the access policy'),
-    @('Documents Security Administrator', 'prvWriteasx_policyentry', 'Global', 'Apply and Remove update the team references'),
-    @('Documents Security Administrator', 'prvCreateSharePointDocumentLocation', 'Basic', 'Approve of an added library creates its Dataverse document location'),
-    @('Documents Security Administrator', 'prvAppendSharePointDocumentLocation', 'Basic', 'that location is linked to its SharePoint site'),
-    @('Documents Worker', 'prvWriteSharePointDocumentLocation', 'Global', 'Re-point updates the library document location chain, whoever created it'),
-    @('Documents Worker', 'prvAppendSharePointDocumentLocation', 'Global', 'Re-point can move a location under its SharePoint site'),
-    @('Documents Worker', 'prvWriteasx_operation', 'Global', 'every worker step saves its operation'),
-    @('Documents Worker', 'prvCreateasx_attempt', 'Global', 'every worker step records its attempts')
+    @('Document Management Security Administrator', 'prvDeletemlc_library', 'Global', 'Remove deletes a library nothing refers to'),
+    @('Document Management Security Administrator', 'prvDeletemlc_site', 'Global', 'Remove deletes a site nothing refers to'),
+    @('Document Management Security Administrator', 'prvWritemlc_operation', 'Global', 'Remove and Apply access with the inheritance acknowledgement cancel an idle access run; Approve, Next libraries and site identity upgrade save their probe'),
+    @('Document Management Security Administrator', 'prvCreatemlc_attempt', 'Global', 'Cancel releases an expired run claim and records it'),
+    @('Document Management Security Administrator', 'prvWritemlc_claim', 'Global', 'Suspend, Remove, Approve and Apply access save the site writer row'),
+    @('Document Management Security Administrator', 'prvCreatemlc_claim', 'Global', 'Suspend, Remove, Approve and Apply access create the site writer row'),
+    @('Document Management Security Administrator', 'prvCreatemlc_operation', 'Global', 'Add, Re-point and Create library queue their work'),
+    @('Document Management Security Administrator', 'prvWritemlc_library', 'Global', 'Suspend, Remove, Approve and Apply access update the library'),
+    @('Document Management Security Administrator', 'prvWritemlc_site', 'Global', 'Suspend, Remove and Approve update the site'),
+    @('Document Management Security Administrator', 'prvWritemlc_policy', 'Global', 'Save, Apply and Remove update the access policy'),
+    @('Document Management Security Administrator', 'prvWritemlc_policyentry', 'Global', 'Apply and Remove update the team references'),
+    @('Document Management Security Administrator', 'prvCreateSharePointDocumentLocation', 'Basic', 'Approve of an added library creates its Dataverse document location'),
+    @('Document Management Security Administrator', 'prvAppendSharePointDocumentLocation', 'Basic', 'that location is linked to its SharePoint site'),
+    @('Document Management Worker', 'prvWriteSharePointDocumentLocation', 'Global', 'Re-point updates the library document location chain, whoever created it'),
+    @('Document Management Worker', 'prvAppendSharePointDocumentLocation', 'Global', 'Re-point can move a location under its SharePoint site'),
+    @('Document Management Worker', 'prvWritemlc_operation', 'Global', 'every worker step saves its operation'),
+    @('Document Management Worker', 'prvCreatemlc_attempt', 'Global', 'every worker step records its attempts')
 )
 foreach ($need in $needs) {
     $roleFile = Join-Path $stage ('Roles/' + $need[0] + '.xml')
@@ -103,7 +103,7 @@ function Entry-Hash([IO.Compression.ZipArchiveEntry]$Entry) {
 }
 $packages = foreach ($type in @('Unmanaged','Managed')) {
     $suffix = if ($SigningMode -eq 'Development') { '_development' } else { '' }
-    $file = 'AscentixDocuments_' + $version + $suffix + '_' + $type.ToLowerInvariant() + '.zip'
+    $file = 'DocumentManagement_' + $version + $suffix + '_' + $type.ToLowerInvariant() + '.zip'
     $zipPath = Join-Path $output $file
     & pac solution pack --zipfile $zipPath --folder $stage --packagetype $type --errorlevel Warning | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "Solution packing failed: $type" }
@@ -115,7 +115,7 @@ $packages = foreach ($type in @('Unmanaged','Managed')) {
         $dlls = @($archive.Entries | Where-Object { $_.FullName -like '*.dll' })
         if ($dlls.Count -ne 1 -or (Entry-Hash $dlls[0]) -ne (Get-FileHash -LiteralPath $PluginAssemblyPath).Hash) { throw 'Packed plugin differs from supplied assembly.' }
         foreach ($name in $assets) {
-            [xml]$resource = Get-Content -LiteralPath (Join-Path $source "WebResources/asx_$name.data.xml") -Raw
+            [xml]$resource = Get-Content -LiteralPath (Join-Path $source "WebResources/mlc_$name.data.xml") -Raw
             $entry = $archive.GetEntry($resource.WebResource.FileName.TrimStart('/'))
             if ($null -eq $entry -or (Entry-Hash $entry) -ne (Get-FileHash -LiteralPath (Join-Path $productRoot "client/$name")).Hash) { throw "Packed web resource differs: $name" }
         }

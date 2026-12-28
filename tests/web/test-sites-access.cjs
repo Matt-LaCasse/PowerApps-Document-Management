@@ -15,9 +15,9 @@ const id = (n) => String(n).padStart(8, '0') + '-0000-0000-0000-000000000000';
 // Loads the page the way the app does: the shell, then this tab's script, on the access tab.
 function boot(xrm, { timers, uuid, refreshCatalog = async () => {}, link = null }) {
   const document = createDocument(html);
-  const session = new Map([['asxd.launched', '1']]);
+  const session = new Map([['mlcd.launched', '1']]);
   // A deep link another page stored before navigating here.
-  if (link) session.set('asxd.deeplink', JSON.stringify(link));
+  if (link) session.set('mlcd.deeplink', JSON.stringify(link));
   const window = {
     parent: { Xrm: xrm },
     location: { search: '?data=access-' + BUILD, hash: '' },
@@ -26,7 +26,7 @@ function boot(xrm, { timers, uuid, refreshCatalog = async () => {}, link = null 
       setItem: (k, v) => session.set(k, v),
       removeItem: (k) => session.delete(k),
     },
-    AsxdAdmin: { refreshCatalog },
+    MlcdAdmin: { refreshCatalog },
   };
   const context = vm.createContext({
     window,
@@ -61,17 +61,17 @@ function boot(xrm, { timers, uuid, refreshCatalog = async () => {}, link = null 
 const refused = (message) => ({ ok: false, json: async () => ({ error: { message } }) });
 
 const site = {
-    asx_siteid: id(1),
-    asx_name: 'Delivery',
-    asx_approved: true,
-    _asx_nativeid_value: id(2),
+    mlc_siteid: id(1),
+    mlc_name: 'Example',
+    mlc_approved: true,
+    _mlc_nativeid_value: id(2),
   },
   lib = {
-    asx_libraryid: id(3),
-    asx_name: 'General',
-    _asx_siteid_value: id(1),
-    asx_approved: true,
-    asx_policyapplied: true,
+    mlc_libraryid: id(3),
+    mlc_name: 'General',
+    _mlc_siteid_value: id(1),
+    mlc_approved: true,
+    mlc_policyapplied: true,
   };
 // The refusal RemoveLibrary answers with, or null to remove.
 let removalRefusal = null;
@@ -82,7 +82,7 @@ const libraryQueries = [],
   nativeQueries = [],
   navigations = [];
 // The SharePoint sites Dataverse document management has.
-let nativeSites = [{ sharepointsiteid: id(2), name: 'Delivery' }];
+let nativeSites = [{ sharepointsiteid: id(2), name: 'Example' }];
 const requests = [],
   // The API each request went to, in the same order as requests.
   apis = [],
@@ -130,11 +130,11 @@ const teams = [
   },
 ];
 const lib2 = {
-  asx_libraryid: id(13),
-  asx_name: 'Contracts',
-  _asx_siteid_value: id(1),
-  asx_approved: true,
-  asx_policyapplied: true,
+  mlc_libraryid: id(13),
+  mlc_name: 'Contracts',
+  _mlc_siteid_value: id(1),
+  mlc_approved: true,
+  mlc_policyapplied: true,
 };
 // The libraries the site's library list answers with, the destinations, revisions and templates
 // that say which templates use them, and the Monitor problem summary.
@@ -181,34 +181,34 @@ const xrm = {
   },
   WebApi: {
     retrieveMultipleRecords: async (table, options, size) => {
-      if (table === 'asx_library' && options.includes('$select=_asx_siteid_value'))
+      if (table === 'mlc_library' && options.includes('$select=_mlc_siteid_value'))
         countSizes.push(size);
       if (table === 'team') teamQueries.push(options);
-      if (table === 'asx_library') libraryQueries.push(options);
-      if (table === 'asx_site') siteQueries.push(options);
+      if (table === 'mlc_library') libraryQueries.push(options);
+      if (table === 'mlc_site') siteQueries.push(options);
       if (table === 'sharepointsite') nativeQueries.push(options);
-      if (table === 'asx_library' && options.includes('$select=_asx_siteid_value'))
+      if (table === 'mlc_library' && options.includes('$select=_mlc_siteid_value'))
         return { entities: [lib, lib2] };
-      if (table === 'asx_library' && options.includes('_asx_siteid_value eq'))
+      if (table === 'mlc_library' && options.includes('_mlc_siteid_value eq'))
         return { entities: listedLibraries };
-      if (table === 'asx_destination')
+      if (table === 'mlc_destination')
         return {
-          entities: destinations.filter((d) => options.includes(d._asx_libraryid_value)),
+          entities: destinations.filter((d) => options.includes(d._mlc_libraryid_value)),
         };
-      if (table === 'asx_revision')
-        return { entities: revisions.filter((r) => options.includes(r.asx_revisionid)) };
-      if (table === 'asx_template') return { entities: templateRows };
-      if (table === 'asx_library' && /asx_listid eq/.test(options))
+      if (table === 'mlc_revision')
+        return { entities: revisions.filter((r) => options.includes(r.mlc_revisionid)) };
+      if (table === 'mlc_template') return { entities: templateRows };
+      if (table === 'mlc_library' && /mlc_listid eq/.test(options))
         return {
           entities: registeredLists
-            .filter((v) => options.toLowerCase().includes("asx_listid eq '" + v.toLowerCase()))
-            .map((v) => ({ asx_listid: v })),
+            .filter((v) => options.toLowerCase().includes("mlc_listid eq '" + v.toLowerCase()))
+            .map((v) => ({ mlc_listid: v })),
         };
       return {
         entities:
-          table === 'asx_site'
+          table === 'mlc_site'
             ? [site]
-            : table === 'asx_library'
+            : table === 'mlc_library'
               ? [lib]
               : table === 'team'
                 ? teams
@@ -219,11 +219,11 @@ const xrm = {
     },
     retrieveRecord: async (table, key) =>
       (table === 'team' && teamReadIds.push(key) && false) ||
-      (table === 'asx_library'
+      (table === 'mlc_library'
         ? key === id(13)
           ? lib2
           : lib
-        : table === 'asx_site'
+        : table === 'mlc_site'
           ? site
           : { name: 'Operations' }),
     online: {
@@ -328,7 +328,7 @@ const page = boot(xrm, {
 const { document, window, nodes, press, confirmIn, menuItem } = page;
 // Makes the page track a setup the way a reload finds one; trackOperation reads it at once.
 async function trackSetup(key, name) {
-  await window.AsxdSites.trackOperation(key, name, 'LibrarySetup');
+  await window.MlcdSites.trackOperation(key, name, 'LibrarySetup');
   await document.settle();
 }
 // A click that takes focus first, as it does in a browser (the fake DOM's click() does not).
@@ -362,7 +362,7 @@ const stage = (team, access) => {
 };
 (async () => {
   await document.fire('DOMContentLoaded');
-  assert.equal(nodes['ad-site-title'].textContent, 'Delivery');
+  assert.equal(nodes['ad-site-title'].textContent, 'Example');
   await pressFocused(libraryButton('General'));
   // The site header links to Monitor with the problem count, read once at load.
   const problemPill = nodes['ad-site-problems'].querySelector('.problem-pill');
@@ -503,11 +503,11 @@ const stage = (team, access) => {
   // Add site: pick a SharePoint site in the combobox, then add and check it.
   await press(nodes['ad-add-site']);
   await press(nodes['ad-native-list'].querySelectorAll('[role=option]')[0]);
-  assert.equal(nodes['ad-native-search'].value, 'Delivery');
+  assert.equal(nodes['ad-native-search'].value, 'Example');
   await pressFocused(nodes['ad-validate']);
   assert(document.activeElement === nodes['ad-add-site'], 'Add site returns focus to ＋ Add');
   assert.equal(requests.find((r) => r.Command === 'AddSite').NativeSiteId, id(2));
-  assert.equal(requests.find((r) => r.Command === 'AddSite').Name, 'Delivery');
+  assert.equal(requests.find((r) => r.Command === 'AddSite').Name, 'Example');
   await timers.shift()();
   assert.match(nodes['ad-provision-progress'].textContent, /Finishing setup/);
   const verifiedBox = nodes['ad-provision-progress'].children[0];
@@ -568,7 +568,7 @@ const stage = (team, access) => {
   assert.equal(created.SiteId, id(1));
   assert.equal(created.Entries[0].Access, 'Contribute');
   assert.equal(nodes['fb-access'].textContent, 'Creating Projects.');
-  await window.AsxdSites.selectLibrary(id(3));
+  await window.MlcdSites.selectLibrary(id(3));
   assert.equal(nodes['ad-library-title'].textContent, 'General');
   // A library already in Documents is not offered again, also after a rename in SharePoint:
   // it is matched by list ID, not by title. A removed one (no active row) is still offered.
@@ -586,7 +586,7 @@ const stage = (team, access) => {
     [...nodes['ad-existing-choices'].children].map((c) => c.textContent),
     ['Add Archive', 'Add Removed earlier'],
   );
-  assert.match(libraryQueries.at(-1), /statecode eq 0 and \(asx_listid eq '00000008-.*' or /);
+  assert.match(libraryQueries.at(-1), /statecode eq 0 and \(mlc_listid eq '00000008-.*' or /);
   await pressFocused(nodes['ad-existing-choices'].children[0]);
   assert(
     document.activeElement === nodes['ad-existing'],
@@ -596,25 +596,25 @@ const stage = (team, access) => {
   assert.equal(existing.ListId, id(8));
   assert.equal(existing.NativeParentId, undefined, 'Native navigation is automatic');
   assert(!requests.some((r) => r.Command === 'RegisterTeam'), 'No manual team mapping step');
-  lib.asx_policyapplied = false;
-  await window.AsxdSites.selectLibrary(id(3));
+  lib.mlc_policyapplied = false;
+  await window.MlcdSites.selectLibrary(id(3));
   assert.equal(
     nodes['ad-library-status'].hidden,
     true,
     'An approved library needs no attention before its access is applied',
   );
   assert.doesNotMatch(accessOf('General'), /Needs attention/);
-  lib.asx_policyapplied = true;
-  lib.asx_approved = false;
-  await window.AsxdSites.selectLibrary(id(3));
+  lib.mlc_policyapplied = true;
+  lib.mlc_approved = false;
+  await window.MlcdSites.selectLibrary(id(3));
   assert.equal(nodes['ad-library-status'].hidden, false);
   assert.equal(nodes['ad-library-status'].textContent, 'Needs attention');
   assert.equal(accessOf('General'), 'Needs attention');
-  lib.asx_approved = true;
+  lib.mlc_approved = true;
   // Consent: a team whose group reaches more people is applied only after the admin confirms
   // the warning shown in the page.
   policy = { Status: 'Applied', RowVersion: '20', Policy: { Desired: [], Applied: [] } };
-  await window.AsxdSites.selectLibrary(id(13));
+  await window.MlcdSites.selectLibrary(id(13));
   assert.equal(nodes['ad-library-title'].textContent, 'Contracts');
   stage(id(11), 'Read');
   const applies = () => requests.filter((r) => r.Command === 'ApplyPolicy').length;
@@ -714,10 +714,10 @@ const stage = (team, access) => {
     RunNotice: inheritsAgain,
   };
   // A library not opened before, so its policy is read fresh.
-  lib2.asx_libraryid = id(19);
-  lib2.asx_name = 'Reset';
-  lib2.asx_policyapplied = false;
-  await window.AsxdSites.selectLibrary(id(13));
+  lib2.mlc_libraryid = id(19);
+  lib2.mlc_name = 'Reset';
+  lib2.mlc_policyapplied = false;
+  await window.MlcdSites.selectLibrary(id(13));
   assert.equal(nodes['ad-run-status'].textContent, inheritsAgain);
   assert.equal(nodes['ad-run-status'].className, 'ad-issue');
   assert.equal(accessOf('Reset'), 'Needs attention');
@@ -726,7 +726,7 @@ const stage = (team, access) => {
   assert.equal(nodes['ad-run-cancel'].disabled, false);
   assert.equal(nodes['ad-apply'].disabled, false, 'Apply access is offered for the reset library');
   assert.equal(nodes['ad-apply'].textContent, 'Stop inheritance and apply');
-  lib2.asx_policyapplied = true;
+  lib2.mlc_policyapplied = true;
   const beforeReapply = applies();
   await press(nodes['ad-apply']);
   assert.equal(applies(), beforeReapply, 'Nothing is applied before the admin confirms');
@@ -761,7 +761,7 @@ const stage = (team, access) => {
     Key: 'catalogprobe:test',
     Observation: {
       Changes: [
-        'https://example.sharepoint.com/sites/proto/General → https://example.sharepoint.com/sites/proto/<b>Shared</b>',
+        'https://example.sharepoint.com/sites/sales/General → https://example.sharepoint.com/sites/sales/<b>Shared</b>',
       ],
     },
   };
@@ -770,13 +770,13 @@ const stage = (team, access) => {
   assert.equal(nodes['ad-changes'].hidden, false);
   assert.equal(
     nodes['ad-changes'].children[0].textContent,
-    'https://example.sharepoint.com/sites/proto/General → https://example.sharepoint.com/sites/proto/<b>Shared</b>',
+    'https://example.sharepoint.com/sites/sales/General → https://example.sharepoint.com/sites/sales/<b>Shared</b>',
     'Changes are text, never markup',
   );
   // A library that no longer exists is reported on its card.
   await nodes['ad-site-menu'].onclick();
   await press(menuItem('ad-site-menu-list', 'Re-point site'));
-  assert.match(document.activeElement.textContent, /Re-point Delivery: .*SharePoint site record/);
+  assert.match(document.activeElement.textContent, /Re-point Example: .*SharePoint site record/);
   await press(confirmIn(nodes['ad-site-header'], 'Re-point'));
   assert.equal(requests.at(-1).Command, 'RepointSite');
   assert.equal(requests.at(-1).CatalogId, id(1));
@@ -847,9 +847,9 @@ const stage = (team, access) => {
       RunNotice: 'SharePoint refused the write (HTTP 403).',
     };
     policy = stuck;
-    lib2.asx_libraryid = id(20);
-    lib2.asx_name = 'Stuck';
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_libraryid = id(20);
+    lib2.mlc_name = 'Stuck';
+    await window.MlcdSites.selectLibrary(id(13));
     assert.equal(nodes['ad-run-status'].textContent, 'SharePoint refused the write (HTTP 403).');
     assert.equal(nodes['ad-run-status'].className, 'ad-issue');
     assert.equal(accessOf('Stuck'), 'Needs attention');
@@ -861,7 +861,7 @@ const stage = (team, access) => {
       LibraryId: id(20),
       OperationKey: 'policywork:stuck',
     });
-    assert.equal(apis.at(-1), 'asx_SecurityAdmin');
+    assert.equal(apis.at(-1), 'mlc_SecurityAdmin');
     assert.equal(nodes['ad-run-status'].textContent, 'Applying access and syncing members…');
     assert.equal(accessOf('Stuck'), 'Applying access…');
     assert.equal(nodes['ad-run-actions'].hidden, true);
@@ -916,8 +916,8 @@ const stage = (team, access) => {
     assert.equal(replaced.at(-1).Entries[0].Access, 'Contribute');
     // A change waiting behind a stopped run: the status is the run's notice, with no tail.
     policy = { ...stuck, Policy: { ...stuck.Policy, ApplyPending: true } };
-    lib2.asx_libraryid = id(21); // a library not loaded yet, so its access is read
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_libraryid = id(21); // a library not loaded yet, so its access is read
+    await window.MlcdSites.selectLibrary(id(13));
     assert.equal(nodes['ad-run-status'].textContent, 'SharePoint refused the write (HTTP 403).');
     assert.equal(nodes['ad-run-status'].className, 'ad-issue');
     assert.equal(accessOf('Stuck'), 'Needs attention');
@@ -933,8 +933,8 @@ const stage = (team, access) => {
         Notices: ["Team 'Big' has more people than one access run can store."],
       },
     };
-    lib2.asx_libraryid = id(22);
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_libraryid = id(22);
+    await window.MlcdSites.selectLibrary(id(13));
     assert.match(
       nodes['ad-run-status'].textContent,
       /^Needs attention: access is applied, but team membership was not synced. People removed from a team keep access, and people added get none/,
@@ -943,14 +943,14 @@ const stage = (team, access) => {
     assert.equal(accessOf('Stuck'), 'Needs attention');
     assert.doesNotMatch(nodes['ad-run-status'].textContent, /confirmed/);
     policy = { ...policy, Policy: { ...policy.Policy, MembershipIncomplete: false, Notices: [] } };
-    lib2.asx_libraryid = id(23);
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_libraryid = id(23);
+    await window.MlcdSites.selectLibrary(id(13));
     assert.equal(nodes['ad-run-status'].textContent, 'Access and team membership confirmed.');
     // The header follows the policy and its run, never the flag the library list was read
     // with: here the list still says access is pending while the policy is Applied.
-    lib2.asx_policyapplied = false;
-    lib2.asx_libraryid = id(24);
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_policyapplied = false;
+    lib2.mlc_libraryid = id(24);
+    await window.MlcdSites.selectLibrary(id(13));
     assert.equal(nodes['ad-run-status'].textContent, 'Access and team membership confirmed.');
     assert.equal(accessOf('Stuck'), 'Access applied');
     // A run that is queued or running.
@@ -960,9 +960,9 @@ const stage = (team, access) => {
       Policy: { Desired: stuck.Policy.Desired, Applied: [], OperationKey: 'policywork:new' },
       RunStatus: 'Pending',
     };
-    lib2.asx_policyapplied = true;
-    lib2.asx_libraryid = id(25);
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_policyapplied = true;
+    lib2.mlc_libraryid = id(25);
+    await window.MlcdSites.selectLibrary(id(13));
     assert.equal(accessOf('Stuck'), 'Applying access…');
     // It applies: the next poll shows it, with no reload.
     policy = {
@@ -975,15 +975,15 @@ const stage = (team, access) => {
     assert.equal(accessOf('Stuck'), 'Access applied');
     // Access never applied.
     policy = { Status: 'Missing', RowVersion: '', Policy: null };
-    lib2.asx_policyapplied = false;
-    lib2.asx_libraryid = id(26);
-    await window.AsxdSites.selectLibrary(id(13));
+    lib2.mlc_policyapplied = false;
+    lib2.mlc_libraryid = id(26);
+    await window.MlcdSites.selectLibrary(id(13));
     assert.equal(accessOf('Stuck'), 'Access setup pending');
-    lib2.asx_policyapplied = true;
+    lib2.mlc_policyapplied = true;
   }
   {
     // A library setup that needs attention offers Retry and Cancel through the catalog API, so
-    // a Documents Security Administrator needs no Operator role.
+    // a Document Management Security Administrator needs no Operator role.
     nodes['ad-create'].onclick();
     nodes['ad-library-name'].value = 'Stalled';
     nodes['ad-initial-team'].value = '';
@@ -1007,7 +1007,7 @@ const stage = (team, access) => {
       'The library create may have reached SharePoint and its answer was lost. Recover it with the original create response from the flow run, or Cancel the setup.';
     await press(named('Retry'));
     assert.deepEqual(requests.at(-1), { Command: 'RetrySetup', Key: 'librarycreate:test' });
-    assert.equal(apis.at(-1), 'asx_CatalogAdmin');
+    assert.equal(apis.at(-1), 'mlc_CatalogAdmin');
     // A card in the drawer reports in the drawer's footer, which a full-width drawer keeps in
     // view; the line under the page header does not get it.
     assert.equal(nodes['fb-access-library'].textContent, retrySetupRefusal);
@@ -1017,7 +1017,7 @@ const stage = (team, access) => {
     assert.notEqual(nodes['fb-access'].textContent, retrySetupRefusal);
     retrySetupRefusal = null;
     await press(named('Retry'));
-    assert.equal(apis.at(-1), 'asx_CatalogAdmin');
+    assert.equal(apis.at(-1), 'mlc_CatalogAdmin');
     assert.equal(nodes['fb-access-library'].textContent, 'Setup queued again.');
     await timers.shift()();
     await press(named('Cancel setup'));
@@ -1032,14 +1032,14 @@ const stage = (team, access) => {
     );
     await press(confirmIn(area, 'Cancel setup'));
     assert.deepEqual(requests.at(-1), { Command: 'CancelSetup', Key: 'librarycreate:test' });
-    assert.equal(apis.at(-1), 'asx_CatalogAdmin');
+    assert.equal(apis.at(-1), 'mlc_CatalogAdmin');
     assert.doesNotMatch(area.textContent, /Stalled/, 'A cancelled setup leaves the list');
     assert.match(nodes['ad-changes'].textContent, /Nothing in SharePoint was deleted/);
     assert.equal(nodes['ad-drawer'].hidden, true, 'The drawer of a cancelled setup closes');
     assert.equal(nodes['fb-access'].textContent, 'The setup of Stalled was cancelled.');
     assert(
-      apis.every((a, i) => a !== 'asx_ManageWork' || requests[i].Command === 'Summary'),
-      'Sites calls asx_ManageWork only for the header problem count',
+      apis.every((a, i) => a !== 'mlc_ManageWork' || requests[i].Command === 'Summary'),
+      'Sites calls mlc_ManageWork only for the header problem count',
     );
     delete inspectByKey['librarycreate:test'];
   }
@@ -1079,7 +1079,7 @@ const stage = (team, access) => {
       checks = [],
       // Active catalog rows; a removed or deleted one is not here.
       active = new Set([id(1), id(3)]),
-      moved = { ...site, asx_url: 'https://example.sharepoint.com/sites/moved' };
+      moved = { ...site, mlc_url: 'https://example.sharepoint.com/sites/moved' };
     let release,
       inspecting = false;
     const gate = new Promise((resolve) => (release = resolve));
@@ -1100,46 +1100,46 @@ const stage = (team, access) => {
       Navigation: xrm.Navigation,
       WebApi: {
         retrieveMultipleRecords: async (table, options) => {
-          if (table === 'asx_operation') {
+          if (table === 'mlc_operation') {
             activity.push(options);
             return {
               entities: [
                 {
-                  asx_workkey: 'catalogprobe:repoint:old',
-                  asx_workkind: 'Repoint',
-                  asx_displayname: 'General',
-                  asx_siteurl: 'https://example.sharepoint.com/sites/moved',
-                  asx_status: 'Blocked',
+                  mlc_workkey: 'catalogprobe:repoint:old',
+                  mlc_workkind: 'Repoint',
+                  mlc_displayname: 'General',
+                  mlc_siteurl: 'https://example.sharepoint.com/sites/moved',
+                  mlc_status: 'Blocked',
                 },
                 {
-                  asx_workkey: 'catalogprobe:repoint:removed',
-                  asx_workkind: 'Repoint',
-                  asx_displayname: 'AcceptC Chrome 1',
-                  asx_siteurl: 'https://example.sharepoint.com/sites/moved',
-                  asx_status: 'Blocked',
+                  mlc_workkey: 'catalogprobe:repoint:removed',
+                  mlc_workkind: 'Repoint',
+                  mlc_displayname: 'AcceptC Chrome 1',
+                  mlc_siteurl: 'https://example.sharepoint.com/sites/moved',
+                  mlc_status: 'Blocked',
                 },
                 {
-                  asx_workkey: 'librarycreate:deleted',
-                  asx_workkind: 'LibrarySetup',
-                  asx_displayname: 'Deleted later',
-                  asx_siteurl: 'https://example.sharepoint.com/sites/moved',
-                  asx_status: 'RecoveryRequired',
+                  mlc_workkey: 'librarycreate:deleted',
+                  mlc_workkind: 'LibrarySetup',
+                  mlc_displayname: 'Deleted later',
+                  mlc_siteurl: 'https://example.sharepoint.com/sites/moved',
+                  mlc_status: 'RecoveryRequired',
                 },
               ],
             };
           }
-          const by = /(asx_libraryid|asx_siteid) eq ([0-9a-f-]{36})/.exec(options);
+          const by = /(mlc_libraryid|mlc_siteid) eq ([0-9a-f-]{36})/.exec(options);
           if (by) {
             checks.push(options);
             return {
               entities: active.has(by[2]) && /statecode eq 0/.test(options) ? [{}] : [],
             };
           }
-          if (table === 'asx_library') lists.push(options);
+          if (table === 'mlc_library') lists.push(options);
           // The list reads answer as they did before the Remove, like a read that does not
           // reflect it yet.
           return {
-            entities: table === 'asx_site' ? [moved] : table === 'asx_library' ? [lib] : [],
+            entities: table === 'mlc_site' ? [moved] : table === 'mlc_library' ? [lib] : [],
           };
         },
         retrieveRecord: xrm.WebApi.retrieveRecord,
@@ -1190,7 +1190,7 @@ const stage = (team, access) => {
     assert.match(card.textContent, /Loading…/);
     release();
     await reloaded.document.settle();
-    assert.match(activity[0], /asx_workkind eq 'Repoint'/);
+    assert.match(activity[0], /mlc_workkind eq 'Repoint'/);
     // Read at once after the load, not at the first poll. The re-point of General is a library
     // card: its row needs attention, and its drawer shows the card.
     assert.doesNotMatch(card.textContent, /Loading…/);
@@ -1202,8 +1202,8 @@ const stage = (team, access) => {
     await reloaded.press(generalRow().querySelector('.library-name'));
     const drawerCards = fresh['ad-drawer-progress'];
     assert.match(drawerCards.textContent, /General.*no longer exists on the site/);
-    assert(checks.some((c) => c.includes('asx_libraryid eq ' + id(30))));
-    assert(checks.some((c) => c.includes('asx_libraryid eq ' + id(32))));
+    assert(checks.some((c) => c.includes('mlc_libraryid eq ' + id(30))));
+    assert(checks.some((c) => c.includes('mlc_libraryid eq ' + id(32))));
     await later.shift()();
     assert.doesNotMatch(
       card.textContent + drawerCards.textContent,
@@ -1248,7 +1248,7 @@ const stage = (team, access) => {
     );
     assert.equal(fresh['ad-site-cards'].hidden, true);
     // A link to it does not bring it back.
-    await reloaded.window.AsxdSites.selectLibrary(id(3));
+    await reloaded.window.MlcdSites.selectLibrary(id(3));
     assert.match(fresh['fb-access'].textContent, /This library was removed from Documents/);
     assert.deepEqual(listed(), []);
     // Remove site, now that it has no libraries: the site leaves the list the same way.
@@ -1305,9 +1305,9 @@ const stage = (team, access) => {
       WebApi: {
         retrieveMultipleRecords: async (table) => ({
           entities:
-            table === 'asx_site'
+            table === 'mlc_site'
               ? [site]
-              : table === 'asx_library'
+              : table === 'mlc_library'
                 ? [lib]
                 : table === 'team'
                   ? [teams[0]]
@@ -1389,9 +1389,9 @@ const stage = (team, access) => {
       Applied: [{ TeamId: id(4), Access: 'Read' }],
     },
   };
-  lib2.asx_libraryid = id(50);
-  lib2.asx_name = 'General';
-  await window.AsxdSites.selectLibrary(id(13));
+  lib2.mlc_libraryid = id(50);
+  lib2.mlc_name = 'General';
+  await window.MlcdSites.selectLibrary(id(13));
   {
     // F-14: a refusal shows the server's sentence, not a raw body, at the form that failed.
     removalRefusal = 'Remove is refused: templates use this library: Account onboarding.';
@@ -1503,7 +1503,7 @@ const stage = (team, access) => {
     assert.match(nativeQueries.at(-1), /contains\(name,'Deliv'\)/);
     assert.equal(
       nodes['ad-native-list'].querySelectorAll('[role=option]')[0].textContent,
-      'Delivery',
+      'Example',
     );
     // No SharePoint sites in Dataverse: the empty result says how to set one up.
     nativeSites = [];
@@ -1529,7 +1529,7 @@ const stage = (team, access) => {
           {
             ListId: id(30),
             Title: 'Projects',
-            Url: '/sites/delivery/Projects',
+            Url: '/sites/projects/Projects',
             CreatedUtc: '2026-10-06T17:41:02Z',
             IsLibrary: true,
             TitleMatches: true,
@@ -1548,7 +1548,7 @@ const stage = (team, access) => {
     );
     assert.match(
       card.visibleText,
-      /SharePoint has a library Projects at \/sites\/delivery\/Projects, created .*\. It matches this request\./,
+      /SharePoint has a library Projects at \/sites\/projects\/Projects, created .*\. It matches this request\./,
     );
     [...card.querySelectorAll('button')]
       .find((b) => b.textContent === 'Use the library that was created')
@@ -1557,7 +1557,7 @@ const stage = (team, access) => {
     assert.deepEqual(
       [apis.at(-1), requests.at(-1)],
       [
-        'asx_CatalogAdmin',
+        'mlc_CatalogAdmin',
         {
           Command: 'ResolveSetup',
           Key: 'librarycreate:lost',
@@ -1573,7 +1573,7 @@ const stage = (team, access) => {
     );
     [...card.querySelectorAll('button')].find((b) => b.textContent === 'Check again').click();
     await document.settle();
-    assert.deepEqual([apis.at(-1), requests.at(-1).Command], ['asx_CatalogAdmin', 'RecheckSetup']);
+    assert.deepEqual([apis.at(-1), requests.at(-1).Command], ['mlc_CatalogAdmin', 'RecheckSetup']);
     assert.equal(nodes['fb-access-library'].textContent, 'Checking SharePoint again.');
     // Another blocked setup links to Monitor instead of "Open Administration".
     inspectByKey['librarycreate:blocked'] = {
@@ -1596,7 +1596,7 @@ const stage = (team, access) => {
   }
   {
     // A deleted team whose access is already removed is cleared on the next policy read.
-    await window.AsxdSites.selectLibrary(id(13));
+    await window.MlcdSites.selectLibrary(id(13));
     policy = {
       Status: 'Applied',
       RowVersion: '20',
@@ -1654,12 +1654,12 @@ const stage = (team, access) => {
     assert(labels.includes('Operations'));
   }
   // The blocks below run on a site with two libraries: General, and Contracts.
-  lib2.asx_libraryid = id(13);
-  lib2.asx_name = 'Contracts';
+  lib2.mlc_libraryid = id(13);
+  lib2.mlc_name = 'Contracts';
   {
     // Rail: each site with its library count; "＋ Add" opens Add site.
     const rows = nodes['ad-sites'].querySelectorAll('.ad-site');
-    assert.equal(rows[0].querySelector('strong').textContent, 'Delivery');
+    assert.equal(rows[0].querySelector('strong').textContent, 'Example');
     assert.equal(rows[0].querySelector('.sub').textContent, '2 libraries');
     assert.equal(rows[0].getAttribute('aria-current'), 'true');
     // The counts come from all active libraries, read 5,000 at a time as other full reads are.
@@ -1670,19 +1670,19 @@ const stage = (team, access) => {
     // Libraries table: Used by follows the server's in-use rule (a Draft revision, or the
     // template's published one); Teams counts the listed teams; Access is a dot and a label.
     destinations = [
-      { _asx_libraryid_value: lib.asx_libraryid, _asx_revisionid_value: 'rev-pub' },
-      { _asx_libraryid_value: lib.asx_libraryid, _asx_revisionid_value: 'rev-old' },
-      { _asx_libraryid_value: lib.asx_libraryid, _asx_revisionid_value: 'rev-draft' },
+      { _mlc_libraryid_value: lib.mlc_libraryid, _mlc_revisionid_value: 'rev-pub' },
+      { _mlc_libraryid_value: lib.mlc_libraryid, _mlc_revisionid_value: 'rev-old' },
+      { _mlc_libraryid_value: lib.mlc_libraryid, _mlc_revisionid_value: 'rev-draft' },
     ];
     revisions = [
-      { asx_revisionid: 'rev-pub', asx_status: 'Published', _asx_templateid_value: 'tpl-1' },
-      { asx_revisionid: 'rev-old', asx_status: 'Published', _asx_templateid_value: 'tpl-2' },
-      { asx_revisionid: 'rev-draft', asx_status: 'Draft', _asx_templateid_value: 'tpl-3' },
+      { mlc_revisionid: 'rev-pub', mlc_status: 'Published', _mlc_templateid_value: 'tpl-1' },
+      { mlc_revisionid: 'rev-old', mlc_status: 'Published', _mlc_templateid_value: 'tpl-2' },
+      { mlc_revisionid: 'rev-draft', mlc_status: 'Draft', _mlc_templateid_value: 'tpl-3' },
     ];
     templateRows = [
-      { asx_templateid: 'tpl-1', _asx_publishedrevisionid_value: 'rev-pub' },
-      { asx_templateid: 'tpl-2', _asx_publishedrevisionid_value: 'rev-newer' },
-      { asx_templateid: 'tpl-3', _asx_publishedrevisionid_value: null },
+      { mlc_templateid: 'tpl-1', _mlc_publishedrevisionid_value: 'rev-pub' },
+      { mlc_templateid: 'tpl-2', _mlc_publishedrevisionid_value: 'rev-newer' },
+      { mlc_templateid: 'tpl-3', _mlc_publishedrevisionid_value: null },
     ];
     policy = {
       Status: 'Applied',
@@ -1744,11 +1744,11 @@ const stage = (team, access) => {
     await document.settle();
     assert.equal(nodes['ad-drawer'].hidden, false);
     assert.equal(nodes['ad-drawer'].querySelector('.confirm'), null);
-    window.AsxdSites.redraw();
+    window.MlcdSites.redraw();
     nodes['ad-library-title'].focus();
     nodes['ad-library-title'].key('Escape');
     assert.equal(nodes['ad-drawer'].hidden, true);
-    assert.equal(document.activeElement.dataset.focusKey, 'library:' + lib.asx_libraryid);
+    assert.equal(document.activeElement.dataset.focusKey, 'library:' + lib.mlc_libraryid);
   }
   {
     // A library being set up: a four-segment bar under its name, its stage in Access, and its
@@ -1770,7 +1770,7 @@ const stage = (team, access) => {
     inspectByKey['librarycreate:board'] = {
       Key: 'librarycreate:board',
       Status: 'Ready',
-      CatalogId: lib2.asx_libraryid,
+      CatalogId: lib2.mlc_libraryid,
     };
     await timers.shift()();
     assert.equal(
@@ -1789,11 +1789,11 @@ const stage = (team, access) => {
     // Opening a site reads each library's access four at a time, and reads no team by ID and
     // refreshes no catalog: the drawer does that for the library it opens.
     const extra = [60, 61, 62, 63].map((n) => ({
-      asx_libraryid: id(n),
-      asx_name: 'Extra ' + n,
-      _asx_siteid_value: id(1),
-      asx_approved: true,
-      asx_policyapplied: true,
+      mlc_libraryid: id(n),
+      mlc_name: 'Extra ' + n,
+      _mlc_siteid_value: id(1),
+      mlc_approved: true,
+      mlc_policyapplied: true,
     }));
     listedLibraries = [lib, lib2, ...extra];
     policy = {
@@ -1842,17 +1842,17 @@ const stage = (team, access) => {
     // A link to a library on another site opens that site and the library's drawer, without
     // opening the first site on the way.
     const other = {
-        asx_siteid: id(70),
-        asx_name: 'Archive site',
-        asx_approved: true,
-        _asx_nativeid_value: id(2),
+        mlc_siteid: id(70),
+        mlc_name: 'Archive site',
+        mlc_approved: true,
+        _mlc_nativeid_value: id(2),
       },
       archived = {
-        asx_libraryid: id(71),
-        asx_name: 'Old papers',
-        _asx_siteid_value: id(70),
-        asx_approved: true,
-        asx_policyapplied: true,
+        mlc_libraryid: id(71),
+        mlc_name: 'Old papers',
+        _mlc_siteid_value: id(70),
+        mlc_approved: true,
+        mlc_policyapplied: true,
         statecode: 0,
       },
       reads = [];
@@ -1864,15 +1864,15 @@ const stage = (team, access) => {
           reads.push(table + options);
           return {
             entities:
-              table === 'asx_site'
+              table === 'mlc_site'
                 ? [site, other]
-                : table === 'asx_library' && options.includes('_asx_siteid_value eq ' + id(70))
+                : table === 'mlc_library' && options.includes('_mlc_siteid_value eq ' + id(70))
                   ? [archived]
                   : [],
           };
         },
         retrieveRecord: async (table) =>
-          table === 'asx_library' ? archived : table === 'asx_site' ? other : { name: 'Team' },
+          table === 'mlc_library' ? archived : table === 'mlc_site' ? other : { name: 'Team' },
         online: {
           execute: async (req) => ({
             ok: true,
@@ -1897,7 +1897,7 @@ const stage = (team, access) => {
     assert.equal(linked.nodes['ad-library-title'].textContent, 'Old papers');
     assert.equal(linked.nodes['ad-drawer'].hidden, false);
     assert(
-      !reads.some((r) => r.includes('_asx_siteid_value eq ' + id(1))),
+      !reads.some((r) => r.includes('_mlc_siteid_value eq ' + id(1))),
       'The first site is not opened on the way',
     );
   }
@@ -1906,18 +1906,18 @@ const stage = (team, access) => {
     // Check again finds it Valid (validationstatus 4); its libraries stay as they are. A Valid
     // site looks as it always has.
     const heldSite = {
-        asx_siteid: id(80),
-        asx_name: 'Awaiting',
-        asx_approved: true,
-        asx_url: 'https://example.sharepoint.com/sites/awaiting',
-        _asx_nativeid_value: id(81),
+        mlc_siteid: id(80),
+        mlc_name: 'Awaiting',
+        mlc_approved: true,
+        mlc_url: 'https://example.sharepoint.com/sites/awaiting',
+        _mlc_nativeid_value: id(81),
       },
       validSite = {
-        asx_siteid: id(82),
-        asx_name: 'Validated',
-        asx_approved: true,
-        asx_url: 'https://example.sharepoint.com/sites/validated',
-        _asx_nativeid_value: id(83),
+        mlc_siteid: id(82),
+        mlc_name: 'Validated',
+        mlc_approved: true,
+        mlc_url: 'https://example.sharepoint.com/sites/validated',
+        _mlc_nativeid_value: id(83),
       },
       status = new Map([
         [id(81), 2],
@@ -1940,7 +1940,7 @@ const stage = (team, access) => {
             nativeReads.push(options);
             return { entities: [...status.keys()].filter((k) => options.includes(k)).map(native) };
           }
-          return { entities: table === 'asx_site' ? [heldSite, validSite] : [] };
+          return { entities: table === 'mlc_site' ? [heldSite, validSite] : [] };
         },
         retrieveRecord: async (table, key) => {
           if (table === 'sharepointsite') {
@@ -1965,7 +1965,7 @@ const stage = (team, access) => {
     const held = boot(heldXrm, { timers: [], uuid: id(84) });
     await held.document.fire('DOMContentLoaded');
     const n = held.nodes,
-      siteRow = (s) => held.document.querySelector('[data-focus-key="site:' + s.asx_siteid + '"]'),
+      siteRow = (s) => held.document.querySelector('[data-focus-key="site:' + s.mlc_siteid + '"]'),
       reason =
         "This SharePoint site hasn't been validated yet. Validate it in Settings › Document Management Settings, then choose Check again.",
       actions = ['ad-existing', 'ad-create', 'ad-empty-existing', 'ad-empty-create'];

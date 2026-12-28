@@ -105,7 +105,7 @@
     // A list redraw waits for the list's open confirmation.
     railStale: false,
   };
-  const OPERATOR = 'prvCreateasx_operatorcommand';
+  const OPERATOR = 'prvCreatemlc_operatorcommand';
   // The states of a re-run that has not ended.
   const ACTIVE = ['Running', 'Waiting', 'Retrying', 'Paused', 'Blocked'];
   // The open side panel (Status, Version history or Re-run): one at a time.
@@ -114,7 +114,7 @@
   const same = (a, b) => !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase();
   const metadata = new Map();
   const xrm = window.parent?.Xrm || window.Xrm;
-  const ui = window.AsxdUi;
+  const ui = window.MlcdUi;
   // Results of an action show in the feedback line under the header of the page that ran it.
   const message = (text, error = false) =>
     ui.feedback(ui.activeTab(), text, error ? 'error' : 'success');
@@ -163,7 +163,7 @@
   // Publish needs the Publisher role and something not yet published; unsaved edits are saved
   // first.
   function publishReason() {
-    if (!ui.can('prvCreateasx_publication')) return ui.needs('prvCreateasx_publication');
+    if (!ui.can('prvCreatemlc_publication')) return ui.needs('prvCreatemlc_publication');
     if (state.saved && state.saved.Status !== 'Draft' && !state.unsaved) return 'Already published';
     return null;
   }
@@ -198,7 +198,7 @@
     $('editor-name').hidden = renaming;
     $('editor-name').textContent = naming
       ? ''
-      : state.template.asx_name || tableName(state.root.LogicalName);
+      : state.template.mlc_name || tableName(state.root.LogicalName);
     const rename = $('editor-rename');
     rename.hidden = naming || renaming;
     rename.disabled = state.busy;
@@ -206,7 +206,7 @@
     const base = state.editBase,
       pill = $('editor-pill');
     if (state.readOnly && base) {
-      const live = same(base.RevisionId, state.template?._asx_publishedrevisionid_value);
+      const live = same(base.RevisionId, state.template?._mlc_publishedrevisionid_value);
       pill.textContent =
         'v' +
         base.Version +
@@ -1296,9 +1296,9 @@
     return icon;
   }
   const libraryFor = (section) =>
-    state.libraries.find((l) => l.asx_libraryid === section.LibraryId);
+    state.libraries.find((l) => l.mlc_libraryid === section.LibraryId);
   const siteName = (library) =>
-    state.sites.find((s) => s.asx_siteid === library?._asx_siteid_value)?.asx_name ||
+    state.sites.find((s) => s.mlc_siteid === library?._mlc_siteid_value)?.mlc_name ||
     'Unavailable site';
   // A destination's name, else its place in the template: "Destination 2".
   const sectionName = (section, index) =>
@@ -2033,7 +2033,7 @@
     let result;
     try {
       const plan = JSON.parse(
-        await api('asx_PreviewTemplate', { Request: JSON.stringify(request) }),
+        await api('mlc_PreviewTemplate', { Request: JSON.stringify(request) }),
       );
       result = { plan, stale: false, error: null };
     } catch (error) {
@@ -2087,8 +2087,8 @@
     };
     if (!entry.destination) {
       const where = (libraryId) => {
-        const library = state.libraries.find((l) => same(l.asx_libraryid, libraryId));
-        return library ? siteName(library) + ' › ' + library.asx_name : 'Unavailable library';
+        const library = state.libraries.find((l) => same(l.mlc_libraryid, libraryId));
+        return library ? siteName(library) + ' › ' + library.mlc_name : 'Unavailable library';
       };
       const parts = {
         added: () => ['Destination ', bold(entry.name), ' added'],
@@ -2268,7 +2268,7 @@
   function initStarts() {
     if (state.startsSession === state.session) return;
     state.startsSession = state.session;
-    const stored = state.template?.asx_startsutc;
+    const stored = state.template?.mlc_startsutc;
     const ahead = !!stored && new Date(stored) > new Date();
     $('publish-starts').value = ahead ? 'later' : 'now';
     $('publish-start').value = ahead ? localTime(stored) : '';
@@ -2276,7 +2276,7 @@
   // The start to write after publishing: an ISO time, null to clear one still ahead (Now), or
   // undefined when it stays as it is.
   function startsValue() {
-    const stored = state.template?.asx_startsutc || null;
+    const stored = state.template?.mlc_startsutc || null;
     const ahead = !!stored && new Date(stored) > new Date();
     if ($('publish-starts').value !== 'later') return ahead ? null : undefined;
     if (!$('publish-start').value) {
@@ -2284,7 +2284,7 @@
       throw new Error('Pick a date');
     }
     const start = new Date($('publish-start').value).toISOString();
-    const end = state.template?.asx_endsutc;
+    const end = state.template?.mlc_endsutc;
     if (end && new Date(end) <= new Date(start))
       throw new Error('The end must be after the start.');
     return stored && new Date(stored).getTime() === new Date(start).getTime() ? undefined : start;
@@ -2323,13 +2323,13 @@
   // is always "about". Null without the Operator role (no call), before the first save, or when
   // the server refuses it.
   function recordCount() {
-    const id = state.template?.asx_templateid;
+    const id = state.template?.mlc_templateid;
     if (!id || !ui.can(OPERATOR)) return Promise.resolve(null);
     if (!same(state.count?.id, id))
       state.count = {
         id,
         read: ui
-          .api('asx_ManageWork', { Command: 'CountRecords', TemplateId: id })
+          .api('mlc_ManageWork', { Command: 'CountRecords', TemplateId: id })
           .then((counted) => counted?.Run?.Total ?? null)
           .catch(() => null),
       };
@@ -2454,12 +2454,12 @@
         return;
       }
       const next = state.editBase.Version;
-      const id = state.template.asx_templateid;
+      const id = state.template.mlc_templateid;
       state.publishing = true;
       let result;
       try {
         result = JSON.parse(
-          await api('asx_PublishTemplate', {
+          await api('mlc_PublishTemplate', {
             RevisionId: state.saved.RevisionId,
             RowVersion: state.saved.RowVersion,
           }),
@@ -2474,13 +2474,13 @@
         refused = null;
       try {
         if (start !== undefined)
-          await xrm.WebApi.updateRecord('asx_template', id, { asx_startsutc: start });
+          await xrm.WebApi.updateRecord('mlc_template', id, { mlc_startsutc: start });
       } catch (error) {
         scheduled = error.message || String(error);
       }
       if (rerun && !scheduled)
         try {
-          started = await ui.api('asx_ManageWork', {
+          started = await ui.api('mlc_ManageWork', {
             Command: 'StartTemplateRun',
             TemplateId: id,
             RequestId: crypto.randomUUID(),
@@ -2517,7 +2517,7 @@
       try {
         await loadTemplates();
         if (mine && kept) await showOverview(id);
-        else if (state.view === 'overview' && same(state.overview?.template.asx_templateid, id))
+        else if (state.view === 'overview' && same(state.overview?.template.mlc_templateid, id))
           await showOverview(id);
       } catch (error) {
         notices = [...notices, error.message || String(error)];
@@ -2591,7 +2591,7 @@
   function destinationCard(section) {
     const key = 'dest:' + section.Key,
       library = libraryFor(section),
-      siteId = library?._asx_siteid_value || '';
+      siteId = library?._mlc_siteid_value || '';
     const card = el('section', null, 'destination-card');
     const main = el('div', null, 'destination-main');
     const top = el('div', null, 'card-top');
@@ -2636,28 +2636,28 @@
     };
     name.onchange = name.oninput;
     const sites = state.sites.filter((s) =>
-      state.libraries.some((l) => l._asx_siteid_value === s.asx_siteid),
+      state.libraries.some((l) => l._mlc_siteid_value === s.mlc_siteid),
     );
     const site = select(
       [
         { value: '', label: 'Choose a site' },
-        ...sites.map((s) => ({ value: s.asx_siteid, label: s.asx_name })),
+        ...sites.map((s) => ({ value: s.mlc_siteid, label: s.mlc_name })),
       ],
       siteId,
       (v) => {
         section.LibraryId =
-          state.libraries.find((l) => l._asx_siteid_value === v)?.asx_libraryid || '';
+          state.libraries.find((l) => l._mlc_siteid_value === v)?.mlc_libraryid || '';
         ui.withFocus(render);
       },
     );
     keyed(site, key + ':site');
-    const chosen = library?.asx_libraryid || '';
+    const chosen = library?.mlc_libraryid || '';
     const libraries = el('select');
     [
       { value: '', label: 'Choose a library' },
       ...state.libraries
-        .filter((l) => l._asx_siteid_value === siteId)
-        .map((l) => ({ value: l.asx_libraryid, label: l.asx_name })),
+        .filter((l) => l._mlc_siteid_value === siteId)
+        .map((l) => ({ value: l.mlc_libraryid, label: l.mlc_name })),
       { value: SETUP, label: 'Set up a library in Sites & access…' },
     ].forEach((o) => libraries.append(option(o.value, o.label)));
     libraries.value = chosen;
@@ -2720,8 +2720,8 @@
   // Administrator role the policy is not read, and the panel says what is needed.
   function whoCanOpen(section) {
     const box = el('div', null, 'team-lines');
-    if (!ui.can('prvCreateasx_policy')) {
-      box.append(el('p', ui.needs('prvCreateasx_policy'), 'reason'));
+    if (!ui.can('prvCreatemlc_policy')) {
+      box.append(el('p', ui.needs('prvCreatemlc_policy'), 'reason'));
       return box;
     }
     if (!section.LibraryId) return box;
@@ -2759,11 +2759,11 @@
     row.append(
       el('span', 'Destination ' + (state.sections.indexOf(section) + 1), 'eyebrow'),
       el('strong', name),
-      el('span', siteName(library) + ' › ' + (library?.asx_name || 'Unavailable library'), 'where'),
+      el('span', siteName(library) + ' › ' + (library?.mlc_name || 'Unavailable library'), 'where'),
       teams,
       edit,
     );
-    if (ui.can('prvCreateasx_policy') && section.LibraryId)
+    if (ui.can('prvCreatemlc_policy') && section.LibraryId)
       policyFor(section.LibraryId).then((policy) => {
         if (!policy) return;
         const listed = listedTeams(policy);
@@ -2858,7 +2858,7 @@
       }),
     }));
     return {
-      TemplateId: state.template?.asx_templateid || null,
+      TemplateId: state.template?.mlc_templateid || null,
       Name: $('templateName').value.trim(),
       RevisionId: state.editBase?.RevisionId || null,
       RowVersion: state.editBase?.RowVersion || null,
@@ -2902,33 +2902,33 @@
   // The template row as the list, the overview, the bar, the chip and Status read it. The one
   // copy of this $select.
   const TEMPLATE_SELECT =
-    '?$select=asx_templateid,asx_name,asx_table,asx_disabled,asx_startsutc,asx_endsutc,_asx_publishedrevisionid_value';
+    '?$select=mlc_templateid,mlc_name,mlc_table,mlc_disabled,mlc_startsutc,mlc_endsutc,_mlc_publishedrevisionid_value';
   // Every revision of every template, newest first. The publisher is the last writer of a
   // published revision: publishing updates it, and the server freezes it afterwards.
   const REVISION_SELECT =
-    '?$select=asx_revisionid,asx_version,asx_status,_asx_templateid_value,modifiedon,_modifiedby_value&$orderby=asx_version desc';
+    '?$select=mlc_revisionid,mlc_version,mlc_status,_mlc_templateid_value,modifiedon,_modifiedby_value&$orderby=mlc_version desc';
   const BY = '_modifiedby_value@OData.Community.Display.V1.FormattedValue';
   const reloadTemplate = (templateId) =>
-    xrm.WebApi.retrieveRecord('asx_template', templateId, TEMPLATE_SELECT);
+    xrm.WebApi.retrieveRecord('mlc_template', templateId, TEMPLATE_SELECT);
   async function latestRevision() {
     const rows = await xrm.WebApi.retrieveMultipleRecords(
-      'asx_revision',
-      '?$select=asx_revisionid&$filter=_asx_templateid_value eq ' +
-        state.template.asx_templateid +
-        '&$orderby=asx_version desc&$top=1',
+      'mlc_revision',
+      '?$select=mlc_revisionid&$filter=_mlc_templateid_value eq ' +
+        state.template.mlc_templateid +
+        '&$orderby=mlc_version desc&$top=1',
     );
-    return rows.entities[0]?.asx_revisionid;
+    return rows.entities[0]?.mlc_revisionid;
   }
   const revisionsOf = (templateId) =>
-    state.revisions.filter((r) => same(r._asx_templateid_value, templateId));
+    state.revisions.filter((r) => same(r._mlc_templateid_value, templateId));
   // A template's state from its published pointer, its Draft revision and its switch.
   function templateState(t) {
-    const rows = revisionsOf(t.asx_templateid);
+    const rows = revisionsOf(t.mlc_templateid);
     const live =
-      rows.find((r) => same(r.asx_revisionid, t._asx_publishedrevisionid_value))?.asx_version ??
+      rows.find((r) => same(r.mlc_revisionid, t._mlc_publishedrevisionid_value))?.mlc_version ??
       null;
-    const draft = rows.find((r) => r.asx_status === 'Draft')?.asx_version ?? null;
-    const off = !!t.asx_disabled;
+    const draft = rows.find((r) => r.mlc_status === 'Draft')?.mlc_version ?? null;
+    const off = !!t.mlc_disabled;
     return {
       live,
       draft,
@@ -2940,10 +2940,10 @@
   // A library's policy, read once per page load and shared; null without the Security
   // Administrator role (no call) or when the read fails, which a later caller tries again.
   function policyFor(libraryId) {
-    if (!libraryId || !ui.can('prvCreateasx_policy')) return Promise.resolve(null);
+    if (!libraryId || !ui.can('prvCreatemlc_policy')) return Promise.resolve(null);
     if (!state.policyCache.has(libraryId)) {
       const read = ui
-        .api('asx_SecurityAdmin', { Command: 'GetPolicy', LibraryId: libraryId })
+        .api('mlc_SecurityAdmin', { Command: 'GetPolicy', LibraryId: libraryId })
         .catch((error) => {
           if (state.policyCache.get(libraryId) === read) state.policyCache.delete(libraryId);
           state.policyErrors.set(libraryId, error.message || String(error));
@@ -2960,7 +2960,7 @@
   async function lastRun(templateId) {
     if (!ui.can(OPERATOR)) return null;
     try {
-      const runs = await ui.api('asx_ManageWork', {
+      const runs = await ui.api('mlc_ManageWork', {
         Command: 'ListProblems',
         List: 'TemplateRuns',
       });
@@ -3173,17 +3173,17 @@
     const reading = lastRun(templateId);
     try {
       const template = await reloadTemplate(templateId);
-      const index = state.templates.findIndex((t) => same(t.asx_templateid, templateId));
+      const index = state.templates.findIndex((t) => same(t.mlc_templateid, templateId));
       if (index >= 0) state.templates[index] = template;
       const rows = revisionsOf(templateId);
       const revisionId =
-        template._asx_publishedrevisionid_value ||
-        rows.find((r) => r.asx_status === 'Draft')?.asx_revisionid ||
-        rows[0]?.asx_revisionid ||
+        template._mlc_publishedrevisionid_value ||
+        rows.find((r) => r.mlc_status === 'Draft')?.mlc_revisionid ||
+        rows[0]?.mlc_revisionid ||
         null;
       let model = { sources: [], sections: [] };
       if (revisionId) {
-        const loaded = JSON.parse(await api('asx_LoadDraft', { RevisionId: revisionId }));
+        const loaded = JSON.parse(await api('mlc_LoadDraft', { RevisionId: revisionId }));
         // A table whose fields cannot be read shows its field tokens as written.
         await Promise.all(loaded.Draft.Sources.map((s) => fields(s.Table).catch(() => null)));
         model = toModel(loaded, (table) => metadata.get(table)?.columns || []);
@@ -3193,7 +3193,7 @@
         Promise.all(model.sections.map(async (d) => [d.LibraryId, await policyFor(d.LibraryId)])),
       ]);
       // Another template opens with its first destination's folders shown.
-      if (!same(state.overview?.template.asx_templateid, templateId))
+      if (!same(state.overview?.template.mlc_templateid, templateId))
         state.openGroups = new Set(model.sections.slice(0, 1).map((d) => d.Key));
       state.overview = { template, revisionId, model, run, policies: new Map(policies) };
     } catch (error) {
@@ -3218,16 +3218,16 @@
     }
     const t = o.template,
       s = templateState(t),
-      name = t.asx_name || tableName(t.asx_table);
+      name = t.mlc_name || tableName(t.mlc_table);
     $('overview-title').textContent = name;
     $('overview-pill').textContent =
       !s.off && s.live && s.draft ? 'Live v' + s.live + ' · Draft v' + s.draft : s.label;
     $('overview-pill').dataset.tone = s.tone;
     const published = state.revisions.find((r) =>
-      same(r.asx_revisionid, t._asx_publishedrevisionid_value),
+      same(r.mlc_revisionid, t._mlc_publishedrevisionid_value),
     );
     $('overview-meta').textContent =
-      tableName(t.asx_table) +
+      tableName(t.mlc_table) +
       ' table' +
       (published?.modifiedon
         ? ' · published ' +
@@ -3236,7 +3236,7 @@
         : '');
     $('overview-menu').setAttribute('aria-label', 'More actions for ' + name);
     // Re-run needs a published version; its separator goes with it.
-    $('menu-rerun').hidden = $('menu-rerun-separator').hidden = !t._asx_publishedrevisionid_value;
+    $('menu-rerun').hidden = $('menu-rerun-separator').hidden = !t._mlc_publishedrevisionid_value;
     $('overview-edit').textContent = s.draft ? 'Continue Draft v' + s.draft : 'Edit template';
     $('overview-cards').replaceChildren(
       destinationsCard(o),
@@ -3269,7 +3269,7 @@
         el('strong', sectionName(section, index)),
         el(
           'span',
-          siteName(library) + ' › ' + (library?.asx_name || 'Unavailable library'),
+          siteName(library) + ' › ' + (library?.mlc_name || 'Unavailable library'),
           'muted',
         ),
       );
@@ -3328,13 +3328,13 @@
   }
   // "Off", or "On" with its start (when still ahead) and its end: "On · no end date".
   function scheduleText(t) {
-    if (t.asx_disabled) return 'Off';
+    if (t.mlc_disabled) return 'Off';
     return (
       'On' +
-      (t.asx_startsutc && new Date(t.asx_startsutc) > new Date()
-        ? ' · starts ' + day(t.asx_startsutc)
+      (t.mlc_startsutc && new Date(t.mlc_startsutc) > new Date()
+        ? ' · starts ' + day(t.mlc_startsutc)
         : '') +
-      (t.asx_endsutc ? ' · ends ' + day(t.asx_endsutc) : ' · no end date')
+      (t.mlc_endsutc ? ' · ends ' + day(t.mlc_endsutc) : ' · no end date')
     );
   }
   function scheduleCard(o) {
@@ -3372,9 +3372,9 @@
   // One version: its number, Live, Replaced or Draft, when and by whom it was last saved, and
   // View, which opens it read-only in the editor.
   function versionRow(r, t, before = null) {
-    const [text, tone] = same(r.asx_revisionid, t._asx_publishedrevisionid_value)
+    const [text, tone] = same(r.mlc_revisionid, t._mlc_publishedrevisionid_value)
       ? ['Live', 'ok']
-      : r.asx_status === 'Draft'
+      : r.mlc_status === 'Draft'
         ? ['Draft', 'muted']
         : ['Replaced', 'muted'];
     const row = el('div', null, 'card-row version-row'),
@@ -3384,14 +3384,14 @@
       'View',
       () => {
         before?.();
-        return task(() => openVersion(r.asx_revisionid));
+        return task(() => openVersion(r.mlc_revisionid));
       },
       'link',
     );
-    view.setAttribute('aria-label', 'View v' + r.asx_version);
-    keyed(view, 'version:' + r.asx_revisionid);
+    view.setAttribute('aria-label', 'View v' + r.mlc_version);
+    keyed(view, 'version:' + r.mlc_revisionid);
     row.append(
-      el('span', 'v' + r.asx_version, 'v'),
+      el('span', 'v' + r.mlc_version, 'v'),
       status,
       el(
         'span',
@@ -3405,12 +3405,12 @@
   // The draft, the live version and the one it replaced; All versions lists every one.
   function versionsCard(o) {
     const t = o.template,
-      rows = revisionsOf(t.asx_templateid);
-    const live = rows.find((r) => same(r.asx_revisionid, t._asx_publishedrevisionid_value));
+      rows = revisionsOf(t.mlc_templateid);
+    const live = rows.find((r) => same(r.mlc_revisionid, t._mlc_publishedrevisionid_value));
     const shown = [
-      rows.find((r) => r.asx_status === 'Draft'),
+      rows.find((r) => r.mlc_status === 'Draft'),
       live,
-      live && rows.find((r) => r.asx_version < live.asx_version),
+      live && rows.find((r) => r.mlc_version < live.mlc_version),
     ].filter(Boolean);
     const made = ui.card({
       title: 'Versions',
@@ -3422,7 +3422,7 @@
       },
     });
     [...new Set(shown)]
-      .sort((a, b) => b.asx_version - a.asx_version)
+      .sort((a, b) => b.mlc_version - a.mlc_version)
       .forEach((r) => made.body.append(versionRow(r, t)));
     return made.card;
   }
@@ -3431,8 +3431,8 @@
   // one version read-only; Close returns to the overview, asking first about unsaved edits.
   async function openEditor(step = 1) {
     const t = state.overview?.template;
-    if (t && (!state.root || !same(state.template?.asx_templateid, t.asx_templateid)))
-      await selectTemplate(t.asx_table, t.asx_templateid);
+    if (t && (!state.root || !same(state.template?.mlc_templateid, t.mlc_templateid)))
+      await selectTemplate(t.mlc_table, t.mlc_templateid);
     state.step = step;
     showEditor();
   }
@@ -3448,8 +3448,8 @@
   }
   async function openVersion(revisionId) {
     const t = state.overview.template;
-    if (!state.root || !same(state.template?.asx_templateid, t.asx_templateid))
-      await selectTemplate(t.asx_table, t.asx_templateid);
+    if (!state.root || !same(state.template?.mlc_templateid, t.mlc_templateid))
+      await selectTemplate(t.mlc_table, t.mlc_templateid);
     // The viewed version replaces the latest one selectTemplate loaded.
     await reloadVersion(revisionId);
     state.readOnly = true;
@@ -3511,7 +3511,7 @@
     // A Publish that was under way ended on the overview already.
     if (state.view !== 'edit') return;
     if (!(await ui.confirmLeave())) return;
-    const id = state.template?.asx_templateid || state.overview?.template.asx_templateid;
+    const id = state.template?.mlc_templateid || state.overview?.template.mlc_templateid;
     panel?.close(false);
     resetEditor();
     if (id) await task(() => showOverview(id));
@@ -3548,7 +3548,7 @@
   $('step-back').onclick = () => goStep(state.step - 1);
   $('step-next').onclick = () => goStep(state.step + 1);
 
-  // The overview's ⋯ menu: keyboard, focus and closing come from AsxdUi.menu; choosing an item
+  // The overview's ⋯ menu: keyboard, focus and closing come from MlcdUi.menu; choosing an item
   // closes it.
   ui.menu($('overview-menu'), $('overview-menu-list'));
   $('menu-rerun').onclick = () => openRerun($('overview-menu'));
@@ -3560,7 +3560,7 @@
   function openHistory(invoker) {
     const t = state.overview.template;
     $('history-list').replaceChildren(
-      ...revisionsOf(t.asx_templateid).map((r) => versionRow(r, t, () => panel?.close(false))),
+      ...revisionsOf(t.mlc_templateid).map((r) => versionRow(r, t, () => panel?.close(false))),
     );
     panel = ui.sidePanel($('history-panel'), invoker);
   }
@@ -3572,9 +3572,9 @@
   }
   function openSchedule(invoker) {
     const t = state.overview.template;
-    setTemplateOn(!t.asx_disabled);
-    $('templateStart').value = localTime(t.asx_startsutc);
-    $('templateEnd').value = localTime(t.asx_endsutc);
+    setTemplateOn(!t.mlc_disabled);
+    $('templateStart').value = localTime(t.mlc_startsutc);
+    $('templateEnd').value = localTime(t.mlc_endsutc);
     ui.clearFeedback('schedule');
     panel = ui.sidePanel($('schedule-panel'), invoker);
   }
@@ -3588,17 +3588,17 @@
         : null;
       const end = $('templateEnd').value ? new Date($('templateEnd').value).toISOString() : null;
       if (start && end && end <= start) throw new Error('Active until must be after Active from.');
-      const id = state.overview.template.asx_templateid;
-      await xrm.WebApi.updateRecord('asx_template', id, {
-        asx_disabled: $('schedule-on').getAttribute('aria-checked') !== 'true',
-        asx_startsutc: start,
-        asx_endsutc: end,
+      const id = state.overview.template.mlc_templateid;
+      await xrm.WebApi.updateRecord('mlc_template', id, {
+        mlc_disabled: $('schedule-on').getAttribute('aria-checked') !== 'true',
+        mlc_startsutc: start,
+        mlc_endsutc: end,
       });
       const template = await reloadTemplate(id);
       state.overview.template = template;
-      const index = state.templates.findIndex((t) => same(t.asx_templateid, id));
+      const index = state.templates.findIndex((t) => same(t.mlc_templateid, id));
       if (index >= 0) state.templates[index] = template;
-      if (same(state.template?.asx_templateid, id)) state.template = template;
+      if (same(state.template?.mlc_templateid, id)) state.template = template;
       renderList();
       renderOverview();
       chrome();
@@ -3608,7 +3608,7 @@
 
   async function deleteTemplate() {
     const t = state.overview.template;
-    const name = t.asx_name || tableName(t.asx_table);
+    const name = t.mlc_name || tableName(t.mlc_table);
     const ok = await ui.confirmInline($('overview-menu'), {
       text:
         'Delete ' +
@@ -3621,12 +3621,12 @@
     if (!ok) return;
     // Its place in the list: focus goes to the template that takes it.
     const place = [...$('template-groups').querySelectorAll('.list-row')].findIndex(
-      (r) => r.dataset.focusKey === 'template:' + t.asx_templateid,
+      (r) => r.dataset.focusKey === 'template:' + t.mlc_templateid,
     );
     const done = await ui.busy($('overview-menu'), 'Deleting…', 'templates', async () => {
-      await xrm.WebApi.deleteRecord('asx_template', t.asx_templateid);
+      await xrm.WebApi.deleteRecord('mlc_template', t.mlc_templateid);
       panel?.close(false);
-      if (same(state.template?.asx_templateid, t.asx_templateid)) resetEditor();
+      if (same(state.template?.mlc_templateid, t.mlc_templateid)) resetEditor();
       state.overview = null;
       await loadTemplates();
       renderOverview();
@@ -3657,7 +3657,7 @@
 
   // Loads a saved version into the editor with its version number, edit identity and row version.
   async function reloadVersion(revisionId) {
-    const loaded = JSON.parse(await api('asx_LoadDraft', { RevisionId: revisionId }));
+    const loaded = JSON.parse(await api('mlc_LoadDraft', { RevisionId: revisionId }));
     if (loaded.Draft.Table !== state.root.LogicalName)
       throw new Error('This version belongs to another table.');
     await Promise.all(loaded.Draft.Sources.map((source) => fields(source.Table)));
@@ -3677,7 +3677,7 @@
   }
   // Reads a version's row version and status again and leaves the editor's edits as they are.
   async function reloadBasis(revisionId) {
-    const loaded = JSON.parse(await api('asx_LoadDraft', { RevisionId: revisionId }));
+    const loaded = JSON.parse(await api('mlc_LoadDraft', { RevisionId: revisionId }));
     state.saved = {
       RevisionId: loaded.RevisionId,
       RowVersion: loaded.RowVersion,
@@ -3690,11 +3690,11 @@
   // one, else read (once more when the first read fails); null without one. When it cannot be
   // read, state.snapshotFailed is set, the footer says why, and there are no change marks.
   async function publishedModel() {
-    const id = state.template?._asx_publishedrevisionid_value;
+    const id = state.template?._mlc_publishedrevisionid_value;
     if (!id) return null;
     if (same(id, state.saved?.RevisionId))
       return structuredClone({ version: state.editBase.Version, ...current() });
-    const read = () => api('asx_LoadDraft', { RevisionId: id });
+    const read = () => api('mlc_LoadDraft', { RevisionId: id });
     let loaded;
     try {
       loaded = JSON.parse(await read().catch(read));
@@ -3759,7 +3759,7 @@
     const root = state.tables.find((t) => t.LogicalName === table);
     if (!root) throw new Error(tableName(table) + ' is not available for document management.');
     state.template = templateId ? await reloadTemplate(templateId) : null;
-    $('templateName').value = state.template?.asx_name || '';
+    $('templateName').value = state.template?.mlc_name || '';
     resetSession();
     Object.assign(state, {
       root,
@@ -3824,10 +3824,10 @@
   }
   async function loadEnabledTables() {
     const rows = await pages(
-      'asx_runtimetable',
-      '?$select=asx_logicalname&$orderby=asx_logicalname',
+      'mlc_runtimetable',
+      '?$select=mlc_logicalname&$orderby=mlc_logicalname',
     );
-    state.enabledTables = [...new Set(rows.map((r) => r.asx_logicalname).filter(Boolean))].sort();
+    state.enabledTables = [...new Set(rows.map((r) => r.mlc_logicalname).filter(Boolean))].sort();
   }
   // A confirmation in the list. A redraw asked for while it is open waits, and runs once it closes.
   async function railAsk(control, options) {
@@ -3839,8 +3839,8 @@
   }
   async function loadTemplates() {
     const [templates, revisions] = await Promise.all([
-      pages('asx_template', TEMPLATE_SELECT + '&$orderby=asx_name'),
-      pages('asx_revision', REVISION_SELECT),
+      pages('mlc_template', TEMPLATE_SELECT + '&$orderby=mlc_name'),
+      pages('mlc_revision', REVISION_SELECT),
     ]);
     state.templates = templates;
     state.revisions = revisions;
@@ -3849,20 +3849,20 @@
   // Opens a template's overview from the list, asking first when editor changes would be lost.
   async function pick(control, t) {
     if (state.view === 'edit') {
-      if (!(await mayDiscard(control, t.asx_name || tableName(t.asx_table)))) return;
+      if (!(await mayDiscard(control, t.mlc_name || tableName(t.mlc_table)))) return;
       resetEditor();
     }
     $('new-template-table').hidden = true;
     // The list redraws with the overview; focus moves to the redrawn row it was on.
     const focused = document.activeElement === control;
-    await task(() => showOverview(t.asx_templateid));
+    await task(() => showOverview(t.mlc_templateid));
     if (focused)
-      document.querySelector('[data-focus-key="template:' + t.asx_templateid + '"]')?.focus();
+      document.querySelector('[data-focus-key="template:' + t.mlc_templateid + '"]')?.focus();
   }
   // The list's tables in order: enabled tables by name, then tables no longer enabled.
   function listTables() {
     const byName = (a, b) => tableName(a).localeCompare(tableName(b));
-    const tables = [...new Set(state.templates.map((t) => t.asx_table).filter(Boolean))];
+    const tables = [...new Set(state.templates.map((t) => t.mlc_table).filter(Boolean))];
     return {
       enabled: tables.filter((t) => state.enabledTables.includes(t)).sort(byName),
       disabled: tables.filter((t) => !state.enabledTables.includes(t)).sort(byName),
@@ -3871,16 +3871,16 @@
   // The template the list marks as selected: the one the editor or the overview shows.
   const selectedId = () =>
     state.view === 'edit'
-      ? state.template?.asx_templateid
-      : state.overview?.template.asx_templateid;
+      ? state.template?.mlc_templateid
+      : state.overview?.template.mlc_templateid;
   function listRow(t) {
     const s = templateState(t),
       status = el('span', s.label, 'row-state');
     status.dataset.tone = s.tone;
     const row = button('', () => pick(row, t), 'list-row');
-    row.append(el('span', t.asx_name || tableName(t.asx_table), 'row-name'), status);
-    keyed(row, 'template:' + t.asx_templateid);
-    if (same(t.asx_templateid, selectedId())) row.setAttribute('aria-current', 'true');
+    row.append(el('span', t.mlc_name || tableName(t.mlc_table), 'row-name'), status);
+    keyed(row, 'template:' + t.mlc_templateid);
+    if (same(t.mlc_templateid, selectedId())) row.setAttribute('aria-current', 'true');
     return row;
   }
   // The templates list: one group per table, each template with its state; the search filters
@@ -3903,7 +3903,7 @@
     const group = (table) => {
       const rows = state.templates.filter(
         (t) =>
-          t.asx_table === table && (t.asx_name || tableName(table)).toLowerCase().includes(query),
+          t.mlc_table === table && (t.mlc_name || tableName(table)).toLowerCase().includes(query),
       );
       if (!rows.length) return null;
       const box = el('div', null, 'list-group');
@@ -3925,8 +3925,8 @@
         group.setAttribute('label', tableName(table));
         group.append(
           ...state.templates
-            .filter((t) => t.asx_table === table)
-            .map((t) => option(t.asx_templateid, t.asx_name || tableName(table))),
+            .filter((t) => t.mlc_table === table)
+            .map((t) => option(t.mlc_templateid, t.mlc_name || tableName(table))),
         );
         return group;
       }),
@@ -3937,7 +3937,7 @@
   }
   $('template-picker').onchange = async () => {
     const picker = $('template-picker');
-    const t = state.templates.find((x) => same(x.asx_templateid, picker.value));
+    const t = state.templates.find((x) => same(x.mlc_templateid, picker.value));
     if (t) await pick(picker, t);
     renderPicker();
   };
@@ -4005,8 +4005,8 @@
     const section = {
       Key: freshKey('destination_', used),
       // A new destination is named after its library.
-      Name: library.asx_name,
-      LibraryId: library.asx_libraryid,
+      Name: library.mlc_name,
+      LibraryId: library.mlc_libraryid,
       Folders: [
         {
           Key: 'root',
@@ -4039,7 +4039,7 @@
   // box saves; Escape, an empty box or the same name keeps the name as it was.
   $('editor-rename').onclick = () => {
     state.renaming = true;
-    $('templateName').value = state.template.asx_name || '';
+    $('templateName').value = state.template.mlc_name || '';
     renderHeader();
     $('templateName').focus();
   };
@@ -4060,15 +4060,15 @@
   }
   async function rename() {
     if (state.renameSaving) return;
-    const id = state.template.asx_templateid;
+    const id = state.template.mlc_templateid;
     const name = $('templateName').value.trim();
-    if (!name || name === state.template.asx_name) {
+    if (!name || name === state.template.mlc_name) {
       endRename();
       return;
     }
     state.renameSaving = true;
     try {
-      await xrm.WebApi.updateRecord('asx_template', id, { asx_name: name });
+      await xrm.WebApi.updateRecord('mlc_template', id, { mlc_name: name });
     } catch (error) {
       // The box stays open with the name typed, to correct or Escape.
       ui.feedback('editor', error.message || String(error), 'error');
@@ -4077,7 +4077,7 @@
       state.renameSaving = false;
     }
     for (const t of [state.template, state.overview?.template, ...state.templates])
-      if (t && same(t.asx_templateid, id)) t.asx_name = name;
+      if (t && same(t.mlc_templateid, id)) t.mlc_name = name;
     renderList();
     endRename();
     ui.feedback('editor', 'Template renamed to ' + name + '.');
@@ -4090,16 +4090,16 @@
     const base = state.editBase,
       session = state.session;
     const name = $('templateName').value.trim();
-    const saved = JSON.parse(await api('asx_CreateDraft', { Request: JSON.stringify(payload()) }));
+    const saved = JSON.parse(await api('mlc_CreateDraft', { Request: JSON.stringify(payload()) }));
     // Another template opened meanwhile: this answer is not about it.
     if (session !== state.session) return;
     // What the save made is recorded at once, so a failed read below cannot make the next save
     // create a second template or a second draft.
     state.saved = saved;
     state.template = state.template || {
-      asx_templateid: saved.TemplateId,
-      asx_name: name,
-      asx_table: state.root.LogicalName,
+      mlc_templateid: saved.TemplateId,
+      mlc_name: name,
+      mlc_table: state.root.LogicalName,
     };
     state.editBase = {
       ...saved,
@@ -4110,12 +4110,12 @@
     try {
       // The saved version's own number: a version opened from Version history is not the latest.
       const revision = await xrm.WebApi.retrieveRecord(
-        'asx_revision',
+        'mlc_revision',
         saved.RevisionId,
-        '?$select=asx_version',
+        '?$select=mlc_version',
       );
       if (session !== state.session) return;
-      if (revision?.asx_version) state.editBase.Version = revision.asx_version;
+      if (revision?.mlc_version) state.editBase.Version = revision.mlc_version;
       const template = await reloadTemplate(saved.TemplateId);
       if (session !== state.session) return;
       state.template = template;
@@ -4159,18 +4159,18 @@
     preventError(null);
     const [count, runs] = await Promise.all([
       ui
-        .api('asx_ManageWork', {
+        .api('mlc_ManageWork', {
           Command: 'CountRecords',
-          TemplateId: t.asx_templateid,
+          TemplateId: t.mlc_templateid,
         })
         .catch(() => null),
       ui
-        .api('asx_ManageWork', { Command: 'ListProblems', List: 'TemplateRuns' })
+        .api('mlc_ManageWork', { Command: 'ListProblems', List: 'TemplateRuns' })
         .catch(() => ({ Problems: [] })),
     ]);
     state.run =
       (runs?.Problems || []).find(
-        (p) => same(p.Run?.TemplateId, t.asx_templateid) && ACTIVE.includes(p.Run.State),
+        (p) => same(p.Run?.TemplateId, t.mlc_templateid) && ACTIVE.includes(p.Run.State),
       ) || null;
     const total = count?.Run
       ? (count.Run.TotalEstimated ? 'about ' : '') + count.Run.Total.toLocaleString('en-US')
@@ -4211,16 +4211,16 @@
         version +
         ' for all ' +
         (state.runTotal ? state.runTotal + ' ' : '') +
-        tableName(t.asx_table) +
+        tableName(t.mlc_table) +
         ' records? Documents works through them in the background, after other work, so this can take a while. You can close this page and follow it in Monitor.',
       confirm: 'Re-run all records',
       keep: 'Not now',
     });
     if (!ok) return;
     await ui.busy($('rerun-all'), 'Starting…', 'rerun', async () => {
-      const started = await ui.api('asx_ManageWork', {
+      const started = await ui.api('mlc_ManageWork', {
         Command: 'StartTemplateRun',
-        TemplateId: t.asx_templateid,
+        TemplateId: t.mlc_templateid,
         RequestId: crypto.randomUUID(),
       });
       ui.feedback('rerun', ['Re-run started.', ...(started.Notices || [])].join(' '), 'success', {
@@ -4261,8 +4261,8 @@
     if (ui.blocked($('rerun-preview'))) return;
     const t = rerunTemplate();
     const picked = await xrm.Utility.lookupObjects({
-      entityTypes: [t.asx_table],
-      defaultEntityType: t.asx_table,
+      entityTypes: [t.mlc_table],
+      defaultEntityType: t.mlc_table,
       allowMultiSelect: true,
     });
     if (!picked?.length) return;
@@ -4277,9 +4277,9 @@
     }
     preventError(null);
     await ui.busy($('rerun-preview'), 'Previewing…', 'rerun', async () => {
-      state.batch = await ui.api('asx_ManageWork', {
+      state.batch = await ui.api('mlc_ManageWork', {
         Command: 'PreviewBatch',
-        TemplateId: t.asx_templateid,
+        TemplateId: t.mlc_templateid,
         RecordIds: picked.map((r) => r.id.replace(/[{}]/g, '').toLowerCase()),
         RequestId: crypto.randomUUID(),
       });
@@ -4304,7 +4304,7 @@
   $('rerun-these').onclick = () =>
     ui.blocked($('rerun-these')) ||
     ui.busy($('rerun-these'), 'Re-running…', 'rerun', async () => {
-      await ui.api('asx_ManageWork', {
+      await ui.api('mlc_ManageWork', {
         Command: 'QueueBatch',
         Key: state.batch.Key,
         RowVersion: state.batch.RowVersion,
@@ -4318,17 +4318,17 @@
       );
     });
 
-  window.AsxdAdmin = {
+  window.MlcdAdmin = {
     refreshCatalog: async () => {
       const rows = await xrm.WebApi.retrieveMultipleRecords(
-        'asx_library',
-        '?$select=asx_libraryid,asx_name,_asx_siteid_value,asx_entryurl&$filter=asx_approved eq true',
+        'mlc_library',
+        '?$select=mlc_libraryid,mlc_name,_mlc_siteid_value,mlc_entryurl&$filter=mlc_approved eq true',
       );
       if (rows.nextLink) throw new Error('Use a narrower destination catalog.');
       state.libraries = rows.entities;
       const sites = await xrm.WebApi.retrieveMultipleRecords(
-        'asx_site',
-        '?$select=asx_siteid,asx_name&$filter=asx_approved eq true',
+        'mlc_site',
+        '?$select=mlc_siteid,mlc_name&$filter=mlc_approved eq true',
       );
       state.sites = sites.entities;
       chrome();
@@ -4343,7 +4343,7 @@
   function firstListed() {
     const { enabled, disabled } = listTables();
     for (const table of [...enabled, ...disabled]) {
-      const found = state.templates.find((t) => t.asx_table === table);
+      const found = state.templates.find((t) => t.mlc_table === table);
       if (found) return found;
     }
     return null;
@@ -4363,15 +4363,15 @@
         .filter((t) => t.PrimaryNameAttribute)
         .sort((a, b) => display(a).localeCompare(display(b)));
       const catalog = await xrm.WebApi.retrieveMultipleRecords(
-        'asx_library',
-        '?$select=asx_libraryid,asx_name,_asx_siteid_value,asx_entryurl&$filter=asx_approved eq true',
+        'mlc_library',
+        '?$select=mlc_libraryid,mlc_name,_mlc_siteid_value,mlc_entryurl&$filter=mlc_approved eq true',
       );
       if (catalog.nextLink)
         throw new Error('Approved library catalog exceeded the current completeness bound.');
       state.libraries = catalog.entities;
       const sites = await xrm.WebApi.retrieveMultipleRecords(
-        'asx_site',
-        '?$select=asx_siteid,asx_name&$filter=asx_approved eq true',
+        'mlc_site',
+        '?$select=mlc_siteid,mlc_name&$filter=mlc_approved eq true',
       );
       if (sites.nextLink) throw new Error('Approved site catalog is incomplete.');
       state.sites = sites.entities;
@@ -4380,12 +4380,12 @@
       await loadTemplates();
       // A link to a template shows it; otherwise the first one listed.
       const linked = ui.deeplink()?.template;
-      const shown = state.templates.find((t) => same(t.asx_templateid, linked)) || firstListed();
-      if (shown) await showOverview(shown.asx_templateid);
+      const shown = state.templates.find((t) => same(t.mlc_templateid, linked)) || firstListed();
+      if (shown) await showOverview(shown.mlc_templateid);
       else renderOverview();
       // A link to a step opens the template's editor there.
       const step = Number(ui.deeplink()?.step);
-      if (shown && same(shown.asx_templateid, linked) && [1, 2, 3].includes(step))
+      if (shown && same(shown.mlc_templateid, linked) && [1, 2, 3].includes(step))
         await openEditor(step);
     });
   }

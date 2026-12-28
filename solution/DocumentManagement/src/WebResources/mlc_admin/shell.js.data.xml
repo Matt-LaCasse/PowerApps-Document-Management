@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{02b2ffdb-e0f0-456d-b459-aac1150f4f5c}</WebResourceId>
+  <Name>mlc_admin/shell.js</Name>
+  <DisplayName>mlc_admin/shell.js</DisplayName>
+  <Description>Power Apps Document Management</Description>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_adminshelljs02B2FFDB-E0F0-456D-B459-AAC1150F4F5C</FileName>
+</WebResource>

@@ -15,7 +15,7 @@ const ID = '0a1b2c3d-0000-4000-8000-00000000abcd';
 const PENDING =
   'Folders are being created in SharePoint. The Documents tab will be visible when complete.';
 const LATE =
-  "Folders aren't ready yet. Reopen this record later, or ask an administrator to check Monitor in Ascentix Documents.";
+  "Folders aren't ready yet. Reopen this record later, or ask an administrator to check Monitor in Power Apps Document Management.";
 const QUERY =
   '?$select=sharepointdocumentlocationid&$filter=_regardingobjectid_value eq ' +
   ID +
@@ -103,7 +103,7 @@ function load(options = {}) {
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox);
   const onLoad = (...params) =>
-    sandbox.AscentixDocuments.Form.onLoad({ getFormContext: () => formContext }, ...params);
+    sandbox.DocumentManagement.Form.onLoad({ getFormContext: () => formContext }, ...params);
   // Runs every timer due within `ms`, letting each read settle.
   const advance = async (ms) => {
     const until = clock + ms;
@@ -123,7 +123,7 @@ function load(options = {}) {
     await Promise.all(postSave.map((handler) => handler({ getFormContext: () => formContext })));
   };
   const shown = () => [navItem.visible, files.visible, docs.visible];
-  const notice = () => notices.get('asx-documents-pending') || null;
+  const notice = () => notices.get('mlc-documents-pending') || null;
   const unload = () => (listeners.pagehide || []).forEach((fn) => fn({}));
   return {
     sandbox,
@@ -147,12 +147,12 @@ function load(options = {}) {
 (async () => {
   {
     // The global keeps what it had and gains Form.onLoad.
-    const sandbox = { setTimeout, clearTimeout, AscentixDocuments: { Other: 1 } };
+    const sandbox = { setTimeout, clearTimeout, DocumentManagement: { Other: 1 } };
     sandbox.window = sandbox;
     vm.createContext(sandbox);
     vm.runInContext(source, sandbox);
-    assert.equal(sandbox.AscentixDocuments.Other, 1);
-    assert.equal(typeof sandbox.AscentixDocuments.Form.onLoad, 'function');
+    assert.equal(sandbox.DocumentManagement.Other, 1);
+    assert.equal(typeof sandbox.DocumentManagement.Form.onLoad, 'function');
   }
   {
     // A new record is hidden with no notice and no read, then checked again after save.
@@ -303,7 +303,7 @@ function load(options = {}) {
   {
     // Without the execution context the script does nothing and throws nothing.
     const f = load();
-    await f.sandbox.AscentixDocuments.Form.onLoad(undefined);
+    await f.sandbox.DocumentManagement.Form.onLoad(undefined);
     assert.equal(f.calls.length, 0);
     assert.equal(f.navItem.visible, true);
   }

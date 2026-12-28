@@ -1,18 +1,18 @@
 'use strict';
 // Monitor and Settings. Monitor's lists load when the page opens; each row comes
-// from asx_ManageWork ListProblems with names and the actions the server allows. Settings loads
+// from mlc_ManageWork ListProblems with names and the actions the server allows. Settings loads
 // the automation profile at once. Text is only ever set with textContent.
 (() => {
-  const ui = window.AsxdUi;
+  const ui = window.MlcdUi;
   const xrm = window.parent?.Xrm || window.Xrm;
   const $ = (id) => document.getElementById(id);
   const { el, button } = ui;
-  const work = (request) => ui.api('asx_ManageWork', request);
-  const catalog = (request) => ui.api('asx_CatalogAdmin', request);
-  const runtimeApi = (request) => ui.api('asx_RuntimeAdmin', request);
+  const work = (request) => ui.api('mlc_ManageWork', request);
+  const catalog = (request) => ui.api('mlc_CatalogAdmin', request);
+  const runtimeApi = (request) => ui.api('mlc_RuntimeAdmin', request);
   const EMPTY = '00000000-0000-0000-0000-000000000000';
-  const OPERATOR = 'prvCreateasx_operatorcommand';
-  const ADMIN = 'prvWriteasx_runtime';
+  const OPERATOR = 'prvCreatemlc_operatorcommand';
+  const ADMIN = 'prvWritemlc_runtime';
   // Every list Monitor reads. `title` names a list whose read failed; `empty` is what a filter
   // with no rows says.
   const LISTS = [
@@ -117,7 +117,7 @@
   const FINISHED = ['Applied', 'Approved', 'Discovered', 'Ready', 'Cancelled', 'Superseded'];
   const OPERATION_PREFIXES = ['folderjob:', 'librarycreate:', 'catalogprobe:', 'policywork:'];
   const INSTALL_DOCS =
-    'https://github.com/ascentix-software/Ascentix-Documents/blob/main/docs/customer-installation.md';
+    'https://github.com/Matt-LaCasse/PowerApps-Document-Management/blob/main/docs/customer-installation.md';
   // templates and hasLibrary stay null until read, so the setup checklist never flashes open.
   // filter: the chosen chip ('all' or a problem list); order: Since newest first or oldest first;
   // limit: how many merged rows show; selected: the Not captured rows checked for Re-run selected.
@@ -828,12 +828,12 @@
     control.setAttribute('aria-label', text + ' for ' + row.Title);
     into.append(control);
     // The role of the API the action goes to: a library setup's own choices go through the
-    // catalog API; Retry, like every other action, through asx_ManageWork.
+    // catalog API; Retry, like every other action, through mlc_ManageWork.
     const missing =
       action === 'Check' || action === 'OpenRecord'
         ? null
         : row.Kind === 'LibrarySetup' && action !== 'Retry'
-          ? ui.needs('prvCreateasx_site')
+          ? ui.needs('prvCreatemlc_site')
           : ui.needs(OPERATOR);
     if (missing)
       ui.disable(control, 'reason-' + control.dataset.focusKey.replace(/[^\w-]/g, '_'), missing);
@@ -1218,17 +1218,17 @@
   async function loadCheckPickers() {
     try {
       const [tables, templates, libraries] = await Promise.all([
-        everything('asx_runtimetable', '?$select=asx_logicalname&$orderby=asx_logicalname'),
+        everything('mlc_runtimetable', '?$select=mlc_logicalname&$orderby=mlc_logicalname'),
         everything(
-          'asx_template',
-          '?$select=asx_templateid,asx_name,asx_table,_asx_publishedrevisionid_value&$filter=_asx_publishedrevisionid_value ne null&$orderby=asx_name',
+          'mlc_template',
+          '?$select=mlc_templateid,mlc_name,mlc_table,_mlc_publishedrevisionid_value&$filter=_mlc_publishedrevisionid_value ne null&$orderby=mlc_name',
         ),
         xrm.WebApi.retrieveMultipleRecords(
-          'asx_library',
-          '?$select=asx_libraryid&$filter=asx_approved eq true&$top=1',
+          'mlc_library',
+          '?$select=mlc_libraryid&$filter=mlc_approved eq true&$top=1',
         ),
       ]);
-      monitor.tables = tables.map((t) => t.asx_logicalname);
+      monitor.tables = tables.map((t) => t.mlc_logicalname);
       await loadLabels(monitor.tables);
       monitor.templates = templates;
       monitor.hasLibrary = libraries.entities.length > 0;
@@ -1265,11 +1265,11 @@
   }
   function fillTemplates() {
     const table = $('check-table').value;
-    const choices = (monitor.templates || []).filter((t) => t.asx_table === table);
+    const choices = (monitor.templates || []).filter((t) => t.mlc_table === table);
     $('check-template').replaceChildren(
-      ...choices.map((t) => option(t.asx_templateid, t.asx_name)),
+      ...choices.map((t) => option(t.mlc_templateid, t.mlc_name)),
     );
-    $('check-template').value = choices[0]?.asx_templateid || '';
+    $('check-template').value = choices[0]?.mlc_templateid || '';
   }
   // A readable result (no pre, no internal prefixes): a status sentence, then each destination.
   function readable(result) {
@@ -1641,8 +1641,8 @@
   async function countTemplates() {
     try {
       const counts = new Map();
-      for (const row of await everything('asx_template', '?$select=asx_table'))
-        counts.set(row.asx_table, (counts.get(row.asx_table) || 0) + 1);
+      for (const row of await everything('mlc_template', '?$select=mlc_table'))
+        counts.set(row.mlc_table, (counts.get(row.mlc_table) || 0) + 1);
       settings.counts = counts;
     } catch {
       settings.counts = null;
@@ -1976,7 +1976,7 @@
 
   // The connection references the flows use, by name. The package also carries two references
   // that no flow uses, kept from 0.1.0.3; they are not listed.
-  const CONNECTIONS = { asx_documentsdataverse: 'Dataverse', asx_documentshttp: 'SharePoint' };
+  const CONNECTIONS = { mlc_documentsdataverse: 'Dataverse', mlc_documentshttp: 'SharePoint' };
   async function loadConnections() {
     const environment = xrm.Utility.getGlobalContext().organizationSettings?.bapEnvironmentId;
     $('open-connections').setAttribute(

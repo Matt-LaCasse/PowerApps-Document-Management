@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{daaecf02-782b-4bd7-8e14-f9d939b113cc}</WebResourceId>
+  <Name>mlc_admin/folder.svg</Name>
+  <DisplayName>mlc_admin/folder.svg</DisplayName>
+  <Description>Power Apps Document Management</Description>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mlc_adminfoldersvgDAAECF02-782B-4BD7-8E14-F9D939B113CC</FileName>
+</WebResource>

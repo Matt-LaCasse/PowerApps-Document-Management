@@ -1,0 +1,82 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Role id="{620a49ea-56b7-4692-a837-97d8044b66da}" name="Document Management Worker" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <IsCustomizable>1</IsCustomizable>
+  <IsAutoAssigned>0</IsAutoAssigned>
+  <Description>Power Apps Document Management</Description>
+  <RolePrivileges>
+    <RolePrivilege name="prvAppendmlc_library" level="Global" />
+    <RolePrivilege name="prvAppendmlc_policy" level="Global" />
+    <RolePrivilege name="prvAppendmlc_policyentry" level="Global" />
+    <RolePrivilege name="prvAppendmlc_site" level="Global" />
+    <RolePrivilege name="prvAppendmlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvAppendSharePointDocumentLocation" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_library" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_policy" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_policyentry" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_site" level="Global" />
+    <RolePrivilege name="prvAppendTomlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvAppendToSharePointDocumentLocation" level="Global" />
+    <RolePrivilege name="prvAppendToSharePointSite" level="Global" />
+    <RolePrivilege name="prvCreatemlc_attempt" level="Global" />
+    <RolePrivilege name="prvCreatemlc_claim" level="Global" />
+    <RolePrivilege name="prvCreatemlc_library" level="Global" />
+    <RolePrivilege name="prvCreatemlc_managedgrant" level="Global" />
+    <RolePrivilege name="prvCreatemlc_managedgroup" level="Global" />
+    <RolePrivilege name="prvCreatemlc_membership" level="Global" />
+    <RolePrivilege name="prvCreatemlc_operation" level="Global" />
+    <RolePrivilege name="prvCreatemlc_outbox" level="Global" />
+    <RolePrivilege name="prvCreatemlc_policy" level="Global" />
+    <RolePrivilege name="prvCreatemlc_policyentry" level="Global" />
+    <RolePrivilege name="prvCreatemlc_site" level="Global" />
+    <RolePrivilege name="prvCreatemlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvCreatemlc_workercommand" level="Global" />
+    <RolePrivilege name="prvCreateSharePointData" level="Global" />
+    <RolePrivilege name="prvCreateSharePointDocumentLocation" level="Global" />
+    <RolePrivilege name="prvDeletemlc_attempt" level="Global" />
+    <RolePrivilege name="prvDeletemlc_membership" level="Global" />
+    <RolePrivilege name="prvDeletemlc_operation" level="Global" />
+    <RolePrivilege name="prvDeletemlc_outbox" level="Global" />
+    <RolePrivilege name="prvReadmlc_attempt" level="Global" />
+    <RolePrivilege name="prvReadmlc_claim" level="Global" />
+    <RolePrivilege name="prvReadmlc_condition" level="Global" />
+    <RolePrivilege name="prvReadmlc_destination" level="Global" />
+    <RolePrivilege name="prvReadmlc_documentconditiongroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_folder" level="Global" />
+    <RolePrivilege name="prvReadmlc_library" level="Global" />
+    <RolePrivilege name="prvReadmlc_managedgrant" level="Global" />
+    <RolePrivilege name="prvReadmlc_managedgroup" level="Global" />
+    <RolePrivilege name="prvReadmlc_membership" level="Global" />
+    <RolePrivilege name="prvReadmlc_operation" level="Global" />
+    <RolePrivilege name="prvReadmlc_outbox" level="Global" />
+    <RolePrivilege name="prvReadmlc_policy" level="Global" />
+    <RolePrivilege name="prvReadmlc_policyentry" level="Global" />
+    <RolePrivilege name="prvReadmlc_revision" level="Global" />
+    <RolePrivilege name="prvReadmlc_runtime" level="Global" />
+    <RolePrivilege name="prvReadmlc_runtimetable" level="Global" />
+    <RolePrivilege name="prvReadmlc_site" level="Global" />
+    <RolePrivilege name="prvReadmlc_source" level="Global" />
+    <RolePrivilege name="prvReadmlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvReadmlc_template" level="Global" />
+    <RolePrivilege name="prvReadAsyncOperation" level="Basic" />
+    <RolePrivilege name="prvReadAttribute" level="Global" />
+    <RolePrivilege name="prvReadSharePointData" level="Global" />
+    <RolePrivilege name="prvReadSharePointDocument" level="Global" />
+    <RolePrivilege name="prvReadSharePointDocumentLocation" level="Global" />
+    <RolePrivilege name="prvReadSharePointSite" level="Global" />
+    <RolePrivilege name="prvReadTeam" level="Global" />
+    <RolePrivilege name="prvReadUser" level="Global" />
+    <RolePrivilege name="prvWritemlc_claim" level="Global" />
+    <RolePrivilege name="prvWritemlc_library" level="Global" />
+    <RolePrivilege name="prvWritemlc_managedgrant" level="Global" />
+    <RolePrivilege name="prvWritemlc_managedgroup" level="Global" />
+    <RolePrivilege name="prvWritemlc_membership" level="Global" />
+    <RolePrivilege name="prvWritemlc_operation" level="Global" />
+    <RolePrivilege name="prvWritemlc_outbox" level="Global" />
+    <RolePrivilege name="prvWritemlc_policy" level="Global" />
+    <RolePrivilege name="prvWritemlc_policyentry" level="Global" />
+    <RolePrivilege name="prvWritemlc_site" level="Global" />
+    <RolePrivilege name="prvWritemlc_teamregistration" level="Global" />
+    <RolePrivilege name="prvWriteSharePointData" level="Global" />
+    <RolePrivilege name="prvWriteSharePointDocumentLocation" level="Global" />
+  </RolePrivileges>
+</Role>

@@ -1,7 +1,7 @@
 'use strict';
 // The admin page shell: which page a load shows (the app's left menu opens each page at its own
 // address), deep links between pages, the unsaved-changes prompt, and the helpers every page
-// uses through window.AsxdUi. Text is only ever set with textContent.
+// uses through window.MlcdUi. Text is only ever set with textContent.
 (() => {
   const BUILD = 'ui20261008rc1';
   const TABS = ['templates', 'access', 'monitor', 'settings'];
@@ -11,10 +11,10 @@
     administration: 'monitor',
     author: 'templates',
   };
-  const KEYS = { launched: 'asxd.launched', link: 'asxd.deeplink' };
+  const KEYS = { launched: 'mlcd.launched', link: 'mlcd.deeplink' };
   const PARAMS = ['library', 'operation', 'record', 'table', 'run', 'template', 'step'];
   const EMPTY = '00000000-0000-0000-0000-000000000000';
-  // The server's bounds (Ascentix.Documents.Domain.Bounds, with their reasons); verify-admin.cjs
+  // The server's bounds (MLC.DocumentManagement.Domain.Bounds, with their reasons); verify-admin.cjs
   // fails when these differ from it.
   const BOUNDS = {
     relatedRecords: 5,
@@ -27,11 +27,11 @@
     folderDepth: 10,
   };
   const ROLES = {
-    prvCreateasx_publication: 'Documents Publisher',
-    prvCreateasx_operatorcommand: 'Documents Operator',
-    prvWriteasx_runtime: 'System Administrator',
-    prvCreateasx_policy: 'Documents Security Administrator',
-    prvCreateasx_site: 'Documents Security Administrator',
+    prvCreatemlc_publication: 'Document Management Publisher',
+    prvCreatemlc_operatorcommand: 'Document Management Operator',
+    prvWritemlc_runtime: 'System Administrator',
+    prvCreatemlc_policy: 'Document Management Security Administrator',
+    prvCreatemlc_site: 'Document Management Security Administrator',
   };
   const xrm = window.parent?.Xrm || window.Xrm;
   const $ = (id) => document.getElementById(id);
@@ -223,7 +223,7 @@
   // A "⋯" menu: Enter, Space or Down opens and focuses the first item (in a menu of choices, the
   // checked one); Up and Down move; Escape closes and returns focus to the trigger. Choosing an
   // item closes it, and so do Tab out of it and a click anywhere else. A busy trigger
-  // (AsxdUi.busy) does not open.
+  // (MlcdUi.busy) does not open.
   function menu(trigger, list) {
     const items = () =>
       [...list.querySelectorAll('[role=menuitem], [role=menuitemradio]')].filter((i) => !i.hidden);
@@ -286,7 +286,7 @@
   // "light dark" follows the browser again. The choice is this browser's own, kept in
   // localStorage under one key that the four pages share. Storage that is missing or throws reads
   // as Match browser, and a choice still applies to the page that is open.
-  const APPEARANCE_KEY = 'asxd.appearance';
+  const APPEARANCE_KEY = 'mlcd.appearance';
   const APPEARANCES = [
     ['browser', 'Match browser'],
     ['light', 'Light'],
@@ -531,7 +531,7 @@
 
   async function loadRuntime() {
     try {
-      state.runtime = await api('asx_RuntimeAdmin', { Command: 'Get' });
+      state.runtime = await api('mlc_RuntimeAdmin', { Command: 'Get' });
       state.runtimeError = '';
     } catch (error) {
       state.runtime = null;
@@ -548,7 +548,7 @@
     const current = state.runtime;
     if (!current) throw new Error('Automation settings are not available to you.');
     // Pause and resume only: a stale row version is refused, never a profile save.
-    const result = await api('asx_RuntimeAdmin', {
+    const result = await api('mlc_RuntimeAdmin', {
       Command: 'SetEnabled',
       Enabled: enabled,
       RowVersion: current.RowVersion,
@@ -563,7 +563,7 @@
     for (const name of TABS) $(name).hidden = name !== tab;
     nameTab(tab);
   }
-  // Dynamics names the browser tab after the web resource's address ("asx_admin/index.html?…").
+  // Dynamics names the browser tab after the web resource's address ("mlc_admin/index.html?…").
   // The page names it after itself instead, and puts its name back if Dynamics sets the address
   // again while this page is open.
   const PAGE_NAMES = {
@@ -574,7 +574,7 @@
   };
   let tabTitle = null;
   function nameTab(tab) {
-    const text = PAGE_NAMES[tab] + ' · Ascentix Documents';
+    const text = PAGE_NAMES[tab] + ' · Power Apps Document Management';
     document.title = text;
     let doc;
     try {
@@ -588,8 +588,8 @@
     const element = doc.querySelector('title');
     if (!element) return;
     tabTitle = new MutationObserver(() => {
-      const name = PAGE_NAMES[state.tab] + ' · Ascentix Documents';
-      if (doc.title.startsWith('asx_admin/')) doc.title = name;
+      const name = PAGE_NAMES[state.tab] + ' · Power Apps Document Management';
+      if (doc.title.startsWith('mlc_admin/')) doc.title = name;
     });
     tabTitle.observe(element, { childList: true, characterData: true, subtree: true });
     window.addEventListener?.('pagehide', () => tabTitle.disconnect());
@@ -599,7 +599,7 @@
     // The same address the left menu uses, so the app highlights this page's menu item.
     await xrm.Navigation.navigateTo({
       pageType: 'webresource',
-      webresourceName: 'asx_admin/index.html?data=' + tab + '-' + BUILD,
+      webresourceName: 'mlc_admin/index.html?data=' + tab + '-' + BUILD,
     });
   }
   // The h1 a page shows: one inside a hidden part of the page (the editor while the overview
@@ -661,16 +661,16 @@
       const [runtime, tables, libraries, published] = await Promise.all([
         state.runtimePromise,
         xrm.WebApi.retrieveMultipleRecords(
-          'asx_runtimetable',
-          '?$select=asx_runtimetableid&$top=1',
+          'mlc_runtimetable',
+          '?$select=mlc_runtimetableid&$top=1',
         ),
         xrm.WebApi.retrieveMultipleRecords(
-          'asx_library',
-          '?$select=asx_libraryid&$filter=asx_approved eq true&$top=1',
+          'mlc_library',
+          '?$select=mlc_libraryid&$filter=mlc_approved eq true&$top=1',
         ),
         xrm.WebApi.retrieveMultipleRecords(
-          'asx_template',
-          '?$select=asx_templateid&$filter=_asx_publishedrevisionid_value ne null&$top=1',
+          'mlc_template',
+          '?$select=mlc_templateid&$filter=_mlc_publishedrevisionid_value ne null&$top=1',
         ),
       ]);
       // A caller who cannot read the runtime skips the worker condition.
@@ -692,7 +692,7 @@
     show(tab, null);
     const note = el(
       'div',
-      'Open this page from the Ascentix Documents app to connect.',
+      'Open this page from the Power Apps Document Management app to connect.',
       'empty-panel',
     );
     note.setAttribute('role', 'alert');
@@ -882,10 +882,10 @@
     if (runtime) return { Enabled: !!runtime.Enabled };
     if (!automationCache)
       automationCache = xrm.WebApi.retrieveMultipleRecords(
-        'asx_runtime',
-        "?$select=asx_enabled&$filter=asx_name eq 'Default'&$top=2",
+        'mlc_runtime',
+        "?$select=mlc_enabled&$filter=mlc_name eq 'Default'&$top=2",
       ).then((rows) =>
-        rows.entities.length === 1 ? { Enabled: !!rows.entities[0].asx_enabled } : null,
+        rows.entities.length === 1 ? { Enabled: !!rows.entities[0].mlc_enabled } : null,
       );
     const reading = automationCache;
     try {
@@ -912,9 +912,9 @@
   function problems() {
     problemsPromise ??= (async () => {
       await state.privileges;
-      if (!can('prvCreateasx_operatorcommand')) return null;
+      if (!can('prvCreatemlc_operatorcommand')) return null;
       try {
-        const summary = (await api('asx_ManageWork', { Command: 'Summary' })).Summary;
+        const summary = (await api('mlc_ManageWork', { Command: 'Summary' })).Summary;
         if (!summary) return null;
         return {
           total: PROBLEMS.reduce((sum, list) => sum + (summary[list] || 0), 0),
@@ -941,7 +941,7 @@
     return link;
   }
 
-  window.AsxdUi = {
+  window.MlcdUi = {
     BUILD,
     BOUNDS,
     TABS,

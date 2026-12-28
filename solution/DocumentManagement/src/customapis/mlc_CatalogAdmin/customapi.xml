@@ -1,0 +1,19 @@
+﻿<customapi uniquename="mlc_CatalogAdmin">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Power Apps Document Management">
+    <label description="Power Apps Document Management" languagecode="1033" />
+  </description>
+  <displayname default="CatalogAdmin">
+    <label description="CatalogAdmin" languagecode="1033" />
+  </displayname>
+  <executeprivilegename>prvCreatemlc_site</executeprivilegename>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>mlc_CatalogAdmin</name>
+  <plugintypeid>
+    <plugintypeexportkey>b04d7864-cc83-4076-b8e8-1ce98e6361c4</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

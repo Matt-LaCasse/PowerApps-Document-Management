@@ -6,7 +6,7 @@
 (() => {
   const root = document.getElementById('access'),
     $ = (id) => document.getElementById(id),
-    ui = window.AsxdUi,
+    ui = window.MlcdUi,
     xrm = window.parent?.Xrm || window.Xrm;
   if (!root) return;
   const state = {
@@ -79,7 +79,7 @@
   };
   const noList = '00000000-0000-0000-0000-000000000000';
   const INSTALL_DOCS =
-    'https://github.com/ascentix-software/Ascentix-Documents/blob/main/docs/customer-installation.md';
+    'https://github.com/Matt-LaCasse/PowerApps-Document-Management/blob/main/docs/customer-installation.md';
   const node = (tag, text, css) => {
     const n = document.createElement(tag);
     if (text != null) n.textContent = text;
@@ -223,7 +223,7 @@
   const VALID = 4,
     validationReason =
       "This SharePoint site hasn't been validated yet. Validate it in Settings › Document Management Settings, then choose Check again.";
-  const nativeKey = (s) => String(s?._asx_nativeid_value || '').toLowerCase();
+  const nativeKey = (s) => String(s?._mlc_nativeid_value || '').toLowerCase();
   const awaitingValidation = (s) => {
     const v = state.validation.get(nativeKey(s));
     return !!v && v.value !== VALID ? v : null;
@@ -264,8 +264,8 @@
   }
   // A refusal reads as the server's sentence, never as a raw response body.
   const api = (name, request) => ui.api(name, request);
-  const catalog = (request) => api('asx_CatalogAdmin', request),
-    security = (request) => api('asx_SecurityAdmin', request);
+  const catalog = (request) => api('mlc_CatalogAdmin', request),
+    security = (request) => api('mlc_SecurityAdmin', request);
   async function page(table, options, size = 50) {
     return xrm.WebApi.retrieveMultipleRecords(table, options, size);
   }
@@ -311,7 +311,7 @@
       ?.focus();
   }
   function policy() {
-    return state.library ? state.policies.get(state.library.asx_libraryid) : null;
+    return state.library ? state.policies.get(state.library.mlc_libraryid) : null;
   }
   function changed(p) {
     return p && JSON.stringify(p.entries) !== p.saved;
@@ -405,8 +405,8 @@
   function elsewhere(key, o) {
     if (state.selectedOperation && state.selectedOperation !== key) return true;
     if (!state.site) return false;
-    if (o.siteId) return o.siteId !== state.site.asx_siteid;
-    return !!o.url && state.site.asx_url !== o.url;
+    if (o.siteId) return o.siteId !== state.site.mlc_siteid;
+    return !!o.url && state.site.mlc_url !== o.url;
   }
   // Records a card's new result after one of its actions; the next draw shows it.
   function settled(o, result) {
@@ -578,7 +578,7 @@
             ? destination(o)?.id
             : null;
       const home =
-        id && state.libraries.some((l) => l.asx_libraryid === id)
+        id && state.libraries.some((l) => l.mlc_libraryid === id)
           ? id
           : o.kind === 'LibrarySetup'
             ? key
@@ -685,7 +685,7 @@
       o.kind === 'LibrarySetup' &&
       ['Blocked', 'RecoveryRequired', 'RetryWait'].includes(p.status)
     ) {
-      // Through the catalog API, so a Documents Security Administrator needs no Operator
+      // Through the catalog API, so a Document Management Security Administrator needs no Operator
       // role. The server keeps its rules: Retry of a create that may have reached SharePoint
       // is refused with the way out, and Cancel deletes nothing in SharePoint.
       const retry = control('Retry', 'card:' + key + ':retry', () =>
@@ -699,7 +699,7 @@
     } else if (p.status === 'Blocked') {
       const retry = control('Retry', 'card:' + key + ':retry', () =>
         action(async () => {
-          await api('asx_ManageWork', { Command: 'Retry', Key: o.result?.RecoveryKey || key });
+          await api('mlc_ManageWork', { Command: 'Retry', Key: o.result?.RecoveryKey || key });
           settled(o, { Status: 'Pending' });
           issue('Retry queued.');
         }, cardArea()),
@@ -813,13 +813,13 @@
   // A library's row: its name (it opens the drawer), the templates that use it, its teams, and
   // its access: changes not applied, a setup or re-point under way, or the access label.
   function libraryRow(l, card) {
-    const id = l.asx_libraryid,
+    const id = l.mlc_libraryid,
       p = state.policies.get(id),
       tr = node('tr'),
       name = node('td', null, 'library'),
       access = node('td', null, 'access'),
       used = state.usedBy.get(id),
-      b = control(l.asx_name, 'library:' + id, () => action(() => openDrawer(l, b)), 'link');
+      b = control(l.mlc_name, 'library:' + id, () => action(() => openDrawer(l, b)), 'link');
     b.classList.add('library-name');
     tr.setAttribute('data-focus-row', '');
     if (state.drawer === id) tr.classList.add('is-selected');
@@ -833,7 +833,7 @@
       access.append(status);
     } else if (s && !s.done)
       access.append(ui.status(s.stopped ? 'blocked' : 'pending', stageText(card.o, s)));
-    else if (!l.asx_approved) access.append(ui.status('blocked', 'Needs attention'));
+    else if (!l.mlc_approved) access.append(ui.status('blocked', 'Needs attention'));
     else if (p || !state.unreadable.has(id))
       access.append(ui.status(accessTone(accessLabel(p)), accessLabel(p)));
     const teams = p && p.entries.filter((e) => !e.removed && listed(p, e)).length;
@@ -883,16 +883,16 @@
     state.sites.forEach((s) => {
       const b = control(
           null,
-          'site:' + s.asx_siteid,
+          'site:' + s.mlc_siteid,
           () => action(() => selectSite(s), 'access'),
           'ad-site',
         ),
         title = node('span', null, 'site-name'),
-        count = state.siteCounts && (state.siteCounts.get(s.asx_siteid) || 0),
+        count = state.siteCounts && (state.siteCounts.get(s.mlc_siteid) || 0),
         sub = node('span', null, 'sub');
-      if (s.asx_siteid === state.site?.asx_siteid) b.setAttribute('aria-current', 'true');
-      title.append(node('strong', s.asx_name));
-      if (!s.asx_approved || awaitingValidation(s)) {
+      if (s.mlc_siteid === state.site?.mlc_siteid) b.setAttribute('aria-current', 'true');
+      title.append(node('strong', s.mlc_name));
+      if (!s.mlc_approved || awaitingValidation(s)) {
         title.append(ui.dot('attention'));
         sub.textContent = 'Needs attention';
         sub.classList.add('attention');
@@ -931,18 +931,18 @@
     $('ad-more-sites').hidden = !state.nextSites;
     $('ad-more-libraries').hidden = !state.nextLibraries;
     $('ad-more-libraries').parentNode.hidden = !state.nextLibraries;
-    $('ad-site-title').textContent = state.site?.asx_name || 'Select or add a site';
+    $('ad-site-title').textContent = state.site?.mlc_name || 'Select or add a site';
     $('ad-site-meta').textContent = state.site
       ? [
-          (state.site.asx_url || '').replace(/^https:\/\//, ''),
-          state.site.asx_approved && !awaitingValidation(state.site) ? 'Ready' : 'Needs attention',
+          (state.site.mlc_url || '').replace(/^https:\/\//, ''),
+          state.site.mlc_approved && !awaitingValidation(state.site) ? 'Ready' : 'Needs attention',
         ]
           .filter(Boolean)
           .join(' · ')
       : '';
     $('ad-site-actions').hidden = !state.site;
-    $('ad-site-error').hidden = !state.site || state.site.asx_approved;
-    const ready = !state.busy && !!state.site?.asx_approved;
+    $('ad-site-error').hidden = !state.site || state.site.mlc_approved;
+    const ready = !state.busy && !!state.site?.mlc_approved;
     // A site Dynamics has not validated: its status line, and the library actions held with
     // one reason, kept in that line (ui.disable removes it once they are released).
     const waiting = state.site && awaitingValidation(state.site),
@@ -974,7 +974,7 @@
         cards.find((c) => c.home === id),
       setups = state.site ? cards.filter((c) => !c.o.unread && c.home === c.key) : [];
     $('ad-libraries').replaceChildren(
-      ...state.libraries.map((l) => libraryRow(l, onRow(l.asx_libraryid))),
+      ...state.libraries.map((l) => libraryRow(l, onRow(l.mlc_libraryid))),
       ...setups.map((c) => setupRow(c.key, c.o)),
     );
     $('ad-libraries-card').hidden = !state.site || (!state.libraries.length && !setups.length);
@@ -983,9 +983,9 @@
     // The access drawer: a library's team access, or only the stage card of a setup.
     const p = policy(),
       setup = !state.library && cards.find((c) => c.key === state.drawer);
-    $('ad-library-title').textContent = state.library?.asx_name || setup?.o.name || '';
+    $('ad-library-title').textContent = state.library?.mlc_name || setup?.o.name || '';
     $('ad-library-status').textContent = 'Needs attention';
-    $('ad-library-status').hidden = !state.library || state.library.asx_approved;
+    $('ad-library-status').hidden = !state.library || state.library.mlc_approved;
     $('ad-library-menu').hidden = !state.library;
     $('ad-drawer-access').hidden = !state.library;
     // A setup's drawer keeps its footer only to show what its card's actions report.
@@ -1186,7 +1186,7 @@
       state.changes = removed.Notices || [];
       state.removed.add(c.id);
       state.policies.delete(c.id);
-      forget(c.id, c.kind === 'RemoveSite' ? state.site?.asx_url : null);
+      forget(c.id, c.kind === 'RemoveSite' ? state.site?.mlc_url : null);
       closeDrawer(false);
       state.library = null;
       if (c.kind === 'RemoveSite') {
@@ -1195,7 +1195,7 @@
         await loadSites();
       } else await libraries();
       loadSiteCounts().catch(() => {});
-      await window.AsxdAdmin?.refreshCatalog();
+      await window.MlcdAdmin?.refreshCatalog();
       // The drawer is gone with the library, so the site's line reports it, and focus goes to
       // the Libraries heading, or the site's when none is left; for a site, to Sites.
       issue(c.name + ' was removed from Documents.', false, 'access');
@@ -1221,15 +1221,15 @@
   async function loadSites(append = false) {
     const term = $('ad-search').value.trim().replace(/'/g, "''");
     const result = await page(
-      'asx_site',
+      'mlc_site',
       append
         ? nextOptions(state.nextSites)
-        : "?$select=asx_siteid,asx_name,asx_approved,asx_url,_asx_nativeid_value&$orderby=asx_name&$filter=statecode eq 0 and contains(asx_name,'" +
+        : "?$select=mlc_siteid,mlc_name,mlc_approved,mlc_url,_mlc_nativeid_value&$orderby=mlc_name&$filter=statecode eq 0 and contains(mlc_name,'" +
             term +
             "')",
     );
     state.sites = (append ? state.sites.concat(result.entities) : result.entities).filter(
-      (s) => !state.removed.has(s.asx_siteid),
+      (s) => !state.removed.has(s.mlc_siteid),
     );
     await readValidation(result.entities).catch(() => {});
     state.nextSites = result.nextLink || null;
@@ -1239,26 +1239,26 @@
   // Reads the site's libraries. A refresh reads the usage and access of every one shown again;
   // otherwise only the libraries shown for the first time are read.
   async function libraries(append = false, refresh = false) {
-    const before = new Set(state.libraries.map((l) => l.asx_libraryid));
+    const before = new Set(state.libraries.map((l) => l.mlc_libraryid));
     const result = await page(
-      'asx_library',
+      'mlc_library',
       append
         ? nextOptions(state.nextLibraries)
-        : '?$select=asx_libraryid,asx_name,asx_approved,asx_policyapplied&$orderby=asx_name&$filter=statecode eq 0 and _asx_siteid_value eq ' +
-            state.site.asx_siteid,
+        : '?$select=mlc_libraryid,mlc_name,mlc_approved,mlc_policyapplied&$orderby=mlc_name&$filter=statecode eq 0 and _mlc_siteid_value eq ' +
+            state.site.mlc_siteid,
     );
     state.libraries = (append ? state.libraries.concat(result.entities) : result.entities).filter(
-      (l) => !state.removed.has(l.asx_libraryid),
+      (l) => !state.removed.has(l.mlc_libraryid),
     );
     state.nextLibraries = result.nextLink || null;
     state.librariesLoaded = true;
     if (state.library)
       state.library =
-        state.libraries.find((l) => l.asx_libraryid === state.library.asx_libraryid) ||
+        state.libraries.find((l) => l.mlc_libraryid === state.library.mlc_libraryid) ||
         state.library;
     render();
     preload(
-      refresh ? state.libraries : state.libraries.filter((l) => !before.has(l.asx_libraryid)),
+      refresh ? state.libraries : state.libraries.filter((l) => !before.has(l.mlc_libraryid)),
     );
   }
   // Reads which templates use these libraries and their access, without holding up the page: a
@@ -1289,43 +1289,43 @@
   // whose Draft revision, or whose published revision, has a destination on the library. A
   // replaced revision does not count.
   async function loadUsedBy(list) {
-    const ids = list.map((l) => l.asx_libraryid),
+    const ids = list.map((l) => l.mlc_libraryid),
       destinations = [],
       revisions = new Map(),
       published = new Map();
     for (const group of groups(ids))
       destinations.push(
         ...(await readAll(
-          'asx_destination',
-          '?$select=_asx_libraryid_value,_asx_revisionid_value&$filter=' +
-            anyOf('_asx_libraryid_value', group),
+          'mlc_destination',
+          '?$select=_mlc_libraryid_value,_mlc_revisionid_value&$filter=' +
+            anyOf('_mlc_libraryid_value', group),
         )),
       );
     const revisionIds = [
-      ...new Set(destinations.map((d) => d._asx_revisionid_value).filter(Boolean)),
+      ...new Set(destinations.map((d) => d._mlc_revisionid_value).filter(Boolean)),
     ];
     for (const group of groups(revisionIds))
       for (const r of await readAll(
-        'asx_revision',
-        '?$select=asx_revisionid,asx_status,_asx_templateid_value&$filter=' +
-          anyOf('asx_revisionid', group),
+        'mlc_revision',
+        '?$select=mlc_revisionid,mlc_status,_mlc_templateid_value&$filter=' +
+          anyOf('mlc_revisionid', group),
       ))
-        revisions.set(r.asx_revisionid, r);
+        revisions.set(r.mlc_revisionid, r);
     if (revisions.size)
       for (const t of await readAll(
-        'asx_template',
-        '?$select=asx_templateid,_asx_publishedrevisionid_value',
+        'mlc_template',
+        '?$select=mlc_templateid,_mlc_publishedrevisionid_value',
       ))
-        published.set(t.asx_templateid, t._asx_publishedrevisionid_value);
+        published.set(t.mlc_templateid, t._mlc_publishedrevisionid_value);
     const users = new Map(ids.map((id) => [id, new Set()]));
     for (const d of destinations) {
-      const r = revisions.get(d._asx_revisionid_value),
-        template = r?._asx_templateid_value;
+      const r = revisions.get(d._mlc_revisionid_value),
+        template = r?._mlc_templateid_value;
       if (
         r &&
-        (r.asx_status === 'Draft' || (template && published.get(template) === r.asx_revisionid))
+        (r.mlc_status === 'Draft' || (template && published.get(template) === r.mlc_revisionid))
       )
-        users.get(d._asx_libraryid_value)?.add(template || r.asx_revisionid);
+        users.get(d._mlc_libraryid_value)?.add(template || r.mlc_revisionid);
     }
     for (const [id, used] of users) state.usedBy.set(id, used.size);
     render();
@@ -1334,11 +1334,11 @@
   async function loadSiteCounts() {
     const counts = new Map();
     for (const r of await readAll(
-      'asx_library',
-      '?$select=_asx_siteid_value&$filter=statecode eq 0',
+      'mlc_library',
+      '?$select=_mlc_siteid_value&$filter=statecode eq 0',
       5000,
     ))
-      counts.set(r._asx_siteid_value, (counts.get(r._asx_siteid_value) || 0) + 1);
+      counts.set(r._mlc_siteid_value, (counts.get(r._mlc_siteid_value) || 0) + 1);
     state.siteCounts = counts;
     render();
   }
@@ -1349,7 +1349,7 @@
     const queue = [...list];
     const next = async () => {
       for (let l = queue.shift(); l; l = queue.shift())
-        await readPolicy(l).catch(() => state.unreadable.add(l.asx_libraryid));
+        await readPolicy(l).catch(() => state.unreadable.add(l.mlc_libraryid));
     };
     await Promise.all([next(), next(), next(), next()]);
     render();
@@ -1370,7 +1370,7 @@
   async function selectLibrary(l) {
     state.library = l;
     $('ad-team-form').hidden = true;
-    const id = l.asx_libraryid;
+    const id = l.mlc_libraryid;
     if (!state.policies.has(id) || state.reading.has(id)) await readPolicy(l);
     await completePolicy(l);
     render();
@@ -1378,7 +1378,7 @@
   // Reads a library's access, unless it has changes not applied. The policy names its teams, so
   // a team deleted in Dataverse is never read by ID. One read per library at a time.
   function readPolicy(l) {
-    const id = l.asx_libraryid;
+    const id = l.mlc_libraryid;
     if (state.reading.has(id)) return state.reading.get(id);
     const work = (async () => {
       const old = state.policies.get(id);
@@ -1402,7 +1402,7 @@
         // Its kind and any warning come with the team list (loadTeams).
         if (name && !state.teams.has(e.TeamId)) state.teams.set(e.TeamId, name);
       }
-      if (result.Status === 'Applied') l.asx_policyapplied = true;
+      if (result.Status === 'Applied') l.mlc_policyapplied = true;
     })().finally(() => {
       if (state.reading.get(id) === work) state.reading.delete(id);
     });
@@ -1412,7 +1412,7 @@
   // Names the teams the policy did not name, then refreshes the catalog once the access is
   // applied. Once per read.
   async function completePolicy(l) {
-    const p = state.policies.get(l.asx_libraryid);
+    const p = state.policies.get(l.mlc_libraryid);
     if (!p || p.complete) return;
     for (const e of p.entries)
       if (!state.teams.has(e.TeamId) && deletedTeam(e.TeamId) == null)
@@ -1425,7 +1425,7 @@
           ),
         );
     p.complete = true;
-    if (p.result.Status === 'Applied') await window.AsxdAdmin?.refreshCatalog();
+    if (p.result.Status === 'Applied') await window.MlcdAdmin?.refreshCatalog();
   }
   // The access drawer, a dialog over the right of the page. It opens on a library's row, on a
   // setup's row, or from a link; closing it returns focus to what opened it, found again by its
@@ -1455,7 +1455,7 @@
     state.drawer = id;
   }
   async function openDrawer(l, invoker) {
-    showDrawer(l.asx_libraryid, invoker);
+    showDrawer(l.mlc_libraryid, invoker);
     state.library = l;
     render();
     await selectLibrary(l);
@@ -1498,10 +1498,10 @@
     const probe = o.result?.Observation;
     if (o.kind === 'Repoint' && guid(probe?.CatalogId))
       return probe.ListId && probe.ListId !== noList
-        ? { table: 'asx_library', id: probe.CatalogId }
-        : { table: 'asx_site', id: probe.CatalogId };
+        ? { table: 'mlc_library', id: probe.CatalogId }
+        : { table: 'mlc_site', id: probe.CatalogId };
     if (o.kind === 'LibrarySetup' && guid(o.result?.CatalogId) && o.result.CatalogId !== noList)
-      return { table: 'asx_library', id: o.result.CatalogId };
+      return { table: 'mlc_library', id: o.result.CatalogId };
     return null;
   }
   // Whether a site or library is Removed (statecode 1) or deleted: no active row has its ID.
@@ -1533,13 +1533,13 @@
     const ids = (d.Observation?.Libraries || []).map((l) => l.Id).filter(guid),
       found = new Set();
     let options = ids.length
-      ? '?$select=asx_listid&$filter=statecode eq 0 and (' +
-        ids.map((v) => "asx_listid eq '" + v + "'").join(' or ') +
+      ? '?$select=mlc_listid&$filter=statecode eq 0 and (' +
+        ids.map((v) => "mlc_listid eq '" + v + "'").join(' or ') +
         ')'
       : null;
     while (options) {
-      const rows = await page('asx_library', options);
-      rows.entities.forEach((r) => found.add(String(r.asx_listid).toLowerCase()));
+      const rows = await page('mlc_library', options);
+      rows.entities.forEach((r) => found.add(String(r.mlc_listid).toLowerCase()));
       options = rows.nextLink ? nextOptions(rows.nextLink) : null;
     }
     return found;
@@ -1552,20 +1552,20 @@
   }
   async function discoverActivity(append = false) {
     const rows = await page(
-      'asx_operation',
+      'mlc_operation',
       append
         ? nextOptions(state.nextActivity)
-        : "?$select=asx_workkey,asx_workkind,asx_displayname,asx_siteurl,asx_status&$orderby=createdon desc&$filter=(asx_workkind eq 'SiteValidation' or asx_workkind eq 'LibrarySetup' or asx_workkind eq 'LibraryValidation' or asx_workkind eq 'LibraryDiscovery' or asx_workkind eq 'Repoint') and asx_status ne 'Discovered' and asx_status ne 'Applied' and asx_status ne 'Approved' and asx_status ne 'Cancelled' and asx_status ne 'Superseded'",
+        : "?$select=mlc_workkey,mlc_workkind,mlc_displayname,mlc_siteurl,mlc_status&$orderby=createdon desc&$filter=(mlc_workkind eq 'SiteValidation' or mlc_workkind eq 'LibrarySetup' or mlc_workkind eq 'LibraryValidation' or mlc_workkind eq 'LibraryDiscovery' or mlc_workkind eq 'Repoint') and mlc_status ne 'Discovered' and mlc_status ne 'Applied' and mlc_status ne 'Approved' and mlc_status ne 'Cancelled' and mlc_status ne 'Superseded'",
     );
     // A re-point's command and ID come from its probe when it is first read (see
     // refreshOperations), so a blocked re-point still offers "Re-point again" after a reload.
     // Until that read its card shows neither a message nor an action.
     for (const r of rows.entities)
-      track(r.asx_workkey, {
-        name: r.asx_displayname,
-        url: r.asx_workkind === 'Repoint' ? undefined : r.asx_siteurl,
-        kind: r.asx_workkind,
-        status: r.asx_status,
+      track(r.mlc_workkey, {
+        name: r.mlc_displayname,
+        url: r.mlc_workkind === 'Repoint' ? undefined : r.mlc_siteurl,
+        kind: r.mlc_workkind,
+        status: r.mlc_status,
         unread: true,
       });
     state.nextActivity = rows.nextLink || null;
@@ -1574,11 +1574,11 @@
   // and it has no changes not applied. A run that stopped or waits to retry waits for the admin,
   // so it is read again only while its library's drawer is open.
   const polled = (l) => {
-    const p = state.policies.get(l.asx_libraryid);
+    const p = state.policies.get(l.mlc_libraryid);
     return (
       !!p?.result.Policy?.OperationKey &&
       !changed(p) &&
-      (!stuckRun(p) || l.asx_libraryid === state.drawer)
+      (!stuckRun(p) || l.mlc_libraryid === state.drawer)
     );
   };
   const pendingPolicy = () => state.libraries.some(polled);
@@ -1617,7 +1617,7 @@
     }
     const live = observations.filter(([key]) => state.operations.has(key));
     const signature = JSON.stringify([
-      state.site?.asx_siteid,
+      state.site?.mlc_siteid,
       state.selectedOperation,
       live.map(([key, o]) => [key, progressState(o)]),
     ]);
@@ -1626,14 +1626,14 @@
       if (['Ready', 'Approved', 'Applied', 'Discovered'].includes(result.Status)) {
         state.completed.set(key, {
           ...o,
-          url: o.url || result.Observation?.WebUrl || state.site?.asx_url,
+          url: o.url || result.Observation?.WebUrl || state.site?.mlc_url,
         });
         while (state.completed.size > 4)
           state.completed.delete(state.completed.keys().next().value);
       }
       if (result.Status === 'Discovered') {
         state.operations.delete(key);
-        if (state.site?.asx_siteid === result.Observation.SiteId) {
+        if (state.site?.mlc_siteid === result.Observation.SiteId) {
           state.discovery = result;
           state.registered = await registeredLists(result);
           showDiscovery();
@@ -1644,10 +1644,10 @@
         state.operations.delete(key);
         state.changes = result.Observation?.Changes || [];
         await loadSites();
-        const site = state.sites.find((s) => s.asx_siteid === state.site?.asx_siteid);
+        const site = state.sites.find((s) => s.mlc_siteid === state.site?.mlc_siteid);
         if (site) state.site = site;
         if (state.site) await libraries();
-        await window.AsxdAdmin?.refreshCatalog();
+        await window.MlcdAdmin?.refreshCatalog();
         issue(o.name + ' re-pointed.', false, 'access');
         continue;
       }
@@ -1657,10 +1657,10 @@
         await loadSites();
         loadSiteCounts().catch(() => {});
         if (o.kind === 'SiteValidation' && result.CatalogId) {
-          const added = state.sites.find((s) => s.asx_siteid === result.CatalogId);
+          const added = state.sites.find((s) => s.mlc_siteid === result.CatalogId);
           if (added) await selectSite(added);
         } else if (state.site) await libraries();
-        await window.AsxdAdmin?.refreshCatalog();
+        await window.MlcdAdmin?.refreshCatalog();
         state.operations.delete(key);
         issue(result.Issue ? o.name + ': ' + result.Issue : o.name + ' is ready.', false, 'access');
       }
@@ -1669,7 +1669,7 @@
       if (polled(l)) {
         await readPolicy(l);
         // Only the drawer's library names its teams and refreshes the catalog.
-        if (l.asx_libraryid === state.drawer) await completePolicy(l);
+        if (l.mlc_libraryid === state.drawer) await completePolicy(l);
       }
     state.progressSignature = signature;
     render();
@@ -1700,35 +1700,35 @@
     });
     return state.startPromise;
   }
-  window.AsxdSites = {
+  window.MlcdSites = {
     open: start,
     selectLibrary: async (id) => {
       await start();
       await action(async () => {
         if (!guid(id)) throw new Error('Select a library.');
         const l = await xrm.WebApi.retrieveRecord(
-          'asx_library',
+          'mlc_library',
           id,
-          '?$select=asx_libraryid,asx_name,_asx_siteid_value,asx_approved,asx_policyapplied,statecode',
+          '?$select=mlc_libraryid,mlc_name,_mlc_siteid_value,mlc_approved,mlc_policyapplied,statecode',
         );
         // A link to a removed library does not bring it back into the list.
-        if (l.statecode === 1 || state.removed.has(l.asx_libraryid))
+        if (l.statecode === 1 || state.removed.has(l.mlc_libraryid))
           throw new Error('This library was removed from Documents. Add it again to use it.');
         const s = await xrm.WebApi.retrieveRecord(
-          'asx_site',
-          l._asx_siteid_value,
-          '?$select=asx_siteid,asx_name,asx_approved,asx_url,_asx_nativeid_value',
+          'mlc_site',
+          l._mlc_siteid_value,
+          '?$select=mlc_siteid,mlc_name,mlc_approved,mlc_url,_mlc_nativeid_value',
         );
-        if (!state.sites.some((v) => v.asx_siteid === s.asx_siteid)) state.sites.push(s);
+        if (!state.sites.some((v) => v.mlc_siteid === s.mlc_siteid)) state.sites.push(s);
         await selectSite(s);
-        if (!state.libraries.some((v) => v.asx_libraryid === id)) state.libraries.push(l);
+        if (!state.libraries.some((v) => v.mlc_libraryid === id)) state.libraries.push(l);
         await openDrawer(l, $('ad-site-title'));
       }, 'access');
     },
     redraw: render,
     // Tracks a setup or other operation as a card and reads it at once (as a reload finds one).
     trackOperation: async (key, name, kind) => {
-      track(key, { name, kind, url: state.site?.asx_url });
+      track(key, { name, kind, url: state.site?.mlc_url });
       await refreshOperations();
     },
   };
@@ -1736,7 +1736,7 @@
   ui.onTab('access', async () => {
     await start();
     const link = ui.deeplink();
-    if (link?.library) await window.AsxdSites.selectLibrary(link.library);
+    if (link?.library) await window.MlcdSites.selectLibrary(link.library);
   });
   ui.menu($('ad-site-menu'), $('ad-site-menu-list'));
   ui.menu($('ad-library-menu'), $('ad-library-menu-list'));
@@ -1906,18 +1906,18 @@
     }, 'access-add');
   $('ad-recheck').onclick = () =>
     action(async () => {
-      if (!state.site?._asx_nativeid_value)
+      if (!state.site?._mlc_nativeid_value)
         throw new Error('Select the native site through Add site.');
       const result = await catalog({
         Command: 'AddSite',
-        NativeSiteId: state.site._asx_nativeid_value,
-        Name: state.site.asx_name,
+        NativeSiteId: state.site._mlc_nativeid_value,
+        Name: state.site.mlc_name,
         RequestId: crypto.randomUUID(),
       });
       track(result.Key, {
-        name: state.site.asx_name,
+        name: state.site.mlc_name,
         kind: 'SiteValidation',
-        url: state.site.asx_url,
+        url: state.site.mlc_url,
       });
     }, 'access');
   // Check again reads the site's validation status again. Once Valid, the line goes and focus
@@ -1989,13 +1989,13 @@
     action(async () => {
       const result = await catalog({
         Command: 'DiscoverLibraries',
-        SiteId: state.site.asx_siteid,
+        SiteId: state.site.mlc_siteid,
         RequestId: crypto.randomUUID(),
       });
       track(result.Key, {
         name: 'Existing libraries',
         kind: 'LibraryDiscovery',
-        url: state.site.asx_url,
+        url: state.site.mlc_url,
       });
       issue('Finding document libraries…', false, 'access');
     }, 'access');
@@ -2055,13 +2055,13 @@
     await action(async () => {
       const result = await catalog({
         Command: 'CreateLibrary',
-        SiteId: state.site.asx_siteid,
+        SiteId: state.site.mlc_siteid,
         Name: name,
         Entries: team ? [{ TeamId: team, Access: access }] : [],
         RequestId: crypto.randomUUID(),
         ...(warnings.length ? { AcknowledgeBroaderAccess: true } : {}),
       });
-      track(result.Key, { name, kind: 'LibrarySetup', url: state.site.asx_url });
+      track(result.Key, { name, kind: 'LibrarySetup', url: state.site.mlc_url });
       $('ad-library-form').hidden = true;
       // The form closes, so the site's line reports it and focus returns to ＋ Create library.
       issue('Creating ' + name + '.', false, 'access');
@@ -2127,7 +2127,7 @@
     await action(async () => {
       const latest = await security({
         Command: 'GetPolicy',
-        LibraryId: state.library.asx_libraryid,
+        LibraryId: state.library.mlc_libraryid,
       });
       const signature = (entries) =>
         JSON.stringify(
@@ -2144,7 +2144,7 @@
       // is sent with no access.
       const result = await security({
         Command: 'ApplyPolicy',
-        LibraryId: state.library.asx_libraryid,
+        LibraryId: state.library.mlc_libraryid,
         RowVersion: latest.RowVersion || null,
         Entries: p.entries.map((e) => ({
           TeamId: e.TeamId,
@@ -2170,7 +2170,7 @@
       if (!key) throw new Error('This library has no access run to retry.');
       p.result = await security({
         Command: 'RetryAccessRun',
-        LibraryId: state.library.asx_libraryid,
+        LibraryId: state.library.mlc_libraryid,
         OperationKey: key,
       });
       issue('Access run queued to run again. It stops again if the cause remains.');
@@ -2181,9 +2181,9 @@
     command(
       {
         kind: 'CancelAccessRun',
-        id: state.library.asx_libraryid,
+        id: state.library.mlc_libraryid,
         key,
-        name: state.library.asx_name,
+        name: state.library.mlc_name,
       },
       $('ad-run-cancel'),
       'access-library',
@@ -2193,7 +2193,7 @@
   $('ad-repoint-site').onclick = () => {
     if (!state.site) return;
     command(
-      { kind: 'RepointSite', id: state.site.asx_siteid, name: state.site.asx_name },
+      { kind: 'RepointSite', id: state.site.mlc_siteid, name: state.site.mlc_name },
       $('ad-site-menu'),
       'access',
     );
@@ -2201,7 +2201,7 @@
   $('ad-remove-site').onclick = () => {
     if (!state.site || ui.blocked($('ad-remove-site'))) return;
     command(
-      { kind: 'RemoveSite', id: state.site.asx_siteid, name: state.site.asx_name },
+      { kind: 'RemoveSite', id: state.site.mlc_siteid, name: state.site.mlc_name },
       $('ad-site-menu'),
       'access',
     );
@@ -2209,7 +2209,7 @@
   $('ad-repoint-library').onclick = () => {
     if (!state.library) return;
     command(
-      { kind: 'RepointLibrary', id: state.library.asx_libraryid, name: state.library.asx_name },
+      { kind: 'RepointLibrary', id: state.library.mlc_libraryid, name: state.library.mlc_name },
       $('ad-library-menu'),
       'access-library',
     );
@@ -2217,7 +2217,7 @@
   $('ad-remove-library').onclick = () => {
     if (!state.library) return;
     command(
-      { kind: 'RemoveLibrary', id: state.library.asx_libraryid, name: state.library.asx_name },
+      { kind: 'RemoveLibrary', id: state.library.mlc_libraryid, name: state.library.mlc_name },
       $('ad-library-menu'),
       'access-library',
     );

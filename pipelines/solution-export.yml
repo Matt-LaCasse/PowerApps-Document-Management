@@ -20,36 +20,36 @@ jobs:
       - task: microsoft-IsvExpTools.PowerPlatform-BuildTools.export-solution.PowerPlatformExportSolution@2
         inputs:
           authenticationType: PowerPlatformSPN
-          PowerPlatformSPN: Ascentix Documents DEV
+          PowerPlatformSPN: Document Management DEV
           Environment: $(DocumentsDevUrl)
-          SolutionName: AscentixDocuments
-          SolutionOutputFile: $(Build.ArtifactStagingDirectory)/AscentixDocuments.zip
+          SolutionName: DocumentManagement
+          SolutionOutputFile: $(Build.ArtifactStagingDirectory)/DocumentManagement.zip
           Managed: false
           AsyncOperation: true
           MaxAsyncWaitTime: 30
       - task: microsoft-IsvExpTools.PowerPlatform-BuildTools.export-solution.PowerPlatformExportSolution@2
         inputs:
           authenticationType: PowerPlatformSPN
-          PowerPlatformSPN: Ascentix Documents DEV
+          PowerPlatformSPN: Document Management DEV
           Environment: $(DocumentsDevUrl)
-          SolutionName: AscentixDocuments
-          SolutionOutputFile: $(Build.ArtifactStagingDirectory)/AscentixDocuments_managed.zip
+          SolutionName: DocumentManagement
+          SolutionOutputFile: $(Build.ArtifactStagingDirectory)/DocumentManagement_managed.zip
           Managed: true
           AsyncOperation: true
           MaxAsyncWaitTime: 30
       - task: microsoft-IsvExpTools.PowerPlatform-BuildTools.unpack-solution.PowerPlatformUnpackSolution@2
         inputs:
-          SolutionInputFile: $(Build.ArtifactStagingDirectory)/AscentixDocuments.zip
-          SolutionTargetFolder: solution/AscentixDocuments/src
+          SolutionInputFile: $(Build.ArtifactStagingDirectory)/DocumentManagement.zip
+          SolutionTargetFolder: solution/DocumentManagement/src
           SolutionType: Both
       - pwsh: |
           $ErrorActionPreference = 'Stop'
           git config core.longpaths true
-          git config user.email "pipeline@ascentix.ca"
+          git config user.email "pipeline@localhost"
           git config user.name "Documents export pipeline"
           $branch = "export/dev-$(Build.BuildId)"
           git switch -c $branch
-          git add solution/AscentixDocuments/src
+          git add solution/DocumentManagement/src
           if (-not (git status --porcelain)) { Write-Host 'No solution changes.'; exit 0 }
           git commit -m "Export DEV solution (build $(Build.BuildId))"
           git push origin "HEAD:refs/heads/$branch"
