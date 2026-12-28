@@ -25,13 +25,15 @@ $stage = Join-Path ([IO.Path]::GetTempPath()) ('documents-pack-' + [Guid]::NewGu
 [IO.Directory]::CreateDirectory($stage) | Out-Null
 [IO.Directory]::CreateDirectory($output) | Out-Null
 Get-ChildItem -LiteralPath $source -Force | Copy-Item -Destination $stage -Recurse
-$relativeMetadata = $metadata[0].FullName.Substring($source.TrimEnd('\','/').Length + 1)
-$stagedMetadata = Join-Path $stage $relativeMetadata
 $assemblyRelativePath = $plugin.PluginAssembly.FileName.TrimStart('/','\')
 Copy-Item -LiteralPath $PluginAssemblyPath -Destination (Join-Path $stage $assemblyRelativePath) -Force
 if ($SigningMode -eq 'Development') {
-    $text = [IO.File]::ReadAllText($stagedMetadata).Replace($originalIdentity, $identity.FullName)
-    [IO.File]::WriteAllText($stagedMetadata, $text, [Text.UTF8Encoding]::new($false))
+    # The manifest, the plug-in types and every step name the assembly in full.
+    foreach ($xmlFile in Get-ChildItem -LiteralPath $stage -Filter '*.xml' -Recurse) {
+        $text = [IO.File]::ReadAllText($xmlFile.FullName)
+        if (-not $text.Contains($originalIdentity)) { continue }
+        [IO.File]::WriteAllText($xmlFile.FullName, $text.Replace($originalIdentity, $identity.FullName), [Text.UTF8Encoding]::new($false))
+    }
 }
 # client/<folder>/<file> ships as the web resource mlc_<folder>/<file>.
 $assets = @('admin/index.html','admin/admin.css','admin/shell.js','admin/admin.js','admin/sites-access.js','admin/operations.js','form/documents-tab.js')
@@ -114,6 +116,8 @@ $packages = foreach ($type in @('Unmanaged','Managed')) {
         if ($packed.ImportExportXml.SolutionManifest.Version -ne $version -or [string]$packed.ImportExportXml.SolutionManifest.Managed -ne $expectedManaged) { throw 'Packed solution version/type mismatch.' }
         $dlls = @($archive.Entries | Where-Object { $_.FullName -like '*.dll' })
         if ($dlls.Count -ne 1 -or (Entry-Hash $dlls[0]) -ne (Get-FileHash -LiteralPath $PluginAssemblyPath).Hash) { throw 'Packed plugin differs from supplied assembly.' }
+        $named = @(foreach ($part in 'solution.xml','customizations.xml') { [regex]::Matches((Read-Entry $archive.GetEntry($part)), [regex]::Escape($identity.Name) + ', Version=[^"<]*?PublicKeyToken=\w+') | ForEach-Object Value }) | Sort-Object -Unique
+        if (@($named).Count -ne 1 -or $named -ne $identity.FullName) { throw "Packed solution names another plug-in identity: $($named -join '; ')" }
         foreach ($name in $assets) {
             [xml]$resource = Get-Content -LiteralPath (Join-Path $source "WebResources/mlc_$name.data.xml") -Raw
             $entry = $archive.GetEntry($resource.WebResource.FileName.TrimStart('/'))
