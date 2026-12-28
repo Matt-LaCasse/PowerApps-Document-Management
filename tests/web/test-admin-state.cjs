@@ -201,7 +201,7 @@ async function boot({
                     ]
                   : table === 'mlc_site'
                     ? [
-                        { mlc_siteid: 'site-a', mlc_name: 'Delivery' },
+                        { mlc_siteid: 'site-a', mlc_name: 'Example' },
                         { mlc_siteid: 'site-b', mlc_name: 'Commercial' },
                       ]
                     : []),
@@ -641,7 +641,7 @@ async function boot({
     assert.equal(cards[0].querySelector('.card-head .muted').textContent, '1 library');
     const dest = cards[0].querySelector('.dest-row');
     assert.equal(dest.querySelector('strong').textContent, 'Business documents');
-    assert.equal(dest.querySelector('.muted').textContent, 'Delivery › General');
+    assert.equal(dest.querySelector('.muted').textContent, 'Example › General');
     assert.equal(dest.querySelector('.teams').textContent, '0 teams');
     assert.equal(
       cards[1].querySelector('.card-head .muted').textContent,
@@ -2584,7 +2584,7 @@ async function boot({
     const row = t.$('step-1').querySelector('.destination-row');
     assert.equal(row.querySelector('.eyebrow').textContent, 'Destination 1');
     assert.equal(row.querySelector('strong').textContent, 'Business documents');
-    assert.equal(row.querySelector('.where').textContent, 'Delivery › General');
+    assert.equal(row.querySelector('.where').textContent, 'Example › General');
     assert.equal(
       t.$('step-1').querySelector('.who-can-open .reason').textContent,
       'Needs the Document Management Security Administrator role.',
@@ -4000,7 +4000,7 @@ async function boot({
           before: 'lib-old',
           after: library,
         },
-        'Destination Business documents now uses Delivery › General',
+        'Destination Business documents now uses Example › General',
       ],
     ];
     for (const [entry, expected] of cases) assert.equal(text(entry), expected, entry.kind);
@@ -4115,7 +4115,7 @@ async function boot({
     assert.equal(request.RecordId, RECORD);
     assert.equal(t.$('preview-status').textContent, 'Preview updated: 1 destination, 2 folders.');
     const card = t.$('previewTrees').querySelector('.preview-card');
-    assert.equal(card.querySelector('.eyebrow').textContent, 'Business documents · Delivery');
+    assert.equal(card.querySelector('.eyebrow').textContent, 'Business documents · Example');
     const nodes = [...card.querySelectorAll('.preview-node')];
     assert.deepEqual(
       nodes.map((n) => [n.visibleText, n.style.paddingLeft]),

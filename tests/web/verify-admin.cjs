@@ -104,7 +104,7 @@ for (const removed of [
 ])
   if (html.includes(removed) || js.includes(removed))
     throw new Error('Evidence recovery is removed: ' + removed);
-const planning = read('src/DocumentManagement.Domain/Planning.cs');
+const planning = read('src/MLC.DocumentManagement.Domain/Planning.cs');
 const bounds = /public static class Bounds\s*\{([\s\S]*?)\n\}/.exec(planning)[1];
 const shellBounds = /const BOUNDS = \{([\s\S]*?)\};/.exec(read('client/admin/shell.js'))?.[1];
 assert(shellBounds, 'MlcdUi.BOUNDS is missing from shell.js');

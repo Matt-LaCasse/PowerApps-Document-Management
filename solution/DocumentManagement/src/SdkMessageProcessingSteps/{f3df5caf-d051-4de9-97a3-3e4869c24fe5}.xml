@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <SdkMessageProcessingStep Name="Document Management: guard Update mlc_source" SdkMessageProcessingStepId="{f3df5caf-d051-4de9-97a3-3e4869c24fe5}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SdkMessageId>20bebb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
-  <PluginTypeName>DocumentManagement.Plugins.RevisionGuard, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
+  <PluginTypeName>MLC.DocumentManagement.Plugins.RevisionGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
   <PluginTypeId>1b086e0f-818c-41e9-b5f7-2463ea3c1ecf</PluginTypeId>
   <PrimaryEntity>mlc_source</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>

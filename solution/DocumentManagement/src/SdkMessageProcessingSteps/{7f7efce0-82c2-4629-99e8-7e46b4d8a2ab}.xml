@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <SdkMessageProcessingStep Name="Document Management: guard Delete mlc_attempt" SdkMessageProcessingStepId="{7f7efce0-82c2-4629-99e8-7e46b4d8a2ab}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SdkMessageId>a1bdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
-  <PluginTypeName>DocumentManagement.Plugins.StateGuard, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
+  <PluginTypeName>MLC.DocumentManagement.Plugins.StateGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
   <PluginTypeId>bc14c722-add1-4ef8-9ec1-050517e3b914</PluginTypeId>
   <PrimaryEntity>mlc_attempt</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>

@@ -12,7 +12,7 @@ $metadata = @(Get-ChildItem -LiteralPath (Join-Path $source 'PluginAssemblies') 
 if ($metadata.Count -ne 1) { throw 'Expected one solution plugin assembly.' }
 [xml]$plugin = Get-Content -LiteralPath $metadata[0].FullName -Raw
 $originalIdentity = $plugin.PluginAssembly.FullName
-if ($identity.Name -ne 'DocumentManagement.Plugins' -or $identity.GetPublicKeyToken().Length -eq 0) { throw 'Expected the signed Documents plugin assembly.' }
+if ($identity.Name -ne 'MLC.DocumentManagement.Plugins' -or $identity.GetPublicKeyToken().Length -eq 0) { throw 'Expected the signed Documents plugin assembly.' }
 if ($SigningMode -eq 'Official' -and $identity.FullName -ne $originalIdentity) { throw 'Official assembly identity differs from the solution. A development build cannot replace an official assembly.' }
 [xml]$manifest = Get-Content -LiteralPath (Join-Path $source 'Other/Solution.xml') -Raw
 $solution = $manifest.ImportExportXml.SolutionManifest

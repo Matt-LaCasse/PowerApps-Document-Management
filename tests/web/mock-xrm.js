@@ -26,9 +26,9 @@
   };
   const site = {
     mlc_siteid: IDS.site,
-    mlc_name: 'Delivery',
+    mlc_name: 'Example',
     mlc_approved: true,
-    mlc_url: 'https://contoso.sharepoint.com/sites/delivery',
+    mlc_url: 'https://contoso.sharepoint.com/sites/projects',
     _mlc_nativeid_value: IDS.native,
     statecode: 0,
   };
@@ -38,7 +38,7 @@
     _mlc_siteid_value: IDS.site,
     mlc_approved: true,
     mlc_policyapplied: true,
-    mlc_entryurl: 'https://contoso.sharepoint.com/sites/delivery/General',
+    mlc_entryurl: 'https://contoso.sharepoint.com/sites/projects/General',
     statecode: 0,
   };
   const template = {
@@ -128,7 +128,7 @@
     const candidate = {
       ListId: IDS.candidate,
       Title: 'Project documents',
-      Url: '/sites/delivery/Project documents',
+      Url: '/sites/projects/Project documents',
       CreatedUtc: ago(30),
       IsLibrary: true,
       TitleMatches: true,
@@ -157,7 +157,7 @@
             ...candidate,
             ListId: IDS.other,
             Title: 'Project documents 2',
-            Url: '/sites/delivery/Project documents 2',
+            Url: '/sites/projects/Project documents 2',
             TitleMatches: false,
             UrlMatches: false,
           },
@@ -369,8 +369,8 @@
         return [
           {
             sharepointsiteid: IDS.native,
-            name: 'Delivery',
-            absoluteurl: 'https://contoso.sharepoint.com/sites/delivery',
+            name: 'Example',
+            absoluteurl: 'https://contoso.sharepoint.com/sites/projects',
             ...validation(),
           },
         ];

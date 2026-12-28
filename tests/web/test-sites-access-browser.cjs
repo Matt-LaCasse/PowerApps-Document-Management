@@ -245,20 +245,20 @@ async function open(context, tab, extra = '') {
     await page.locator('#ad-add-site').click();
     const combo = page.getByRole('combobox', { name: 'SharePoint site' });
     await combo.fill('Deliv');
-    await page.getByRole('option', { name: 'Delivery' }).waitFor();
+    await page.getByRole('option', { name: 'Example' }).waitFor();
     await combo.press('ArrowDown');
     assert.equal(await combo.getAttribute('aria-activedescendant'), 'ad-native-0');
     await combo.press('Enter');
-    assert.equal(await combo.inputValue(), 'Delivery');
+    assert.equal(await combo.inputValue(), 'Example');
     await page.locator('#ad-validate').click();
-    const siteProgress = page.getByRole('progressbar', { name: 'Delivery setup progress' });
+    const siteProgress = page.getByRole('progressbar', { name: 'Example setup progress' });
     await siteProgress.waitFor();
     assert.equal(await siteProgress.getAttribute('max'), '3');
     await page.evaluate(() => (window.__mock.siteStatus = 'Captured'));
     await page.getByText('Finishing setup', { exact: true }).waitFor({ timeout: 12000 });
     assert.equal(await siteProgress.getAttribute('value'), '2');
     await page.evaluate(() => (window.__mock.siteStatus = 'Approved'));
-    await page.getByText('Delivery is ready.', { exact: true }).waitFor({ timeout: 12000 });
+    await page.getByText('Example is ready.', { exact: true }).waitFor({ timeout: 12000 });
     assert.equal(await siteProgress.getAttribute('value'), '3');
     assert.deepEqual(page.errors, []);
     // A site Dynamics has not validated: the status line wraps under the header, the library

@@ -222,15 +222,15 @@ These are the implementation entry points used for this guide. Source links are 
 | Area | Source |
 |---|---|
 | Template administration | [admin.js](../client/admin/admin.js), [sites-access.js](../client/admin/sites-access.js) |
-| Preview, publication and record events | [DocumentApis.cs](../src/DocumentManagement.Plugins/DocumentApis.cs), [WorkerOutboxAppend.cs](../src/DocumentManagement.Plugins/WorkerOutboxAppend.cs) |
-| Draft persistence | [CreateDraftApi.cs](../src/DocumentManagement.Plugins/CreateDraftApi.cs), [draft lifecycle explanation](draft-save-lifecycle.md) |
-| Conditions and folder planning | [Expressions.cs](../src/DocumentManagement.Conditions/Expressions.cs), [Planning.cs](../src/DocumentManagement.Domain/Planning.cs) |
-| Worker routing and identity validation | [WorkerApis.cs](../src/DocumentManagement.Plugins/WorkerApis.cs), [RuntimeProfile.cs](../src/DocumentManagement.Dataverse/RuntimeProfile.cs) |
-| Folder execution state machine | [WorkerCoordinator.cs](../src/DocumentManagement.Dataverse/WorkerCoordinator.cs) |
+| Preview, publication and record events | [DocumentApis.cs](../src/MLC.DocumentManagement.Plugins/DocumentApis.cs), [WorkerOutboxAppend.cs](../src/MLC.DocumentManagement.Plugins/WorkerOutboxAppend.cs) |
+| Draft persistence | [CreateDraftApi.cs](../src/MLC.DocumentManagement.Plugins/CreateDraftApi.cs), [draft lifecycle explanation](draft-save-lifecycle.md) |
+| Conditions and folder planning | [Expressions.cs](../src/MLC.DocumentManagement.Conditions/Expressions.cs), [Planning.cs](../src/MLC.DocumentManagement.Domain/Planning.cs) |
+| Worker routing and identity validation | [WorkerApis.cs](../src/MLC.DocumentManagement.Plugins/WorkerApis.cs), [RuntimeProfile.cs](../src/MLC.DocumentManagement.Dataverse/RuntimeProfile.cs) |
+| Folder execution state machine | [WorkerCoordinator.cs](../src/MLC.DocumentManagement.Dataverse/WorkerCoordinator.cs) |
 | Flow schedule and transport | [solution flows](../solution/DocumentManagement/src/Workflows) |
-| Site/library onboarding | [CatalogApproval.cs](../src/DocumentManagement.Dataverse/CatalogApproval.cs), [LibraryProvisioning.cs](../src/DocumentManagement.Dataverse/LibraryProvisioning.cs) |
-| Team policies and membership | [SecurityAdministration.cs](../src/DocumentManagement.Dataverse/SecurityAdministration.cs), [SecurityWorker.cs](../src/DocumentManagement.Dataverse/SecurityWorker.cs), [SecurityRefresh.cs](../src/DocumentManagement.Dataverse/SecurityRefresh.cs) |
-| Native navigation | [NativeLocations.cs](../src/DocumentManagement.Dataverse/NativeLocations.cs) |
-| Concurrency and retention | [WorkCoordination.cs](../src/DocumentManagement.Dataverse/WorkCoordination.cs), [WorkRetention.cs](../src/DocumentManagement.Dataverse/WorkRetention.cs) |
+| Site/library onboarding | [CatalogApproval.cs](../src/MLC.DocumentManagement.Dataverse/CatalogApproval.cs), [LibraryProvisioning.cs](../src/MLC.DocumentManagement.Dataverse/LibraryProvisioning.cs) |
+| Team policies and membership | [SecurityAdministration.cs](../src/MLC.DocumentManagement.Dataverse/SecurityAdministration.cs), [SecurityWorker.cs](../src/MLC.DocumentManagement.Dataverse/SecurityWorker.cs), [SecurityRefresh.cs](../src/MLC.DocumentManagement.Dataverse/SecurityRefresh.cs) |
+| Native navigation | [NativeLocations.cs](../src/MLC.DocumentManagement.Dataverse/NativeLocations.cs) |
+| Concurrency and retention | [WorkCoordination.cs](../src/MLC.DocumentManagement.Dataverse/WorkCoordination.cs), [WorkRetention.cs](../src/MLC.DocumentManagement.Dataverse/WorkRetention.cs) |
 
 For operational procedures see [operations](operations.md). See the [beta release notes](public-beta.md) for evaluation limits.

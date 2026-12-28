@@ -62,7 +62,7 @@ const refused = (message) => ({ ok: false, json: async () => ({ error: { message
 
 const site = {
     mlc_siteid: id(1),
-    mlc_name: 'Delivery',
+    mlc_name: 'Example',
     mlc_approved: true,
     _mlc_nativeid_value: id(2),
   },
@@ -82,7 +82,7 @@ const libraryQueries = [],
   nativeQueries = [],
   navigations = [];
 // The SharePoint sites Dataverse document management has.
-let nativeSites = [{ sharepointsiteid: id(2), name: 'Delivery' }];
+let nativeSites = [{ sharepointsiteid: id(2), name: 'Example' }];
 const requests = [],
   // The API each request went to, in the same order as requests.
   apis = [],
@@ -362,7 +362,7 @@ const stage = (team, access) => {
 };
 (async () => {
   await document.fire('DOMContentLoaded');
-  assert.equal(nodes['ad-site-title'].textContent, 'Delivery');
+  assert.equal(nodes['ad-site-title'].textContent, 'Example');
   await pressFocused(libraryButton('General'));
   // The site header links to Monitor with the problem count, read once at load.
   const problemPill = nodes['ad-site-problems'].querySelector('.problem-pill');
@@ -503,11 +503,11 @@ const stage = (team, access) => {
   // Add site: pick a SharePoint site in the combobox, then add and check it.
   await press(nodes['ad-add-site']);
   await press(nodes['ad-native-list'].querySelectorAll('[role=option]')[0]);
-  assert.equal(nodes['ad-native-search'].value, 'Delivery');
+  assert.equal(nodes['ad-native-search'].value, 'Example');
   await pressFocused(nodes['ad-validate']);
   assert(document.activeElement === nodes['ad-add-site'], 'Add site returns focus to ＋ Add');
   assert.equal(requests.find((r) => r.Command === 'AddSite').NativeSiteId, id(2));
-  assert.equal(requests.find((r) => r.Command === 'AddSite').Name, 'Delivery');
+  assert.equal(requests.find((r) => r.Command === 'AddSite').Name, 'Example');
   await timers.shift()();
   assert.match(nodes['ad-provision-progress'].textContent, /Finishing setup/);
   const verifiedBox = nodes['ad-provision-progress'].children[0];
@@ -761,7 +761,7 @@ const stage = (team, access) => {
     Key: 'catalogprobe:test',
     Observation: {
       Changes: [
-        'https://example.sharepoint.com/sites/proto/General → https://example.sharepoint.com/sites/proto/<b>Shared</b>',
+        'https://example.sharepoint.com/sites/sales/General → https://example.sharepoint.com/sites/sales/<b>Shared</b>',
       ],
     },
   };
@@ -770,13 +770,13 @@ const stage = (team, access) => {
   assert.equal(nodes['ad-changes'].hidden, false);
   assert.equal(
     nodes['ad-changes'].children[0].textContent,
-    'https://example.sharepoint.com/sites/proto/General → https://example.sharepoint.com/sites/proto/<b>Shared</b>',
+    'https://example.sharepoint.com/sites/sales/General → https://example.sharepoint.com/sites/sales/<b>Shared</b>',
     'Changes are text, never markup',
   );
   // A library that no longer exists is reported on its card.
   await nodes['ad-site-menu'].onclick();
   await press(menuItem('ad-site-menu-list', 'Re-point site'));
-  assert.match(document.activeElement.textContent, /Re-point Delivery: .*SharePoint site record/);
+  assert.match(document.activeElement.textContent, /Re-point Example: .*SharePoint site record/);
   await press(confirmIn(nodes['ad-site-header'], 'Re-point'));
   assert.equal(requests.at(-1).Command, 'RepointSite');
   assert.equal(requests.at(-1).CatalogId, id(1));
@@ -1503,7 +1503,7 @@ const stage = (team, access) => {
     assert.match(nativeQueries.at(-1), /contains\(name,'Deliv'\)/);
     assert.equal(
       nodes['ad-native-list'].querySelectorAll('[role=option]')[0].textContent,
-      'Delivery',
+      'Example',
     );
     // No SharePoint sites in Dataverse: the empty result says how to set one up.
     nativeSites = [];
@@ -1529,7 +1529,7 @@ const stage = (team, access) => {
           {
             ListId: id(30),
             Title: 'Projects',
-            Url: '/sites/delivery/Projects',
+            Url: '/sites/projects/Projects',
             CreatedUtc: '2026-10-06T17:41:02Z',
             IsLibrary: true,
             TitleMatches: true,
@@ -1548,7 +1548,7 @@ const stage = (team, access) => {
     );
     assert.match(
       card.visibleText,
-      /SharePoint has a library Projects at \/sites\/delivery\/Projects, created .*\. It matches this request\./,
+      /SharePoint has a library Projects at \/sites\/projects\/Projects, created .*\. It matches this request\./,
     );
     [...card.querySelectorAll('button')]
       .find((b) => b.textContent === 'Use the library that was created')
@@ -1659,7 +1659,7 @@ const stage = (team, access) => {
   {
     // Rail: each site with its library count; "＋ Add" opens Add site.
     const rows = nodes['ad-sites'].querySelectorAll('.ad-site');
-    assert.equal(rows[0].querySelector('strong').textContent, 'Delivery');
+    assert.equal(rows[0].querySelector('strong').textContent, 'Example');
     assert.equal(rows[0].querySelector('.sub').textContent, '2 libraries');
     assert.equal(rows[0].getAttribute('aria-current'), 'true');
     // The counts come from all active libraries, read 5,000 at a time as other full reads are.

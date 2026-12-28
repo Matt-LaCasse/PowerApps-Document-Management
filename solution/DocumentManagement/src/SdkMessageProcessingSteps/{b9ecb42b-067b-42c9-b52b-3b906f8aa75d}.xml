@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <SdkMessageProcessingStep Name="Document Management: guard Create mlc_destination" SdkMessageProcessingStepId="{b9ecb42b-067b-42c9-b52b-3b906f8aa75d}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SdkMessageId>9ebdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
-  <PluginTypeName>DocumentManagement.Plugins.RevisionGuard, DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
+  <PluginTypeName>MLC.DocumentManagement.Plugins.RevisionGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
   <PluginTypeId>1b086e0f-818c-41e9-b5f7-2463ea3c1ecf</PluginTypeId>
   <PrimaryEntity>mlc_destination</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>

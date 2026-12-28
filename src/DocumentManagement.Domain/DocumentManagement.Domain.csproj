@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <TargetFrameworks>net462;net10.0</TargetFrameworks>
-    </PropertyGroup>
-    <ItemGroup>
-        <ProjectReference Include="../DocumentManagement.Conditions/DocumentManagement.Conditions.csproj" />
-    </ItemGroup>
-</Project>

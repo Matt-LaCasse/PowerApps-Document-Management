@@ -38,7 +38,7 @@ jobs:
           targetPath: $(Pipeline.Workspace)/plugins
       - pwsh: |
           $ErrorActionPreference = 'Stop'
-          $dll = "$(Pipeline.Workspace)/plugins/DocumentManagement.Plugins.dll"
+          $dll = "$(Pipeline.Workspace)/plugins/MLC.DocumentManagement.Plugins.dll"
           $identity = Get-Content "$(Pipeline.Workspace)/plugins/build-identity.json" -Raw | ConvertFrom-Json
           if ($identity.signingMode -ne 'Official') { throw "Plug-in artifact signing mode is '$($identity.signingMode)', expected Official." }
           if ($identity.publicKeyToken -ne '50214c64469649b5') { throw "Plug-in public key token is '$($identity.publicKeyToken)', expected 50214c64469649b5." }

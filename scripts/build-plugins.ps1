@@ -24,15 +24,15 @@ $SigningKeyPath = (Resolve-Path -LiteralPath $SigningKeyPath).Path
 & (Join-Path $PSScriptRoot '../tests/build/test-source-boundary.ps1')
 & (Join-Path $PSScriptRoot 'verify-source-boundary.ps1')
 $property = '-p:DocumentsSigningKeyPath=' + $SigningKeyPath
-Invoke-Checked 'dotnet' @('build',(Join-Path $productRoot 'DocumentManagement.sln'),'-c','Release',$property)
-$assemblyPath = Join-Path $productRoot 'src/DocumentManagement.Plugins/bin/Release/net462/DocumentManagement.Plugins.dll'
+Invoke-Checked 'dotnet' @('build',(Join-Path $productRoot 'MLC.DocumentManagement.sln'),'-c','Release',$property)
+$assemblyPath = Join-Path $productRoot 'src/MLC.DocumentManagement.Plugins/bin/Release/net462/MLC.DocumentManagement.Plugins.dll'
 $identity = [Reflection.AssemblyName]::GetAssemblyName($assemblyPath)
 $token = ([BitConverter]::ToString($identity.GetPublicKeyToken())).Replace('-','').ToLowerInvariant()
 if ($SigningMode -eq 'Official' -and $token -ne $ExpectedPublicKeyToken.ToLowerInvariant()) { throw 'Built assembly does not match the approved official public key token.' }
-Invoke-Checked 'dotnet' @('test',(Join-Path $productRoot 'DocumentManagement.sln'),'-c','Release','--no-build',$property,'--logger','trx;LogFileName=documents.trx')
+Invoke-Checked 'dotnet' @('test',(Join-Path $productRoot 'MLC.DocumentManagement.sln'),'-c','Release','--no-build',$property,'--logger','trx;LogFileName=documents.trx')
 $output = Join-Path $productRoot 'artifacts/plugins'
 [IO.Directory]::CreateDirectory($output) | Out-Null
-Copy-Item -LiteralPath $assemblyPath -Destination (Join-Path $output 'DocumentManagement.Plugins.dll')
+Copy-Item -LiteralPath $assemblyPath -Destination (Join-Path $output 'MLC.DocumentManagement.Plugins.dll')
 [ordered]@{
     signingMode=$SigningMode; assemblyName=$identity.Name; publicKeyToken=$token
     sha256=(Get-FileHash -LiteralPath $assemblyPath -Algorithm SHA256).Hash

@@ -14,7 +14,7 @@
   const KEYS = { launched: 'mlcd.launched', link: 'mlcd.deeplink' };
   const PARAMS = ['library', 'operation', 'record', 'table', 'run', 'template', 'step'];
   const EMPTY = '00000000-0000-0000-0000-000000000000';
-  // The server's bounds (DocumentManagement.Domain.Bounds, with their reasons); verify-admin.cjs
+  // The server's bounds (MLC.DocumentManagement.Domain.Bounds, with their reasons); verify-admin.cjs
   // fails when these differ from it.
   const BOUNDS = {
     relatedRecords: 5,

@@ -54,7 +54,7 @@ const { chromium } = require(process.env.MLCD_PLAYWRIGHT_MODULE || 'playwright')
                         },
                       ]
                     : t === 'mlc_site'
-                      ? [{ mlc_siteid: 'site-1', mlc_name: 'Delivery' }]
+                      ? [{ mlc_siteid: 'site-1', mlc_name: 'Example' }]
                       : t === 'mlc_runtimetable'
                         ? [{ mlc_logicalname: 'account' }]
                         : [],

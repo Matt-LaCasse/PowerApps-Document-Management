@@ -20,7 +20,7 @@ For independent component checks:
 node scripts/verify-flows.cjs
 ```
 
-Plug-in and web-resource artifacts are written to `artifacts/plugins` and `artifacts/webresources`. Runtime tests live under `tests/DocumentManagement.*`; UI handler and optional browser tests live under `tests/web`.
+Plug-in and web-resource artifacts are written to `artifacts/plugins` and `artifacts/webresources`. Runtime tests live under `tests/MLC.DocumentManagement.*`; UI handler and optional browser tests live under `tests/web`.
 
 ## Solution source and release packages
 
