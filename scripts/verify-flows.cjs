@@ -48,7 +48,8 @@ function checkFlow(flow) {
   const serialized = JSON.stringify(flow);
   assert(!serialized.includes('shared_sharepointonline'));
   assert(!serialized.includes('graph.microsoft.com'));
-  assert(!serialized.includes('AscentixSharePointDemo'));
+  // Flows read the SharePoint host from settings and never name one.
+  assert(!/[a-z0-9-]+\.(sharepoint(-mil)?\.(com|us|cn)|dps\.mil)/i.test(serialized));
   const refs = flow.properties.connectionReferences;
   assert.equal(
     refs.shared_webcontents.connection.connectionReferenceLogicalName,

@@ -39,7 +39,7 @@ foreach ($project in $projects) {
         }
     }
     foreach ($reference in $definition.SelectNodes('//PackageReference|//Reference')) {
-        if ($reference.GetAttribute('Include') -match '(?i)Ascentix[.-]RulesEngine|Ascentix[.-]SharePointDemo') { throw "Rules Engine dependency in $($project.Name)" }
+        if ($reference.GetAttribute('Include') -match '(?i)RulesEngine') { throw "Rules Engine dependency in $($project.Name)" }
     }
 }
 Write-Output "PASS: $($projects.Count) projects and $checked explicit source, resource and package-asset references stay inside Documents; no Rules Engine assembly/package references."
