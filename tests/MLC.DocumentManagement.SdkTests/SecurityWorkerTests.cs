@@ -73,6 +73,28 @@ public sealed class SecurityWorkerTests
     }
 
     [Fact]
+    public void RemovingATeamWhoseGroupNameWasTakenAppliesWithoutTouchingThatGroup()
+    {
+        var f = new Fixture();
+        f.Group = new SiteGroup
+        {
+            Id = 42,
+            Title = "Operations",
+            Description = "Unrelated group",
+            Type = 8,
+        };
+        f.SetRoles(42, f.Read.Id);
+        f.Queue("Read");
+        Assert.Equal("Blocked", f.Drive(false).Status);
+        ApplyAccess(f, "None");
+        f.Key = f.Policy().OperationKey!;
+        Assert.Equal("Applied", f.Drive(false).Status);
+        Assert.Equal("None", f.Policy().Applied.Single().Access);
+        Assert.Equal(new[] { f.Read.Id }, f.Roles(42));
+        Assert.Empty(f.Writes);
+    }
+
+    [Fact]
     public void SubsequentSyncUsesOwnedIdDespiteDisplayNameChanges()
     {
         var f = new Fixture();

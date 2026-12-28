@@ -845,7 +845,9 @@ public sealed class SecurityWorker
         string groupKey =
             "group:" + catalog.SiteId.ToString("N") + ":" + entry.TeamId.ToString("N");
         var group = store.Find<ManagedGroup>("mlc_managedgroup", groupKey);
-        if (group == null && entry.Access == "None")
+        // Without a SharePoint group ID, Documents never had a group here, or it was deleted, so
+        // there is no grant to remove. A group with the team's name belongs to someone else.
+        if (entry.Access == "None" && (group == null || group.Value.GroupId == 0))
         {
             op.Value.TeamIndex++;
             return NextTeam(op, claim, catalog);
