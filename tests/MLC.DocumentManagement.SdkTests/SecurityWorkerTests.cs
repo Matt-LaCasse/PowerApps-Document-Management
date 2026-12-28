@@ -94,6 +94,52 @@ public sealed class SecurityWorkerTests
         Assert.Empty(f.Writes);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RenamingTheTeamAfterANameConflictCreatesItsGroupUnderTheNewName(bool retry)
+    {
+        var f = new Fixture();
+        f.Group = new SiteGroup
+        {
+            Id = 99,
+            Title = "Operations",
+            Description = "Unrelated group",
+            Type = 8,
+        };
+        f.Queue("Read");
+        Assert.Equal("Blocked", f.Drive(false).Status);
+        f.Service.Rows[f.Team]["name"] = "Operations 2";
+        if (retry)
+            Manage(f, "Retry");
+        else
+        {
+            ApplyAccess(f, "Read");
+            f.Key = f.Policy().OperationKey!;
+        }
+        Assert.Equal("Applied", f.Drive(false).Status);
+        Assert.Equal("Operations 2", f.Group!.Title);
+        Assert.Equal(new[] { "GroupCreate", "GrantAdd" }, f.Writes);
+    }
+
+    [Fact]
+    public void RenamingTheTeamAfterAnUnknownCreateAdoptsTheGroupThatWasCreated()
+    {
+        var f = new Fixture();
+        f.Queue("Read");
+        var work = f.Start();
+        while (work.Status == "Read")
+            work = f.Observe(work);
+        work = f.Call("PrepareCreate", work);
+        f.Apply();
+        Assert.Equal("Quarantined", f.Call("CreateResponse", work, status: 0).Status);
+        f.Service.Rows[f.Team]["name"] = "Operations 2";
+        ExpireClaim(f);
+        Manage(f, "Retry");
+        Assert.Equal("Applied", f.Drive(false).Status);
+        Assert.Equal(1, f.Writes.Count(w => w == "GroupCreate"));
+    }
+
     [Fact]
     public void SubsequentSyncUsesOwnedIdDespiteDisplayNameChanges()
     {
@@ -3738,10 +3784,20 @@ public sealed class SecurityWorkerTests
                     body = Envelope(assignment);
                     break;
                 case "SecurityGroup":
+                    var filter = Uri.UnescapeDataString(work.Http!.RelativeUri);
+                    bool match =
+                        Group != null
+                        && (
+                            filter.EndsWith("$filter=Id eq " + Group.Id, StringComparison.Ordinal)
+                            || filter.EndsWith(
+                                "$filter=Title eq '" + Group.Title.Replace("'", "''") + "'",
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                        );
                     body = Envelope(
                         new ODataRows<SiteGroup>
                         {
-                            Rows = Group == null ? Array.Empty<SiteGroup>() : new[] { Group },
+                            Rows = match ? new[] { Group! } : Array.Empty<SiteGroup>(),
                         }
                     );
                     break;

@@ -621,9 +621,27 @@ public sealed class SecurityWorker
                         );
                     }
                     if (group.Value.GroupId == 0 && found.Description != group.Value.Marker)
+                    {
+                        // Someone else's group holds the saved name, so Documents created none
+                        // under it: a team renamed since can safely use its new name. Refreshing
+                        // the name any earlier could miss a group from an unknown create.
+                        string? renamed = TeamDirectory
+                            .Find(service, group.Value.TeamId)
+                            ?.GetAttributeValue<string>("name");
+                        if (
+                            !op.Value.ExternalSubmitted
+                            && !string.IsNullOrWhiteSpace(renamed)
+                            && renamed != group.Value.Title
+                        )
+                        {
+                            group.Value.Title = renamed!;
+                            store.Save(group);
+                            return Probe(op, claim.Value, catalog, "SecurityGroup");
+                        }
                         throw new EvaluationBlockedException(
                             "A SharePoint group already uses this Dataverse team name and is not managed for this team. Rename the conflicting group or Dataverse team, then retry."
                         );
+                    }
                     if (
                         found.Id <= 0
                         || found.Type != 8
