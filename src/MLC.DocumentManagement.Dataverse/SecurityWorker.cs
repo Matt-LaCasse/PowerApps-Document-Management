@@ -583,6 +583,26 @@ public sealed class SecurityWorker
                             throw new EvaluationBlockedException(
                                 "Owned group missing or create outcome unresolved."
                             );
+                        var missing = op.Value.Entries[op.Value.TeamIndex];
+                        if (group.Value.GroupId != 0 && !HasAccess(missing))
+                        {
+                            // The Documents group was deleted in SharePoint, and its grant went
+                            // with it. A team without access here needs no group.
+                            Notice(
+                                op.Value,
+                                "Team '"
+                                    + group.Value.Title
+                                    + "': the Documents group (SharePoint ID "
+                                    + group.Value.GroupId
+                                    + ") was deleted in SharePoint. The team has no access to this library, so Documents did not create it again."
+                            );
+                            group.Value.GroupId = 0;
+                            group.Value.MembershipHash = "";
+                            group.Value.Status = "Pending";
+                            store.Save(group);
+                            op.Value.TeamIndex++;
+                            return NextTeam(op, claim.Value, catalog);
+                        }
                         if (group.Value.GroupId != 0)
                         {
                             // The Documents group was deleted in SharePoint. It is Documents' own,
@@ -865,22 +885,16 @@ public sealed class SecurityWorker
         var group = store.Find<ManagedGroup>("mlc_managedgroup", groupKey);
         // Without a SharePoint group ID, Documents never had a group here, or it was deleted, so
         // there is no grant to remove. A group with the team's name belongs to someone else.
-        if (entry.Access == "None" && (group == null || group.Value.GroupId == 0))
+        if ((group == null || group.Value.GroupId == 0) && !HasAccess(entry))
         {
             op.Value.TeamIndex++;
             return NextTeam(op, claim, catalog);
         }
         if (group == null)
         {
-            // A team deleted in Dataverse since this run was queued never had a group here, so
-            // there is no access to remove: the run moves on, and its end records that.
-            var team = TeamDirectory.Find(service, entry.TeamId);
-            if (team == null)
-            {
-                op.Value.TeamIndex++;
-                return NextTeam(op, claim, catalog);
-            }
-            var title = team.GetAttributeValue<string>("name");
+            string? title = TeamDirectory
+                .Find(service, entry.TeamId)
+                ?.GetAttributeValue<string>("name");
             if (string.IsNullOrWhiteSpace(title))
                 throw new EvaluationBlockedException(
                     "The Dataverse team must have a name before its SharePoint group can be created."
@@ -893,7 +907,7 @@ public sealed class SecurityWorker
                     SiteId = catalog.SiteId,
                     TeamId = entry.TeamId,
                     Nonce = Guid.NewGuid(),
-                    Title = title,
+                    Title = title!,
                 }
             );
         }
@@ -1267,6 +1281,9 @@ public sealed class SecurityWorker
             .Value.Enabled
         && TeamDirectory.Find(service, teamId) != null;
 
+    /// <summary>Whether this run gives the team access to the library.</summary>
+    private bool HasAccess(PolicyEntry entry) => entry.Access != "None" && Granted(entry.TeamId);
+
     private WorkerResult Complete(
         StoredRow<SecurityOperation> op,
         StoredRow<DispatcherDocument> claim,
@@ -1426,6 +1443,14 @@ public sealed class SecurityWorker
             return;
         }
         bool granted = Granted(teamId);
+        // The team's group was deleted in SharePoint and not created again: no members to verify.
+        if (
+            !HasAccess(op.Entries.Single(e => e.TeamId == teamId))
+            && store
+                .Require<ManagedGroup>("mlc_managedgroup", snapshot.Value.GroupKey)
+                .Value.GroupId == 0
+        )
+            return;
         string revoked =
             TeamDirectory.Find(service, teamId) == null
                 ? TeamDirectory.DeletedDuringRun

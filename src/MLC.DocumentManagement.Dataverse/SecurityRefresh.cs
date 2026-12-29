@@ -302,14 +302,19 @@ public sealed class SecurityRefresh
                     "mlc_managedgroup",
                     "group:" + catalog.SiteId.ToString("N") + ":" + entry.TeamId.ToString("N")
                 );
-                if (group != null && group.Value.MembershipHash != hash)
-                    changed = true;
                 bool enabled = store
                     .Require<TeamRegistration>(
                         "mlc_teamregistration",
                         "team:" + entry.TeamId.ToString("N")
                     )
                     .Value.Enabled;
+                // Without a SharePoint group, a team with no access here has no members to sync.
+                if (
+                    group != null
+                    && group.Value.MembershipHash != hash
+                    && (group.Value.GroupId != 0 || enabled && entry.Access != "None")
+                )
+                    changed = true;
                 if (
                     !enabled
                     && policy.Value.Applied.Any(a => a.TeamId == entry.TeamId && a.Access != "None")

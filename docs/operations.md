@@ -75,7 +75,7 @@ Documents manages only its own SharePoint groups and their grants on the library
 - Site owners keep their administrative access; only the teams you choose get access to the library.
 - Team access applies to every folder in the library. To restrict a folder, use a separate library.
 - **Remove** on a team row strikes it through, with **Undo**, until you apply. Removed teams lose the access Documents gave them. Access given another way, such as sharing links or site membership, is not changed.
-- A hand edit to the permission level of a Documents group is reverted, with a notice. A Documents group deleted by hand is recreated.
+- A hand edit to the permission level of a Documents group is reverted, with a notice. A Documents group deleted by hand is recreated only when its team has access to the library.
 - A team member that SharePoint rejects is skipped with a notice and retried on every scheduled refresh. A 401 or 403 Blocks the job, because it means a permission was lost.
 - A library whose access run stopped or waits shows **Needs attention** with the run's notice, and **Retry access run** and **Cancel access run**. Cancel undoes nothing in SharePoint. A change applied while the run is stopped waits for it: Retry or Cancel the run, then the change applies.
 - Teams can be added, changed or removed while an access run is queued or running. **Apply access** replaces the queued run with the new access. If a flow is working on the run, or SharePoint has not answered one of its writes, the change is saved and the library says it waits; the next access review, a minute later, applies it as soon as the run can be replaced. A run is never replaced while one of its writes is unanswered.
