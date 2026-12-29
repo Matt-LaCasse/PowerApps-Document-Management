@@ -79,7 +79,8 @@ $needs = @(
     @('Document Management Worker', 'prvWriteSharePointDocumentLocation', 'Global', 'Re-point updates the library document location chain, whoever created it'),
     @('Document Management Worker', 'prvAppendSharePointDocumentLocation', 'Global', 'Re-point can move a location under its SharePoint site'),
     @('Document Management Worker', 'prvWritemlc_operation', 'Global', 'every worker step saves its operation'),
-    @('Document Management Worker', 'prvCreatemlc_attempt', 'Global', 'every worker step records its attempts')
+    @('Document Management Worker', 'prvCreatemlc_attempt', 'Global', 'every worker step records its attempts'),
+    @('Document Management Worker', 'prvReadPluginAssembly', 'Global', 'Dataverse loads the plug-in assembly as the worker')
 )
 foreach ($need in $needs) {
     $roleFile = Join-Path $stage ('Roles/' + $need[0] + '.xml')
