@@ -1722,6 +1722,50 @@ public sealed class SecurityWorkerTests
         Assert.Contains("deleted", f.Policy().Notices.Single());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void DocumentsGroupDeletedInSharePointIsNotRecreatedForATeamWithoutAccess(
+        bool removedBefore
+    )
+    {
+        var f = new Fixture();
+        f.AddUser();
+        f.Queue("Read");
+        f.Drive();
+        if (removedBefore)
+        {
+            f.Queue("None");
+            f.Drive();
+        }
+        f.Group = null;
+        f.Members.Clear();
+        f.SetRoles(42);
+        f.Writes.Clear();
+        f.Queue("None");
+        f.Drive();
+        Assert.Empty(f.Writes);
+        Assert.Null(f.Group);
+        Assert.Equal("None", f.Policy().Applied.Single().Access);
+        Assert.Contains("did not create it again", f.Policy().Notices.Single());
+        // Later reviews have nothing to do for it.
+        Assert.Empty(
+            f.Service.Transaction(() =>
+                new SecurityRefresh(f.Service, () => DateTime.UtcNow.AddDays(2)).Scan()
+            ).Keys
+        );
+        // Reported once.
+        f.Queue("None");
+        f.Drive();
+        Assert.Empty(f.Writes);
+        Assert.Empty(f.Policy().Notices);
+        // The group is created again once the team gets access.
+        f.Queue("Read");
+        f.Drive();
+        Assert.Equal(new[] { "GroupCreate", "MemberAdd", "GrantAdd" }, f.Writes);
+        Assert.Equal(new[] { f.Read.Id }, f.Roles(43));
+    }
+
     [Fact]
     public void DocumentsGroupDescriptionEditedInSharePointKeepsTheGroupWithANotice()
     {

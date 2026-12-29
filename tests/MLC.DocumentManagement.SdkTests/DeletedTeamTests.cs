@@ -483,6 +483,45 @@ public sealed class DeletedTeamTests
         Assert.Equal(99, receipt.GroupId);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ADeletedTeamsGroupDeletedInSharePointIsNotCreatedAgain(bool queued, bool recorded)
+    {
+        var f = new Fixture();
+        f.AddUser();
+        f.Queue("Read");
+        f.Drive();
+        f.Group = null;
+        f.Members.Clear();
+        f.SetRoles(42);
+        if (recorded)
+        {
+            // Another library's run already found the group missing.
+            var managed = f.Store.Require<ManagedGroup>(
+                "mlc_managedgroup",
+                "group:" + f.Site.ToString("N") + ":" + f.Team.ToString("N")
+            );
+            managed.Value.GroupId = 0;
+            f.Store.Save(managed);
+        }
+        // A run queued before the team was deleted still names the team's access.
+        if (queued)
+            f.Queue("Contribute");
+        DeleteTeam(f, seen: true);
+        if (!queued)
+            f.Key = Assert.Single(Scan(f).Keys);
+        f.Writes.Clear();
+        f.Drive();
+        Assert.Empty(f.Writes);
+        Assert.Null(f.Group);
+        Assert.Equal("None", f.Policy().Applied.Single().Access);
+        Assert.Equal("Revoked", Registration(f, f.Team).Value.Status);
+        Assert.Empty(Scan(f).Keys);
+    }
+
     [Fact]
     public void ADeleteEventWhileTheRunWaitsReplacesItAsSoonAsItStops()
     {
