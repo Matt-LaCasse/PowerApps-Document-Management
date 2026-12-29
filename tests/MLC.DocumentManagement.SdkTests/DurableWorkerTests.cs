@@ -117,6 +117,157 @@ public sealed class DurableWorkerTests
         Assert.Equal("Client folder", Name());
     }
 
+    /// <summary>The fixture's folder step once its folder is confirmed in SharePoint.</summary>
+    private static FolderStep Confirmed(Fixture fixture, string keySuffix = "")
+    {
+        var binding = JsonWire.Read<FolderStep>(JsonWire.Write(fixture.Binding));
+        binding.Key += keySuffix;
+        binding.PhysicalId = Guid.NewGuid();
+        binding.PhysicalPath = "/sites/sales/General/" + binding.Candidate;
+        return binding;
+    }
+
+    private static Guid CompleteLocation(Fixture fixture, FolderStep binding) =>
+        new NativeLocations(fixture.Service).Complete(
+            binding,
+            fixture.NativeParent,
+            fixture.EntryUrl,
+            fixture.NativeSite
+        );
+
+    private static Entity? FindLocation(Fixture fixture, FolderStep binding) =>
+        new NativeLocations(fixture.Service).Find(
+            binding,
+            fixture.NativeParent,
+            fixture.EntryUrl,
+            fixture.NativeSite
+        );
+
+    /// <summary>A location of the fixture's record that Documents did not make.</summary>
+    private static Entity HandMade(Fixture fixture, FolderStep binding) =>
+        new Entity("sharepointdocumentlocation", Guid.NewGuid())
+        {
+            ["name"] = "Client folder",
+            ["relativeurl"] = binding.Candidate,
+            ["parentsiteorlocation"] = new EntityReference(
+                "sharepointdocumentlocation",
+                fixture.NativeParent
+            ),
+            ["regardingobjectid"] = new EntityReference(binding.Table, binding.RecordId),
+            ["servicetype"] = new OptionSetValue(0),
+            ["statecode"] = new OptionSetValue(0),
+        };
+
+    [Fact]
+    public void ARecreatedTemplateReusesTheRecordsLocation()
+    {
+        var fixture = new Fixture();
+        var first = Confirmed(fixture);
+        var id = CompleteLocation(fixture, first);
+        var recreated = Confirmed(fixture, "-recreated");
+        Assert.Equal(id, CompleteLocation(fixture, recreated));
+        Assert.Single(
+            fixture.Service.Rows.Values,
+            r =>
+                r.LogicalName == "sharepointdocumentlocation"
+                && r.GetAttributeValue<EntityReference>("regardingobjectid")?.Id == first.RecordId
+        );
+        // Both templates keep the location, and running either again writes nothing.
+        fixture.Service.Updates.Clear();
+        Assert.Equal(id, CompleteLocation(fixture, first));
+        Assert.Equal(id, CompleteLocation(fixture, recreated));
+        Assert.Empty(LocationUpdates(fixture, id));
+    }
+
+    [Fact]
+    public void AReusedLocationIsStillFoundAfterTheRecordIsRenamed()
+    {
+        var fixture = new Fixture();
+        var first = Confirmed(fixture);
+        var id = CompleteLocation(fixture, first);
+        var recreated = Confirmed(fixture, "-recreated");
+        CompleteLocation(fixture, recreated);
+        string folder = first.Candidate;
+        first.Candidate = recreated.Candidate = "Changed account name";
+        foreach (var binding in new[] { first, recreated })
+        {
+            var found = FindLocation(fixture, binding);
+            Assert.Equal(id, found?.Id);
+            Assert.Equal(folder, found!.GetAttributeValue<string>("relativeurl"));
+        }
+    }
+
+    [Fact]
+    public void ALocationMadeByHandForTheSameFolderIsReusedAndKeepsItsText()
+    {
+        var fixture = new Fixture();
+        var existing = HandMade(fixture, fixture.Binding);
+        existing["description"] = "Kept by the sales team";
+        fixture.Service.Create(existing);
+        var verified = fixture.ObserveAndFinalize(
+            fixture.Preflight(fixture.Claim()),
+            fixture.Item(Guid.NewGuid(), null)
+        );
+        var completed = fixture.Call("Complete", verified);
+        Assert.Equal("Applied", completed.Status);
+        Assert.Equal(existing.Id, completed.LocationId);
+        var row = fixture.Service.Rows[existing.Id];
+        Assert.Equal("Client folder", row.GetAttributeValue<string>("name"));
+        // Removing a library looks for record locations whose description starts this way.
+        Assert.StartsWith("DocumentManagement:", row.GetAttributeValue<string>("description"));
+        Assert.EndsWith("\nKept by the sales team", row.GetAttributeValue<string>("description"));
+        Assert.Single(LocationUpdates(fixture, existing.Id));
+    }
+
+    [Theory]
+    [InlineData("folder")]
+    [InlineData("record")]
+    [InlineData("library")]
+    [InlineData("inactive")]
+    [InlineData("service")]
+    [InlineData("full")]
+    public void ALocationThatDiffersOrHasNoRoomIsNotReused(string difference)
+    {
+        var fixture = new Fixture();
+        var binding = Confirmed(fixture);
+        var existing = HandMade(fixture, binding);
+        if (difference == "folder")
+            existing["relativeurl"] = binding.Candidate + " (2)";
+        if (difference == "record")
+            existing["regardingobjectid"] = new EntityReference(binding.Table, Guid.NewGuid());
+        if (difference == "library")
+            existing["parentsiteorlocation"] = new EntityReference(
+                "sharepointsite",
+                fixture.NativeSite
+            );
+        if (difference == "service")
+            existing["servicetype"] = new OptionSetValue(3);
+        if (difference == "full")
+            existing["description"] = new string('a', 1990);
+        fixture.Service.Create(existing);
+        if (difference == "inactive")
+            fixture.Service.Rows[existing.Id]["statecode"] = new OptionSetValue(1);
+        var id = CompleteLocation(fixture, binding);
+        Assert.NotEqual(existing.Id, id);
+        Assert.Equal(id, FindLocation(fixture, binding)?.Id);
+        Assert.Empty(LocationUpdates(fixture, existing.Id));
+    }
+
+    [Fact]
+    public void TheOldestOfSeveralMatchingLocationsIsReused()
+    {
+        var fixture = new Fixture();
+        var binding = Confirmed(fixture);
+        var newer = HandMade(fixture, binding);
+        newer["createdon"] = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc);
+        var older = HandMade(fixture, binding);
+        older["createdon"] = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        fixture.Service.Create(newer);
+        fixture.Service.Create(older);
+        Assert.Equal(older.Id, CompleteLocation(fixture, binding));
+        Assert.Empty(LocationUpdates(fixture, newer.Id));
+    }
+
     /// <summary>The site collection Dataverse computed for a location; null when missing.</summary>
     private static object? SiteCollection(Fixture fixture, Guid location) =>
         fixture.Service.Rows[location].GetAttributeValue<object>("sitecollectionid");

@@ -13,6 +13,9 @@ public sealed class NativeLocations
     /// <summary>The platform's length of sharepointdocumentlocation.name.</summary>
     public const int LocationNameLength = 160;
 
+    /// <summary>The platform's length of sharepointdocumentlocation.description.</summary>
+    private const int LocationDescriptionLength = 2000;
+
     private readonly IOrganizationService service;
 
     public NativeLocations(IOrganizationService service)
@@ -85,25 +88,11 @@ public sealed class NativeLocations
     public Entity? Find(FolderStep folder, Guid nativeParentId, string entryUrl, Guid nativeSiteId)
     {
         ValidateParent(nativeParentId, entryUrl, nativeSiteId);
-        var id = DocumentStore.StableId("location:" + folder.Key);
-        var query = new QueryExpression("sharepointdocumentlocation")
-        {
-            ColumnSet = new ColumnSet(
-                "relativeurl",
-                "parentsiteorlocation",
-                "regardingobjectid",
-                "description",
-                "statecode"
-            ),
-            TopCount = 2,
-        };
-        query.Criteria.AddCondition("sharepointdocumentlocationid", ConditionOperator.Equal, id);
-        var rows = service.RetrieveMultiple(query);
-        if (rows.MoreRecords || rows.Entities.Count > 1)
-            throw new EvaluationBlockedException("Ambiguous record entry location.");
-        if (rows.Entities.Count == 0)
+        var row =
+            Own(folder)
+            ?? RecordLocations(folder, nativeParentId).FirstOrDefault(r => Marked(r, folder));
+        if (row == null)
             return null;
-        var row = rows.Entities[0];
         var parent = row.GetAttributeValue<EntityReference>("parentsiteorlocation");
         var regarding = row.GetAttributeValue<EntityReference>("regardingobjectid");
         if (
@@ -112,8 +101,7 @@ public sealed class NativeLocations
             || regarding?.Id != folder.RecordId
             || regarding.LogicalName != folder.Table
             || row.GetAttributeValue<OptionSetValue>("statecode")?.Value != 0
-            || row.GetAttributeValue<string>("description")
-                != "DocumentManagement:" + DocumentStore.Hash(folder.Key)
+            || !Marked(row, folder)
         )
             throw new EvaluationBlockedException(
                 "Existing record entry differs from this destination. No navigation was redirected."
@@ -123,7 +111,9 @@ public sealed class NativeLocations
     }
 
     /// <summary>
-    /// Creates or verifies the native business-record location for a confirmed root folder.
+    /// Creates, reuses or verifies the native business-record location for a confirmed root
+    /// folder. A location the record already has for the same folder is reused: one made by hand,
+    /// for a template since recreated, or before Documents was reinstalled.
     /// </summary>
     /// <param name="binding">The confirmed folder step and its business-record identity.</param>
     /// <param name="nativeParentId">The native document location for the library entry.</param>
@@ -145,40 +135,33 @@ public sealed class NativeLocations
             );
         ValidateParent(nativeParentId, approvedEntryUrl, nativeSiteId);
         var id = DocumentStore.StableId("location:" + binding.Key);
-        var query = new QueryExpression("sharepointdocumentlocation")
-        {
-            ColumnSet = new ColumnSet(
-                "name",
-                "relativeurl",
-                "parentsiteorlocation",
-                "regardingobjectid",
-                "description",
-                "statecode",
-                "sitecollectionid"
-            ),
-            TopCount = 2,
-        };
-        query.Criteria.AddCondition("sharepointdocumentlocationid", ConditionOperator.Equal, id);
         // A record location copies its site collection from the library's location, so that one
         // is repaired first.
         bool parentListed = RepairSiteCollection(nativeParentId);
-        var rows = service.RetrieveMultiple(query).Entities;
-        var marker = "DocumentManagement:" + DocumentStore.Hash(binding.Key);
+        var row = Own(binding);
+        bool reused = false;
+        if (row == null)
+        {
+            var existing = RecordLocations(binding, nativeParentId);
+            row = existing.FirstOrDefault(r => Marked(r, binding));
+            if (row == null)
+            {
+                row = existing.FirstOrDefault(r => Reusable(r, binding));
+                reused = row != null;
+            }
+        }
         // The record's Documents tab lists the location by name, so it reads as the root folder.
         // The name column holds 160 characters, fewer than a folder name may have, so a longer
         // name is cut; the folder itself keeps its full name.
         var name = binding.Candidate.Split('/').Last();
         if (name.Length > LocationNameLength)
             name = name.Substring(0, LocationNameLength);
-        if (rows.Count > 1)
-            throw new EvaluationBlockedException("Ambiguous native location.");
-        if (rows.Count == 1)
+        if (row != null)
         {
-            var row = rows[0];
             var parent = row.GetAttributeValue<EntityReference>("parentsiteorlocation");
             var regarding = row.GetAttributeValue<EntityReference>("regardingobjectid");
             if (
-                row.GetAttributeValue<string>("description") != marker
+                !reused && !Marked(row, binding)
                 || row.GetAttributeValue<string>("relativeurl") != binding.Candidate
                 || parent?.LogicalName != "sharepointdocumentlocation"
                 || parent.Id != nativeParentId
@@ -193,6 +176,8 @@ public sealed class NativeLocations
             {
                 RowVersion = row.RowVersion,
             };
+            if (reused)
+                target["description"] = WithMarker(row, binding);
             // Earlier versions named the location "Documents <destination key>". Such a name
             // takes the folder's; a name an admin chose is kept.
             if (row.GetAttributeValue<string>("name") == "Documents " + binding.Section)
@@ -215,7 +200,7 @@ public sealed class NativeLocations
             new Entity("sharepointdocumentlocation", id)
             {
                 ["name"] = name,
-                ["description"] = marker,
+                ["description"] = Marker(binding),
                 ["relativeurl"] = binding.Candidate,
                 ["parentsiteorlocation"] = new EntityReference(
                     "sharepointdocumentlocation",
@@ -227,6 +212,80 @@ public sealed class NativeLocations
         );
         return id;
     }
+
+    private static readonly ColumnSet RecordLocationColumns = new ColumnSet(
+        "name",
+        "relativeurl",
+        "parentsiteorlocation",
+        "regardingobjectid",
+        "description",
+        "statecode",
+        "servicetype",
+        "sitecollectionid",
+        "createdon"
+    );
+
+    /// <summary>The location made for this folder step, whose ID comes from the step's key.</summary>
+    private Entity? Own(FolderStep folder)
+    {
+        var query = new QueryExpression("sharepointdocumentlocation")
+        {
+            ColumnSet = RecordLocationColumns,
+            TopCount = 1,
+        };
+        query.Criteria.AddCondition(
+            "sharepointdocumentlocationid",
+            ConditionOperator.Equal,
+            DocumentStore.StableId("location:" + folder.Key)
+        );
+        return service.RetrieveMultiple(query).Entities.FirstOrDefault();
+    }
+
+    /// <summary>The record's locations directly under the library's location, oldest first.</summary>
+    private Entity[] RecordLocations(FolderStep folder, Guid nativeParentId)
+    {
+        var query = new QueryExpression("sharepointdocumentlocation")
+        {
+            ColumnSet = RecordLocationColumns,
+        };
+        query.Criteria.AddCondition(
+            "parentsiteorlocation",
+            ConditionOperator.Equal,
+            nativeParentId
+        );
+        query.Criteria.AddCondition("regardingobjectid", ConditionOperator.Equal, folder.RecordId);
+        return service
+            .RetrieveMultiple(query)
+            .Entities.OrderBy(r => r.GetAttributeValue<DateTime>("createdon"))
+            .ThenBy(r => r.Id)
+            .ToArray();
+    }
+
+    private static string Marker(FolderStep folder) =>
+        "DocumentManagement:" + DocumentStore.Hash(folder.Key);
+
+    // A location used by several folder steps has one marker line for each.
+    private static bool Marked(Entity row, FolderStep folder) =>
+        (row.GetAttributeValue<string>("description") ?? "")
+            .Split('\n')
+            .Any(line => line.Trim() == Marker(folder));
+
+    // The marker goes first: removing a library finds record locations by how the description
+    // starts.
+    private static string WithMarker(Entity row, FolderStep folder)
+    {
+        var description = row.GetAttributeValue<string>("description");
+        return string.IsNullOrEmpty(description)
+            ? Marker(folder)
+            : Marker(folder) + "\n" + description;
+    }
+
+    private static bool Reusable(Entity row, FolderStep folder) =>
+        row.GetAttributeValue<string>("relativeurl") == folder.Candidate
+        && row.GetAttributeValue<EntityReference>("regardingobjectid")?.LogicalName == folder.Table
+        && row.GetAttributeValue<OptionSetValue>("statecode")?.Value == 0
+        && row.GetAttributeValue<OptionSetValue>("servicetype")?.Value == 0
+        && WithMarker(row, folder).Length <= LocationDescriptionLength;
 
     /// <summary>
     /// Makes sure a document location has the site collection Dataverse computes from its
