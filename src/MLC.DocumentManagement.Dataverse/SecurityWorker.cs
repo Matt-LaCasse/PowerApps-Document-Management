@@ -621,9 +621,27 @@ public sealed class SecurityWorker
                         );
                     }
                     if (group.Value.GroupId == 0 && found.Description != group.Value.Marker)
+                    {
+                        // Someone else's group holds the saved name, so Documents created none
+                        // under it: a team renamed since can safely use its new name. Refreshing
+                        // the name any earlier could miss a group from an unknown create.
+                        string? renamed = TeamDirectory
+                            .Find(service, group.Value.TeamId)
+                            ?.GetAttributeValue<string>("name");
+                        if (
+                            !op.Value.ExternalSubmitted
+                            && !string.IsNullOrWhiteSpace(renamed)
+                            && renamed != group.Value.Title
+                        )
+                        {
+                            group.Value.Title = renamed!;
+                            store.Save(group);
+                            return Probe(op, claim.Value, catalog, "SecurityGroup");
+                        }
                         throw new EvaluationBlockedException(
                             "A SharePoint group already uses this Dataverse team name and is not managed for this team. Rename the conflicting group or Dataverse team, then retry."
                         );
+                    }
                     if (
                         found.Id <= 0
                         || found.Type != 8
@@ -845,7 +863,9 @@ public sealed class SecurityWorker
         string groupKey =
             "group:" + catalog.SiteId.ToString("N") + ":" + entry.TeamId.ToString("N");
         var group = store.Find<ManagedGroup>("mlc_managedgroup", groupKey);
-        if (group == null && entry.Access == "None")
+        // Without a SharePoint group ID, Documents never had a group here, or it was deleted, so
+        // there is no grant to remove. A group with the team's name belongs to someone else.
+        if (entry.Access == "None" && (group == null || group.Value.GroupId == 0))
         {
             op.Value.TeamIndex++;
             return NextTeam(op, claim, catalog);
