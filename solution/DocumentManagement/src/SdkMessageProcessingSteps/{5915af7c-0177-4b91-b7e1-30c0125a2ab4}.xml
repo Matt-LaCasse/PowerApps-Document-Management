@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <SdkMessageProcessingStep Name="Document Management: guard Delete mlc_outbox" SdkMessageProcessingStepId="{5915af7c-0177-4b91-b7e1-30c0125a2ab4}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SdkMessageId>a1bdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
-  <PluginTypeName>MLC.DocumentManagement.Plugins.StateGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
+  <PluginTypeName>MLC.DocumentManagement.Plugins.StateGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c</PluginTypeName>
   <PluginTypeId>bc14c722-add1-4ef8-9ec1-050517e3b914</PluginTypeId>
   <PrimaryEntity>mlc_outbox</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>

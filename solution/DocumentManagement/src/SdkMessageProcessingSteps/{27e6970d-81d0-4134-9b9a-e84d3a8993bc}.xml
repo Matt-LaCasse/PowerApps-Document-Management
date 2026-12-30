@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <SdkMessageProcessingStep Name="Document Management: guard Delete mlc_folder" SdkMessageProcessingStepId="{27e6970d-81d0-4134-9b9a-e84d3a8993bc}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SdkMessageId>a1bdbb1b-ea3e-db11-86a7-000a3a5473e8</SdkMessageId>
-  <PluginTypeName>MLC.DocumentManagement.Plugins.RevisionGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5</PluginTypeName>
+  <PluginTypeName>MLC.DocumentManagement.Plugins.RevisionGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c</PluginTypeName>
   <PluginTypeId>1b086e0f-818c-41e9-b5f7-2463ea3c1ecf</PluginTypeId>
   <PrimaryEntity>mlc_folder</PrimaryEntity>
   <AsyncAutoDelete>0</AsyncAutoDelete>

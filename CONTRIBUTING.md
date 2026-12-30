@@ -31,7 +31,7 @@ The packer copies the solution to a temporary build directory, inserts the compi
 Maintainers with the official signing key can run:
 
 ```powershell
-./scripts/build.ps1 -SigningMode Official -SigningKeyPath <protected-key-path> -ExpectedPublicKeyToken 50214c64469649b5
+./scripts/build.ps1 -SigningMode Official -SigningKeyPath <protected-key-path> -ExpectedPublicKeyToken afa001a03347422c
 ```
 
 To package an already-built official plug-in:
