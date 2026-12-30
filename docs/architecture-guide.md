@@ -55,7 +55,7 @@ The arrows to SharePoint represent two different identities: the worker performs
 | HTTP connection | Execute the exact REST request supplied by the server | Power Automate connection reference |
 | SharePoint | Store files/folders and enforce library access | SharePoint Online |
 
-There is no separately hosted worker service in this design. “Worker” refers to the Power Automate flows together with the Dataverse worker API and coordinators. Azure DevOps builds and deploys components; it is outside the document-processing path.
+There is no separately hosted worker service in this design. “Worker” refers to the Power Automate flows together with the Dataverse worker API and coordinators. GitHub Actions builds and deploys components; it is outside the document-processing path.
 
 ## 2. From saving a record to seeing its folders
 

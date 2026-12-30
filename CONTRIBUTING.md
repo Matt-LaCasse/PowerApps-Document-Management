@@ -42,7 +42,7 @@ To package an already-built official plug-in:
 
 Official ZIPs and checksums are written to `artifacts/solutions/official`. The packer verifies the assembly identity against the solution metadata and checks the packaged DLL, web resources, and flows against its inputs. Packaging alone does not establish successful installation; validate the resulting managed ZIP in the target environment.
 
-Azure Pipelines definitions under `pipelines/` cover independent component CI and protected-key plug-in builds. See [builds and signing](docs/pipelines-and-signing.md). Install using the [managed installation guide](docs/customer-installation.md).
+GitHub Actions workflows under `.github/workflows/` build pull requests, deploy to development and create releases. See [builds and signing](docs/pipelines-and-signing.md). Install using the [managed installation guide](docs/customer-installation.md).
 
 ## Code readability
 

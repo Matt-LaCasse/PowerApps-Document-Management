@@ -12,17 +12,29 @@ The [contributor guide](../CONTRIBUTING.md) describes local builds and tests. Pl
 
 Official packages use public key token `50214c64469649b5`. Keep the signing identity stable across upgrades: a development-signed assembly has a different identity and cannot replace an officially signed installed assembly in place. Private signing keys are not included in this repository.
 
-## Pipeline source
+## Workflows
 
-The `pipelines/` directory contains Azure Pipelines definitions:
+The GitHub Actions workflows are in `.github/workflows/`:
 
-| Definition | Purpose |
-| --- | --- |
-| `plugins-ci.yml` | Build and test plug-ins using a generated development key |
-| `webresources-ci.yml` | Check and package the administration web resources |
-| `plugins-official.yml` | Build plug-ins using a separately configured protected signing key |
+| Workflow | Runs | Purpose |
+| --- | --- | --- |
+| `ci.yml` | Pull requests and pushes to `main` | Build, test, check formatting, and pack development solutions using a generated key |
+| `deploy.yml` | By hand on `main` | Import the officially signed unmanaged solution into the development environment. Overwrites changes that have not been exported |
+| `export.yml` | By hand on `main` | Export the solution from the development environment to a branch for review |
+| `release.yml` | By hand on `main`, after approval | Build the officially signed packages and, when **draft** is selected, create a draft release |
 
-Official signing requires separately configured maintainer infrastructure. Use the managed package and [installation guide](customer-installation.md) for evaluation. Fork builds should use contributor CI without protected keys or deployment credentials.
+`release.yml` uses the version in `solution/DocumentManagement/src/Other/Solution.xml`. Publishing the draft creates the tag.
+
+These settings are required in GitHub:
+
+| Setting | Where | Value |
+| --- | --- | --- |
+| `RELEASE_KEY_BASE64` | Secret in the `document-management-dev` and `release` environments | The official signing key, base64 encoded |
+| `DATAVERSE_URL` | Variable | Development environment URL |
+| `AZURE_TENANT_ID` | Variable | Microsoft Entra tenant ID |
+| `DEPLOY_CLIENT_ID` | Variable | Client ID of the deployment application, which needs a federated credential for the `document-management-dev` environment |
+
+Forks can run `ci.yml` without any of these settings.
 
 ## Download verification
 

@@ -131,6 +131,10 @@ $packages = foreach ($type in @('Unmanaged','Managed')) {
     } finally { $archive.Dispose() }
     [ordered]@{ file=$file; sha256=(Get-FileHash -LiteralPath $zipPath).Hash }
 }
-[ordered]@{ version=$version; signingMode=$SigningMode; pluginIdentity=$identity.FullName; pluginSha256=(Get-FileHash -LiteralPath $PluginAssemblyPath).Hash; packages=@($packages) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'build-manifest.json')
-$packages | ForEach-Object { $_.sha256.ToLowerInvariant() + '  ' + $_.file } | Set-Content -LiteralPath (Join-Path $output 'SHA256SUMS')
+# Empty when built from a source archive, which has no Git history.
+$commit = try { & git -C $productRoot rev-parse HEAD 2>$null } catch { $null }
+$global:LASTEXITCODE = 0
+[ordered]@{ version=$version; sourceCommit=$commit; signingMode=$SigningMode; pluginIdentity=$identity.FullName; pluginSha256=(Get-FileHash -LiteralPath $PluginAssemblyPath).Hash; packages=@($packages) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'build-manifest.json')
+$sums = @($packages | ForEach-Object { $_.sha256.ToLowerInvariant() + '  ' + $_.file + "`n" }) -join ''
+[IO.File]::WriteAllText((Join-Path $output 'SHA256SUMS'), $sums)
 Write-Output "Verified $SigningMode managed and unmanaged solution ZIPs in $output. No deployment performed."
