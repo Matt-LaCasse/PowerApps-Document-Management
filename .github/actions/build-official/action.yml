@@ -1,0 +1,38 @@
+name: Build the official packages
+description: Tests, signs with the release key and packs both solutions into artifacts/solutions/official.
+inputs:
+  release-key:
+    description: The release signing key, base64 encoded.
+    required: true
+outputs:
+  version:
+    description: The solution version in the source.
+    value: ${{ steps.build.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        dotnet-version: "10.0.302"
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "22"
+    - name: Install the Power Platform CLI
+      shell: pwsh
+      run: dotnet tool install --global Microsoft.PowerApps.CLI.Tool --version 2.14.1
+    - name: Build, test, sign and pack
+      id: build
+      shell: pwsh
+      env:
+        RELEASE_KEY: ${{ inputs.release-key }}
+      run: |
+        if (-not $env:RELEASE_KEY) { throw 'Not set in GitHub: RELEASE_KEY_BASE64' }
+        $token = (Get-Content signing/official-public-key.json -Raw | ConvertFrom-Json).publicKeyToken
+        $key = Join-Path $env:RUNNER_TEMP 'release.snk'
+        try {
+          [IO.File]::WriteAllBytes($key, [Convert]::FromBase64String($env:RELEASE_KEY))
+          $env:RELEASE_KEY = $null
+          ./scripts/build.ps1 -SigningMode Official -SigningKeyPath $key -ExpectedPublicKeyToken $token
+        } finally { Remove-Item $key -ErrorAction SilentlyContinue }
+        $manifest = Get-Content artifacts/solutions/official/build-manifest.json -Raw | ConvertFrom-Json
+        "version=$($manifest.version)" >> $env:GITHUB_OUTPUT

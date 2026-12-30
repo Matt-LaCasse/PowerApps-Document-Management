@@ -1,0 +1,46 @@
+name: Deploy
+
+# Started by hand on main. Builds the officially signed solution and imports the unmanaged package
+# into the development environment. The import overwrites changes that were not exported first.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: document-management-dev
+  queue: max
+
+jobs:
+  deploy:
+    if: github.repository == 'Matt-LaCasse/PowerApps-Document-Management' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    environment: document-management-dev
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: build
+        uses: ./.github/actions/build-official
+        with:
+          release-key: ${{ secrets.RELEASE_KEY_BASE64 }}
+      # Without --activate-plugins, the guard steps are installed disabled.
+      - name: Import into the development environment
+        shell: pwsh
+        env:
+          DATAVERSE_URL: ${{ vars.DATAVERSE_URL }}
+          DEPLOY_CLIENT_ID: ${{ vars.DEPLOY_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($name in 'DATAVERSE_URL', 'DEPLOY_CLIENT_ID', 'AZURE_TENANT_ID') {
+            if (-not [Environment]::GetEnvironmentVariable($name)) { throw "Not set in GitHub: $name" }
+          }
+          pac auth create --name dev --githubFederated --tenant $env:AZURE_TENANT_ID --applicationId $env:DEPLOY_CLIENT_ID --environment $env:DATAVERSE_URL
+          pac solution import --path "artifacts/solutions/official/DocumentManagement_${env:VERSION}_unmanaged.zip" --activate-plugins --force-overwrite --publish-changes --async --max-async-wait-time 60
