@@ -124,7 +124,7 @@
       <RootComponent type="61" schemaName="mlc_form/documents-tab.js" behavior="0" />
       <RootComponent type="62" schemaName="mlc_DocumentsAdmin" behavior="0" />
       <RootComponent type="80" schemaName="mlc_DocumentsAdmin" behavior="0" />
-      <RootComponent type="91" id="{06780d4f-6929-4501-8e3b-ec334666caa0}" schemaName="MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" behavior="0" />
+      <RootComponent type="91" id="{06780d4f-6929-4501-8e3b-ec334666caa0}" schemaName="MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" behavior="0" />
       <RootComponent type="92" id="{53b72a61-fe6e-4e32-b782-a7415882ee5c}" behavior="0" />
       <RootComponent type="92" id="{964fb17a-08db-497f-8237-15c2b00036a2}" behavior="0" />
       <RootComponent type="92" id="{48ca9919-b1ed-40a7-9e47-85680d092c06}" behavior="0" />

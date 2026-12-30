@@ -10,7 +10,7 @@ The [contributor guide](../CONTRIBUTING.md) describes local builds and tests. Pl
 
 `SigningMode=Official` requires an existing `SigningKeyPath` and an `ExpectedPublicKeyToken`. Missing inputs or a mismatched compiled identity fail the build. There is no fallback to development signing.
 
-Official packages use public key token `50214c64469649b5`. Keep the signing identity stable across upgrades: a development-signed assembly has a different identity and cannot replace an officially signed installed assembly in place. Private signing keys are not included in this repository.
+Official packages use public key token `afa001a03347422c`. Keep the signing identity stable across upgrades: a development-signed assembly has a different identity and cannot replace an officially signed installed assembly in place. Private signing keys are not included in this repository.
 
 ## Workflows
 

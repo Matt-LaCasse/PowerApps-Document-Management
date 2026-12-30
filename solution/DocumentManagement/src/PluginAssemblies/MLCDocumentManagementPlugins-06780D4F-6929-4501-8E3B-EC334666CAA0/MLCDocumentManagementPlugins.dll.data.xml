@@ -1,56 +1,56 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<PluginAssembly FullName="MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginAssemblyId="06780d4f-6929-4501-8e3b-ec334666caa0" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<PluginAssembly FullName="MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginAssemblyId="06780d4f-6929-4501-8e3b-ec334666caa0" CustomizationLevel="1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <IsolationMode>2</IsolationMode>
   <SourceType>0</SourceType>
   <IntroducedVersion>1.0</IntroducedVersion>
   <FileName>/PluginAssemblies/MLCDocumentManagementPlugins-06780D4F-6929-4501-8E3B-EC334666CAA0/MLCDocumentManagementPlugins.dll</FileName>
   <PluginTypes>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.CatalogAdminApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="b04d7864-cc83-4076-b8e8-1ce98e6361c4" Name="MLC.DocumentManagement.Plugins.CatalogAdminApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.CatalogAdminApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="b04d7864-cc83-4076-b8e8-1ce98e6361c4" Name="MLC.DocumentManagement.Plugins.CatalogAdminApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.CatalogAdminApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.CatalogGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="bea68b7b-fc6c-48c0-ad76-db90f8c9a8be" Name="MLC.DocumentManagement.Plugins.CatalogGuard">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.CatalogGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="bea68b7b-fc6c-48c0-ad76-db90f8c9a8be" Name="MLC.DocumentManagement.Plugins.CatalogGuard">
       <FriendlyName>MLC.DocumentManagement.Plugins.CatalogGuard</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.CreateDraftApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="6fe5d4c8-d7ee-409a-972b-20aaf68f880f" Name="MLC.DocumentManagement.Plugins.CreateDraftApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.CreateDraftApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="6fe5d4c8-d7ee-409a-972b-20aaf68f880f" Name="MLC.DocumentManagement.Plugins.CreateDraftApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.CreateDraftApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.DocumentWorkerApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="a5f07ce3-8138-4372-87de-301473dc4665" Name="MLC.DocumentManagement.Plugins.DocumentWorkerApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.DocumentWorkerApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="a5f07ce3-8138-4372-87de-301473dc4665" Name="MLC.DocumentManagement.Plugins.DocumentWorkerApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.DocumentWorkerApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.LoadDraftApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="5b5cc2c7-2762-443a-a65a-aa0618139856" Name="MLC.DocumentManagement.Plugins.LoadDraftApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.LoadDraftApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="5b5cc2c7-2762-443a-a65a-aa0618139856" Name="MLC.DocumentManagement.Plugins.LoadDraftApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.LoadDraftApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.ManageWorkApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="94a8745a-0fd4-40ee-baf6-1b521286d199" Name="MLC.DocumentManagement.Plugins.ManageWorkApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.ManageWorkApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="94a8745a-0fd4-40ee-baf6-1b521286d199" Name="MLC.DocumentManagement.Plugins.ManageWorkApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.ManageWorkApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.PreviewTemplateApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="19a722d6-93ba-4611-8aac-27e496245f61" Name="MLC.DocumentManagement.Plugins.PreviewTemplateApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.PreviewTemplateApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="19a722d6-93ba-4611-8aac-27e496245f61" Name="MLC.DocumentManagement.Plugins.PreviewTemplateApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.PreviewTemplateApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.PublishTemplateApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="cbe04ad4-4207-4e79-8147-92ff69606f79" Name="MLC.DocumentManagement.Plugins.PublishTemplateApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.PublishTemplateApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="cbe04ad4-4207-4e79-8147-92ff69606f79" Name="MLC.DocumentManagement.Plugins.PublishTemplateApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.PublishTemplateApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RecordInvalidationPlugin, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="c251383b-a116-45b4-b59e-e899ca14c2b6" Name="MLC.DocumentManagement.Plugins.RecordInvalidationPlugin">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RecordInvalidationPlugin, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="c251383b-a116-45b4-b59e-e899ca14c2b6" Name="MLC.DocumentManagement.Plugins.RecordInvalidationPlugin">
       <FriendlyName>MLC.DocumentManagement.Plugins.RecordInvalidationPlugin</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RecoverWorkerApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="3555ad6d-2c9b-4eba-aad5-fe639d7ba57c" Name="MLC.DocumentManagement.Plugins.RecoverWorkerApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RecoverWorkerApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="3555ad6d-2c9b-4eba-aad5-fe639d7ba57c" Name="MLC.DocumentManagement.Plugins.RecoverWorkerApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.RecoverWorkerApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RevisionGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="1b086e0f-818c-41e9-b5f7-2463ea3c1ecf" Name="MLC.DocumentManagement.Plugins.RevisionGuard">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RevisionGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="1b086e0f-818c-41e9-b5f7-2463ea3c1ecf" Name="MLC.DocumentManagement.Plugins.RevisionGuard">
       <FriendlyName>MLC.DocumentManagement.Plugins.RevisionGuard</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RuntimeAdminApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="5deba788-9938-4063-a370-a9aa3cfd4fe0" Name="MLC.DocumentManagement.Plugins.RuntimeAdminApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.RuntimeAdminApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="5deba788-9938-4063-a370-a9aa3cfd4fe0" Name="MLC.DocumentManagement.Plugins.RuntimeAdminApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.RuntimeAdminApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.SecurityAdminApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="45bda13f-56da-4d08-ad01-1c88a60352cf" Name="MLC.DocumentManagement.Plugins.SecurityAdminApi">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.SecurityAdminApi, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="45bda13f-56da-4d08-ad01-1c88a60352cf" Name="MLC.DocumentManagement.Plugins.SecurityAdminApi">
       <FriendlyName>MLC.DocumentManagement.Plugins.SecurityAdminApi</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.StateGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="bc14c722-add1-4ef8-9ec1-050517e3b914" Name="MLC.DocumentManagement.Plugins.StateGuard">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.StateGuard, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="bc14c722-add1-4ef8-9ec1-050517e3b914" Name="MLC.DocumentManagement.Plugins.StateGuard">
       <FriendlyName>MLC.DocumentManagement.Plugins.StateGuard</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.TeamMembershipInvalidationPlugin, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="9aae9c04-945b-4acb-823a-e755a4169082" Name="MLC.DocumentManagement.Plugins.TeamMembershipInvalidationPlugin">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.TeamMembershipInvalidationPlugin, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="9aae9c04-945b-4acb-823a-e755a4169082" Name="MLC.DocumentManagement.Plugins.TeamMembershipInvalidationPlugin">
       <FriendlyName>MLC.DocumentManagement.Plugins.TeamMembershipInvalidationPlugin</FriendlyName>
     </PluginType>
-    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.TeamRetirementPlugin, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=50214c64469649b5" PluginTypeId="054712e6-22ca-45b3-9a78-09a27b73ed8b" Name="MLC.DocumentManagement.Plugins.TeamRetirementPlugin">
+    <PluginType AssemblyQualifiedName="MLC.DocumentManagement.Plugins.TeamRetirementPlugin, MLC.DocumentManagement.Plugins, Version=0.2.0.0, Culture=neutral, PublicKeyToken=afa001a03347422c" PluginTypeId="054712e6-22ca-45b3-9a78-09a27b73ed8b" Name="MLC.DocumentManagement.Plugins.TeamRetirementPlugin">
       <FriendlyName>MLC.DocumentManagement.Plugins.TeamRetirementPlugin</FriendlyName>
     </PluginType>
   </PluginTypes>
