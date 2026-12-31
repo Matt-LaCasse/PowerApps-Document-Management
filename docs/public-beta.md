@@ -23,9 +23,9 @@ Official packages use a stable assembly signing identity. Local builds use a dev
 ## Beta limitations
 
 - Sustained high-volume capacity has not been established. Start with a small template and disposable records in an evaluation environment.
-- Managed import and upgrade are verified with a development-signed package only. The officially signed package has not been imported.
+- Managed upgrade is verified with a development-signed package only.
 - A team whose access is managed by a 0.1.0.x installation on the same SharePoint site cannot be given access by this version until the Dataverse team is renamed. Apply access stops because the SharePoint group name is already in use.
-- Uninstall, including removal of the application-created event steps, is not verified.
+- Uninstall is verified with a development-signed package only.
 - Support for B2B guests, Entra and Microsoft 365 group teams, and government clouds (GCC High, DoD and 21Vianet) is built in. Further testing is ongoing, as these are more complex areas.
 - Recovery from lost acknowledgements and ambiguous external writes, certificate rotation, and disaster recovery have not been rehearsed live.
 - Large membership pagination and team deletion across multiple active library grants require further validation. A team with more people than one access run can store (roughly 2,000) keeps its group members as they are, with a notice; use an Entra or Microsoft 365 group team for larger teams.

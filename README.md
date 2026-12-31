@@ -19,7 +19,7 @@ Use a dedicated Dataverse and SharePoint evaluation environment. Follow the [man
 
 The [operations guide](docs/operations.md) covers work recovery, access changes, upgrades, and retention. [Record changes](docs/record-update-processing.md) explains how to apply a template to existing records.
 
-This beta has bounded live validation. Sustained high-volume capacity, advanced recovery, a fresh installation, and uninstall remain unverified. Support for B2B guests, Entra and Microsoft 365 group teams, and government clouds is built in, and further testing is ongoing. See the release notes for the remaining limitations.
+This beta has bounded live validation. Sustained high-volume capacity and advanced recovery remain unverified. Support for B2B guests, Entra and Microsoft 365 group teams, and government clouds is built in, and further testing is ongoing. See the release notes for the remaining limitations.
 
 ## Build from source
 

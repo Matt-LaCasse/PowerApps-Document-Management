@@ -146,7 +146,7 @@ Drain the writer and pending unknown requests before changing Automation or conn
 
 Preserve durable state, source provenance, the stable local assembly signing identity, and environment backups. Do not roll the solution back while an external writer is active or restore stale claims as permission to issue new calls. Keep flows disabled during solution import and configuration changes. Verify all guards/keys before resuming. Verify retained configuration, connections, roles, and document identities after an upgrade.
 
-Uninstall is not a cleanup command. First, use **Settings › Before uninstalling › Stop tracking changes**. Event steps created by the application are not part of the managed solution, and uninstall does not remove them. Uninstall is not verified in this release. Then explicitly revoke managed access while site approval and credentials remain available; verify residual access; export and retain binding/group/grant/attempt evidence. Remove platform components only through a separately reviewed decommission plan. Uninstall does not automatically delete SharePoint documents, libraries, groups, or historical bindings.
+Uninstall is not a cleanup command. First, use **Settings › Before uninstalling › Stop tracking changes**. Event steps created by the application are not part of the managed solution, and uninstall does not remove them. Then explicitly revoke managed access while site approval and credentials remain available; verify residual access; export and retain binding/group/grant/attempt evidence. Remove platform components only through a separately reviewed decommission plan. Uninstall does not automatically delete SharePoint documents, libraries, groups, or historical bindings.
 
 ## Terms
 
